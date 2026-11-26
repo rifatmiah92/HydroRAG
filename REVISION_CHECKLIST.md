@@ -12,6 +12,8 @@
 - [x] **1.3 Project Inventory**: Complete SHA-256 asset audit and generate `PROJECT_INVENTORY.md`.
 - [x] **1.4 Traceability Matrix**: Build comprehensive `MANUSCRIPT_CODE_TRACEABILITY.csv` mapping all 20 equations, 10 tables, and claims.
 - [x] **1.5 Master Audit Report**: Authoritative `MASTER_AUDIT_REPORT.md` classifying all discrepancies.
+- [x] **1.6 Catchment Data Quality Audit (Prompt 03)**: Audited all 5 catchments, identified 290 negative discharge records, delivered `DATA_QUALITY_REPORT.md`, `DATA_PROVENANCE.csv`, `INVALID_RECORDS.csv`, `DATA_DICTIONARY.md`, and `scripts/validate_hydrorag_datasets.py`.
+- [x] **1.7 Real USGS Observational Ingestion (Prompt 04)**: Retrieved authentic USGS records for 03049500 (Ohio) and 09114500 (Colorado) for 2018–2023. Delivered `REAL_DATA_PROVENANCE.md`, `OBSERVATIONAL_DATA_QUALITY_REPORT.md`, raw JSON/RDB payloads, clean observational streamflow, processed real features, station metadata, and `scripts/fetch_and_prepare_usgs_real_data.py`.
 
 ---
 

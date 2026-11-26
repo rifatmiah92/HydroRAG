@@ -1,0 +1,48 @@
+{
+  "03049500": {
+    "metadata": {
+      "name": "Allegheny River at Natrona, PA",
+      "basin": "Ohio River Basin",
+      "catchment_key": "catchment_us_01_ohio"
+    },
+    "files": {
+      "daily_values_json": {
+        "status": 200,
+        "size_bytes": 164396,
+        "sha256": "bd11ac7eec0e588c56914f87cb8c7a3a2a7acbf304baa61fc92159c6277a6051",
+        "download_time_utc": "2026-11-26T08:39:10.385701+00:00",
+        "url": "https://waterservices.usgs.gov/nwis/dv/?format=json&sites=03049500&startDT=2018-01-01&endDT=2023-12-31&statCd=00003&parameterCd=00065,00060&siteStatus=all"
+      },
+      "site_metadata_rdb": {
+        "status": 200,
+        "size_bytes": 12703,
+        "sha256": "1c6d958fca52c785f43c2187f7d080e94d0a36f35b850878fffb714cc8e2e82c",
+        "download_time_utc": "2026-11-26T08:39:24.222017+00:00",
+        "url": "https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=03049500&seriesCatalogOutput=true&siteStatus=all"
+      }
+    }
+  },
+  "09114500": {
+    "metadata": {
+      "name": "Gunnison River near Gunnison, CO",
+      "basin": "Colorado River Basin",
+      "catchment_key": "catchment_us_02_colorado"
+    },
+    "files": {
+      "daily_values_json": {
+        "status": 200,
+        "size_bytes": 163539,
+        "sha256": "499b5e4bf97e9cf8ce821009f66a2135ca0c91ca9e158338b84bcd33130c1f2b",
+        "download_time_utc": "2026-11-26T08:40:01.405140+00:00",
+        "url": "https://waterservices.usgs.gov/nwis/dv/?format=json&sites=09114500&startDT=2018-01-01&endDT=2023-12-31&statCd=00003&parameterCd=00065,00060&siteStatus=all"
+      },
+      "site_metadata_rdb": {
+        "status": 200,
+        "size_bytes": 33499,
+        "sha256": "0a1a450d5f3259ff9f878e620dc6dfe791f79f720aff83be74ee0ca7e52d315d",
+        "download_time_utc": "2026-11-26T08:40:17.787644+00:00",
+        "url": "https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=09114500&seriesCatalogOutput=true&siteStatus=all"
+      }
+    }
+  }
+}

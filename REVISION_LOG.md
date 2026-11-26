@@ -50,6 +50,40 @@
   5. `REVISION_CHECKLIST.md`: Phased, atomic, dependency-ordered revision checklist.
   6. `REVISION_LOG.md`: Formal provenance log.
 
+### Entry 2026-11-26 14:25 - Catchment Data Quality Audit (Prompt 03)
+- **Action**: Conducted complete data quality audit across all 5 catchments (Ohio, Colorado, Upper Rhine, Brahmaputra, Upper Paraná).
+- **Findings**:
+  1. Date continuity verified: exactly 2,191 daily records (2018-01-01 to 2023-12-31) in raw hydrological and NASA POWER meteorology files.
+  2. Identified 290 physically invalid negative discharge values across 4 non-US catchments (Brahmaputra: 153 negative days, Rhine: 74, Paraná: 63, Colorado: 0, Ohio: 0).
+  3. Formally unmasked the unclipped deterministic linear relationship $Q = 125 \times \text{stage} - 250$ in raw CSVs ($r = 1.000000$), disproving the manuscript's claim of clipping at zero.
+- **Deliverables**:
+  - `DATA_QUALITY_REPORT.md`
+  - `DATA_PROVENANCE.csv`
+  - `INVALID_RECORDS.csv`
+  - `DATA_DICTIONARY.md`
+  - `scripts/validate_hydrorag_datasets.py` (CLI validation test suite)
+
+### Entry 2026-11-26 14:55 - Real-World USGS Observational Dataset Implementation (Prompt 04)
+- **Action**: Ingested and standardized authentic observational streamflow telemetry from official USGS Water Services REST APIs for USGS 03049500 (Allegheny River, PA) and USGS 09114500 (Gunnison River, CO).
+- **Findings & Discoveries**:
+  1. Official USGS Daily Values (`dv`) service provides 100% complete daily discharge observations (`00060`) for all 2,191 days (2018–2023) with zero missing days and zero negative values.
+  2. Parameter `00065` (gage height / stage) is NOT archived as a daily mean (`statCd=00003`) by USGS for these primary streamflow stations. Stage monitoring in unit values (`uv`) at Gunnison was only installed on 2020-10-02.
+  3. In accordance with Rule 1 (Zero Fabrication), unmeasured stage is preserved strictly as `NaN` with `is_observed_stage = 0` (no synthetic interpolation).
+  4. Preserved official USGS qualification flags: Ohio has 2,130 `A` (97.2%) and 61 `A, e` (2.8%); Colorado has 1,509 `A` (68.9%) and 682 `A, e` (31.1%) due to severe winter frazil/anchor ice conditions in the Rocky Mountains.
+  5. Eliminated the unverified constant $0.25$ soil moisture placeholder from v8; in-situ soil moisture is unmeasured at streamflow gauges and preserved as `NaN`, replaced by physical Antecedent Precipitation Index (API) proxy.
+  6. Aligned authentic NASA POWER meteorology and built zero-leakage processed feature matrices with historical baseline (70%) flood thresholds: Ohio $Q_{85} = 1,234.61\ \text{m}^3/\text{s}$; Colorado $Q_{85} = 23.60\ \text{m}^3/\text{s}$.
+- **Deliverables**:
+  - `REAL_DATA_PROVENANCE.md`
+  - `OBSERVATIONAL_DATA_QUALITY_REPORT.md`
+  - `datasets/usgs_raw/usgs_03049500_daily_raw.json` & `.rdb`
+  - `datasets/usgs_raw/usgs_09114500_daily_raw.json` & `.rdb`
+  - `datasets/usgs_raw/station_metadata.csv` & `.json`
+  - `datasets/hydrological_real/catchment_us_01_ohio_usgs_real_streamflow.csv`
+  - `datasets/hydrological_real/catchment_us_02_colorado_usgs_real_streamflow.csv`
+  - `datasets/processed_real/catchment_us_01_ohio_real_processed.csv`
+  - `datasets/processed_real/catchment_us_02_colorado_real_processed.csv`
+  - `scripts/fetch_and_prepare_usgs_real_data.py` (Reproducible CLI pipeline)
+
 ---
 
 ## 3. Data Provenance & Integrity Record
