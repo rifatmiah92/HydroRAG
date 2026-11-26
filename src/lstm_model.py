@@ -33,23 +33,41 @@ class HydrologicalLSTM:
         self.W_out = np.random.uniform(-scale, scale, (hidden_dim, 1))
         self.b_out = np.zeros((1, 1))
         
-    def _create_sequences(self, X, seq_len=30):
-        n = len(X)
-        if n < seq_len:
+    def _create_sequences(self, X, seq_len=30, X_history=None):
+        N = len(X)
+        if N < seq_len and (X_history is None or len(X_history) == 0):
             return np.repeat(X[:, np.newaxis, :], seq_len, axis=1)
-        seqs = []
-        for i in range(n):
-            if i < seq_len:
-                # Pad earlier timesteps with replicated first row
-                pad = np.repeat(X[0:1, :], seq_len - i - 1, axis=0)
-                seq = np.vstack([pad, X[:i+1, :]])
-            else:
-                seq = X[i - seq_len + 1 : i + 1, :]
-            seqs.append(seq)
-        return np.array(seqs) # shape: [N, seq_len, input_dim]
         
-    def fit(self, X, y, seq_len=30):
-        X_seq = self._create_sequences(X, seq_len=seq_len)
+        if X_history is not None and len(X_history) > 0:
+            hist_len = min(len(X_history), seq_len)
+            X_full = np.vstack([X_history[-hist_len:], X])
+            offset = hist_len
+            seqs = []
+            for i in range(N):
+                end_idx = offset + i + 1
+                start_idx = end_idx - seq_len
+                chunk = X_full[max(0, start_idx) : end_idx]
+                if len(chunk) < seq_len:
+                    pad = np.repeat(chunk[:1], seq_len - len(chunk), axis=0)
+                    seq = np.vstack([pad, chunk])
+                else:
+                    seq = chunk
+                seqs.append(seq)
+            return np.array(seqs)
+        else:
+            seqs = []
+            for i in range(N):
+                if i < seq_len:
+                    # Pad earlier timesteps with replicated first row
+                    pad = np.repeat(X[0:1, :], seq_len - i - 1, axis=0)
+                    seq = np.vstack([pad, X[:i+1, :]])
+                else:
+                    seq = X[i - seq_len + 1 : i + 1, :]
+                seqs.append(seq)
+            return np.array(seqs) # shape: [N, seq_len, input_dim]
+        
+    def fit(self, X, y, seq_len=30, X_history=None):
+        X_seq = self._create_sequences(X, seq_len=seq_len, X_history=X_history)
         N, T, D = X_seq.shape
         H = self.hidden_dim
         
@@ -163,8 +181,8 @@ class HydrologicalLSTM:
                     
         return self
         
-    def predict(self, X, seq_len=30):
-        X_seq = self._create_sequences(X, seq_len=seq_len)
+    def predict(self, X, seq_len=30, X_history=None):
+        X_seq = self._create_sequences(X, seq_len=seq_len, X_history=X_history)
         N, T, D = X_seq.shape
         H = self.hidden_dim
         

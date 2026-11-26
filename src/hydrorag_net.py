@@ -341,18 +341,38 @@ class HydroRAGNet:
         self.v = {}
         self.t_step = 0
 
-    def _create_sequences(self, X, seq_len=30):
+    def _create_sequences(self, X, seq_len=30, X_history=None):
+        """
+        Creates sliding window sequences of length seq_len for recurrent input.
+        If X_history is provided (antecedent historical data immediately preceding X),
+        uses genuine preceding observations to form the warm-up windows rather than
+        repetition/padding, strictly preventing artificial discontinuity and future leakage.
+        """
         N, D = X.shape
         X_seq = np.zeros((N, seq_len, D), dtype=np.float32)
-        for i in range(N):
-            start = max(0, i - seq_len + 1)
-            chunk = X[start : i + 1]
-            pad_len = seq_len - len(chunk)
-            if pad_len > 0:
-                pad = np.repeat(chunk[:1], pad_len, axis=0)
-                X_seq[i] = np.vstack([pad, chunk])
-            else:
-                X_seq[i] = chunk
+        if X_history is not None and len(X_history) > 0:
+            hist_len = min(len(X_history), seq_len)
+            X_full = np.vstack([X_history[-hist_len:], X])
+            offset = hist_len
+            for i in range(N):
+                end_idx = offset + i + 1
+                start_idx = end_idx - seq_len
+                chunk = X_full[max(0, start_idx) : end_idx]
+                if len(chunk) < seq_len:
+                    pad = np.repeat(chunk[:1], seq_len - len(chunk), axis=0)
+                    X_seq[i] = np.vstack([pad, chunk])
+                else:
+                    X_seq[i] = chunk
+        else:
+            for i in range(N):
+                start = max(0, i - seq_len + 1)
+                chunk = X[start : i + 1]
+                pad_len = seq_len - len(chunk)
+                if pad_len > 0:
+                    pad = np.repeat(chunk[:1], pad_len, axis=0)
+                    X_seq[i] = np.vstack([pad, chunk])
+                else:
+                    X_seq[i] = chunk
         return X_seq
 
     def _forward_lstm(self, X_seq):
@@ -628,11 +648,11 @@ class HydroRAGNet:
         
         return param - lr * m_hat / (np.sqrt(v_hat) + eps)
 
-    def fit(self, X, y, dates, basin_name, precip_series=None, seq_len=30):
+    def fit(self, X, y, dates, basin_name, precip_series=None, seq_len=30, X_history=None):
         """Trains all network layers end-to-end via composite Huber + PINN loss using Adam."""
         retriever = SituationalTextRetriever(mode=self.rag_mode, emb_dim=self.text_dim)
         
-        X_seq = self._create_sequences(X, seq_len=seq_len)
+        X_seq = self._create_sequences(X, seq_len=seq_len, X_history=X_history)
         N = len(X)
         
         Z_rag_all = np.zeros((N, self.text_dim), dtype=np.float32)
@@ -708,10 +728,10 @@ class HydroRAGNet:
                 self.U_lstm = self._adam_update(self.U_lstm, np.clip(grads["dU_lstm"], -2.0, 2.0), "U_lstm", lr=lr)
                 self.b_lstm = self._adam_update(self.b_lstm, np.clip(grads["db_lstm"], -2.0, 2.0), "b_lstm", lr=lr)
 
-    def predict(self, X, dates=None, basin_name="general", seq_len=30):
+    def predict(self, X, dates=None, basin_name="general", seq_len=30, X_history=None):
         """Generates continuous stage forecasts on test partition."""
         retriever = SituationalTextRetriever(mode=self.rag_mode, emb_dim=self.text_dim)
-        X_seq = self._create_sequences(X, seq_len=seq_len)
+        X_seq = self._create_sequences(X, seq_len=seq_len, X_history=X_history)
         N = len(X)
         
         Z_rag_all = np.zeros((N, self.text_dim), dtype=np.float32)

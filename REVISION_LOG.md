@@ -260,6 +260,36 @@
   - Updated `scripts/generate_all_figures.py` and regenerated Figure 1
   - Updated `results/table_notation_compact.tex`, `results/table_equations_summary.tex`, and `manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex`
 
+### Entry 2026-11-26 17:16 - Complete Temporal Leakage Prevention & Four-Way Chronological Partitioning (Prompt 12)
+- **Action**: Audited entire forecasting pipeline for temporal leakage, established operational issuance and 24h lead-target timestamps, differentiated retrospective daily reanalysis (perf-prog) from operational NWP inputs, resolved conformal calibration conflation via a strict Four-Way Chronological Split Protocol, upgraded sequence generation with antecedent historical warmup (`X_history`), verified point-in-time dynamic BM25 IDF and online ACI causality, generated dated split manifests, and authored an auditable unit test suite (`tests/test_temporal_leakage_prevention.py`).
+- **Findings & Discoveries**:
+  1. **Issuance vs. Lead-Time Target Formalism**:
+     - Formalized $t_{\text{issue}}$ (data ingest closes at end of day $t$, 00:00 UTC) and $t_{\text{target}} = t + 24\text{h}$ ($y_{t+1}$ stage observation). All 36 predictors in Schema A / B were audited: in situ hydrometry, kinematic differentials, and autoregressive lags are causal historical measurements.
+  2. **Retrospective Reanalysis vs. Operational Inputs**:
+     - Explicitly refuted ungrounded "absolute zero-leakage" claims. Documented that NASA POWER meteorology represents retrospective daily aggregations (MERRA-2 assimilation across 00:00 to 23:59 UTC). In real-time morning operational deployments, meteorology during the forecast lead time represents prospective Numerical Weather Prediction (NWP) forecasts, which carry forecast uncertainty and spatial displacement biases.
+  3. **Conformal Conflation Flaw Resolved via Four-Way Partitioning**:
+     - Discovered that the historical 3-way split conflated hyperparameter tuning with conformal prediction calibration on the same 326 validation records, violating exchangeability.
+     - Implemented an authoritative **Four-Way Partitioning Protocol** across all five catchments:
+       - *Train*: 1,325 days (2018-01-15 to 2021-08-31, 60.95%) -> Model parameters, scalers, $q_{85}$ threshold.
+       - *Tuning*: 303 days (2021-09-01 to 2022-06-30, 13.94%) -> Hyperparameter validation, ensemble weight optimization.
+       - *Calibration*: 274 days (2022-07-01 to 2023-03-31, 12.60%) -> Pure holdout split-conformal calibration residuals ($|y - \hat{y}|$) and quantile $\hat{q}$ estimation.
+       - *Test*: 272 days (2023-04-01 to 2023-12-28, 12.51%) -> Final untouched evaluation holdout.
+     - Generated `datasets/splits/dated_split_manifest.csv` and `datasets/splits/dated_split_manifest.json`.
+  4. **Antecedent Historical Warmup vs. Sequence Padding**:
+     - Replaced legacy artificial first-sample sequence padding with antecedent historical warmup (`X_history`) across `src/hydrorag_net.py`, `src/lstm_model.py`, and `src/hydrorag_torch.py`. For evaluation windows at partition boundaries, the 30-day lookback draws genuine preceding observations from the prior partition, preserving physical continuity with zero future leakage.
+  5. **Causal Point-in-Time RAG & Online ACI Verification**:
+     - Verified strict causal bulletin filtering ($t_{\text{pub}} < t_{\text{issue}}$) and dynamic Robertson-Spärck Jones BM25 IDF calculation over available candidates (zero future vocabulary or document frequency leakage).
+     - Verified online ACI causality: interval width at step $t$ is invariant to $y_t$, and updates $\alpha_{t+1}$ only after outcome arrival.
+  6. **Unit Verification Suite**:
+     - Created `tests/test_temporal_leakage_prevention.py` (6 unit tests, 100% pass). Total repository unit test suite expanded to **48/48 passing unit tests**.
+- **Deliverables**:
+  - `TEMPORAL_LEAKAGE_AUDIT.md` & `docs/TEMPORAL_LEAKAGE_AUDIT.md`
+  - `datasets/splits/dated_split_manifest.csv` & `datasets/splits/dated_split_manifest.json`
+  - `datasets/splits/dated_split_manifest_3way_legacy.csv`
+  - `scripts/generate_dated_split_manifests.py`
+  - `tests/test_temporal_leakage_prevention.py` (6 unit tests)
+  - Updated `src/hydrorag_net.py`, `src/lstm_model.py`, `src/hydrorag_torch.py` with `X_history` warmup support
+
 ---
 
 ## 3. Data Provenance & Integrity Record
