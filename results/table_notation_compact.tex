@@ -1,0 +1,32 @@
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Mathematical Notation, Definitions, and Dimensionalities.}
+\label{tab:notation}
+\begin{tabular}{lll}
+\hline
+\textbf{Symbol} & \textbf{Mathematical Definition} & \textbf{Dimension / Space} \\
+\hline
+$\mathbf{X}_{1:T}$ & Antecedent telemetry sequence matrix ($T=30$) & $\mathbb{R}^{T \times D_x}$ ($D_x=36$) \\
+$\mathcal{D}, \mathcal{D}_t^{\text{valid}}$ & Full situational corpus and causal valid subset ($t_{\text{pub}} < t$) & $N$ text bulletins \\
+$\mathbf{e}_{d_j}, \mathbf{e}_{query}$ & Dense semantic text embeddings & $\mathbb{R}^{d_e}$ ($d_e = 384$) \\
+$\lambda_r$ & Hybrid retrieval balancing weight & Scalar ($\lambda_r = 0.40$) \\
+$\mathbf{Z}_{RAG}$ & Latent qualitative situational context vector & $\mathbb{R}^{1 \times d_h}$ ($d_h = 128$) \\
+$\mathbf{Z}_{TS}$ & Temporal LSTM hidden representation matrix & $\mathbb{R}^{T \times d_h}$ \\
+$\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V$ & Cross-attention linear projection matrices & $\mathbb{R}^{d_h \times d_k}$ ($d_k = 64$) \\
+$\mathbf{A}$ & Cross-modal temporal attention weight distribution & $\mathbb{R}^{1 \times T}$ \\
+$\gamma$ & Learnable cross-modal gating scalar & $\mathbb{R}$ (init $0.15$) \\
+$\mathcal{L}_{\text{Huber}}$ & Robust regression loss function & $\delta = 1.0$\,m \\
+$\mathcal{L}_{\text{precip}}$ & Precipitation-consistency monotonicity regularizer & Scalar loss \\
+$\mathcal{L}_{\text{peak}}$ & Crest-focused high-stage quadratic loss & Scalar loss \\
+$\lambda_{\text{precip}}, \lambda_{\text{peak}}$ & Regularization loss weight coefficients & $0.20, \, 0.15$ \\
+$\hat{y}_{t+1}^{\text{ensemble}}$ & Convex combination of multi-model predictions & Scalar (meters) \\
+$w_{\text{HGB}}, w_{\text{ET}}, w_{\text{LSTM}}, w_{\text{MLP}}$ & Multi-model ensemble weights & $0.40, 0.30, 0.20, 0.10$ \\
+$\alpha$ & Conformal miscoverage significance level & $\alpha \in \{0.10, 0.05\}$ \\
+$\hat{q}, \hat{q}_t^{\text{ACI}}$ & Fixed split and adaptive conformal non-conformity quantiles & Meters ($\text{m}$) \\
+$\alpha_{\text{KGE}}, \beta_{\text{KGE}}$ & KGE relative variability ($\sigma_{\text{sim}}/\sigma_{\text{obs}}$) and bias ratio & Dimensionless \\
+\hline
+\end{tabular}
+\end{table}

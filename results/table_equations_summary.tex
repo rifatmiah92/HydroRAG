@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{4pt}
+\caption{Systematic Summary of Mathematical Equations (1)–(20) in the HydroRAG Framework.}
+\label{tab:equations_summary}
+\begin{tabular}{clll}
+\hline
+\textbf{Eq.} & \textbf{Component / Name} & \textbf{Mathematical Formulation} & \textbf{Hydrological \& Operational Function} \\
+\hline
+(1) & Dense-Sparse Hybrid Retrieval & $\text{Score}_{\text{hybrid}} = \lambda_r \text{Score}_{\text{BM25}} + (1-\lambda_r) \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}$ & Balances keyword precision with semantic text similarity. \\
+(2) & Causal Timestamp Filter & $\mathcal{D}_t^{\text{valid}} = \{ d_j \in \mathcal{D} \mid \text{timestamp}(d_j) < t \}$ & Strictly prevents look-ahead data leakage in situational text. \\
+(3) & Latent Context Projection & $\mathbf{Z}_{RAG} = \text{ReLU}\left( \mathbf{W}_{proj} [\frac{1}{k}\sum \mathbf{e}_{d_{(i)}}] + \mathbf{b}_{proj} \right)$ & Projects retrieved text into latent embedding space ($d_h=128$). \\
+(4) & LSTM Forget Gate & $\mathbf{f}_\tau = \sigma(\mathbf{W}_f \mathbf{x}_\tau + \mathbf{U}_f \mathbf{h}_{\tau-1} + \mathbf{b}_f)$ & Regulates retention of past hydrological catchment memory. \\
+(5) & LSTM Input Gate & $\mathbf{i}_\tau = \sigma(\mathbf{W}_i \mathbf{x}_\tau + \mathbf{U}_i \mathbf{h}_{\tau-1} + \mathbf{b}_i)$ & Determines assimilation of new hydro-meteorological forcings. \\
+(6) & LSTM Candidate State & $\tilde{\mathbf{c}}_\tau = \tanh(\mathbf{W}_c \mathbf{x}_\tau + \mathbf{U}_c \mathbf{h}_{\tau-1} + \mathbf{b}_c)$ & Generates candidate catchment storage state update. \\
+(7) & LSTM Cell State Update & $\mathbf{c}_\tau = \mathbf{f}_\tau \odot \mathbf{c}_{\tau-1} + \mathbf{i}_\tau \odot \tilde{\mathbf{c}}_\tau$ & Tracks internal dynamic catchment moisture and storage state. \\
+(8) & LSTM Output Gate & $\mathbf{o}_\tau = \sigma(\mathbf{W}_o \mathbf{x}_\tau + \mathbf{U}_o \mathbf{h}_{\tau-1} + \mathbf{b}_o)$ & Modulates the extraction of stage discharge latent dynamics. \\
+(9) & LSTM Hidden State & $\mathbf{h}_\tau = \mathbf{o}_\tau \odot \tanh(\mathbf{c}_\tau)$ & Emits recurrent latent representation vector at step $\tau$. \\
+(10) & Attention Projections & $\mathbf{Q} = \mathbf{Z}_{RAG}\mathbf{W}_Q, \; \mathbf{K} = \mathbf{Z}_{TS}\mathbf{W}_K, \; \mathbf{V} = \mathbf{Z}_{TS}\mathbf{W}_V$ & Maps text query and temporal keys/values into attention space. \\
+(11) & Scaled Dot-Product Attention & $\mathbf{A} = \text{softmax}(\mathbf{Q}\mathbf{K}^T / \sqrt{d_k}) \in \mathbb{R}^{1 \times T}$ & Dynamically weighs antecedent lag importance via textual cues. \\
+(12) & Gated Residual Fusion & $\mathbf{Z}_{\text{fused}} = \text{LayerNorm}(\mathbf{h}_T + \gamma \cdot (\mathbf{A}\mathbf{V}))$ & Fuses numerical telemetry state with text-attended context. \\
+(13) & Composite Objective Loss & $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Huber}} + \lambda_{\text{precip}}\mathcal{L}_{\text{precip}} + \lambda_{\text{peak}}\mathcal{L}_{\text{peak}}$ & Multi-objective loss balancing accuracy, physics, and peaks. \\
+(14) & Robust Huber Regression Loss & $\mathcal{L}_{\text{Huber}} = \frac{1}{2}e^2 \text{ if } |e| \le \delta \text{ else } \delta|e| - \frac{1}{2}\delta^2$ & Provides quadratic accuracy with linear robustness to outliers. \\
+(15) & Precipitation Monotonicity & $\mathcal{L}_{\text{precip}} = \frac{1}{B}\sum [\text{ReLU}(-\frac{\hat{y}_{t+1}-y_t}{\Delta t})\frac{P_{t+1}}{P_{\text{scale}}}]^2$ & Penalizes non-physical stage recessions during heavy rainfall. \\
+(16) & Peak Crest-Weighted Loss & $\mathcal{L}_{\text{peak}} = \frac{1}{B}\sum \mathbb{I}(y_t > y_{85\%}) (\hat{y}_{t+1} - y_t)^2$ & Intensifies gradient penalization on extreme flood stages. \\
+(17) & Multi-Model Ensemble & $\hat{y}_{t+1}^{\text{ens}} = 0.40 \hat{y}^{\text{HGB}} + 0.30 \hat{y}^{\text{ET}} + 0.20 \hat{y}^{\text{LSTM}} + 0.10 \hat{y}^{\text{MLP}}$ & Combines complementary tree-based and neural predictions. \\
+(18) & Kinematic Continuity Filter & $\hat{y}_{t+1} = y_t \times 0.98 \text{ if } P_{\text{eff}} > 25 \text{ and } \Delta\hat{y} < -0.05 y_t$ & Dampens anomalous drops under intense storm inflows. \\
+(19) & Finite-Sample Conformal Level & $p_{\text{level}} = \min(1.0, \, \frac{\lceil(n_{\text{cal}}+1)(1-\alpha)\rceil}{n_{\text{cal}}})$ & Computes exact quantile rank ensuring valid finite coverage. \\
+(20) & Conformal Uncertainty Band & $\mathcal{C}_{1-\alpha}(\mathbf{x}) = [\hat{y}_{t+1} - \hat{q}, \; \hat{y}_{t+1} + \hat{q}]$ & Delivers certified distribution-free prediction bounds. \\
+\hline
+\end{tabular}
+\end{table*}

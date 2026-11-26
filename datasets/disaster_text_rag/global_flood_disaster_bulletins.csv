@@ -1,0 +1,27 @@
+id,date,region,basin,summary_text
+bulletin_brahmaputra_001,2018-06-12,South Asia,Brahmaputra Basin,Pre-monsoon depression in Bay of Bengal triggers heavy precipitation across Assam and Arunachal Pradesh. Brahmaputra stage rising steadily towards warning levels.
+bulletin_brahmaputra_002,2019-07-14,South Asia,Brahmaputra Basin,Severe monsoon deluge in northeastern catchment causes rapid river surge. Bahadurabad and Guwahati stations exceed flood danger thresholds.
+bulletin_brahmaputra_003,2020-07-22,South Asia,Brahmaputra Basin,Third wave of monsoon flooding submerges low-lying riparian districts. Upstream runoff influx maintains stage elevations above alert limits.
+bulletin_brahmaputra_004,2022-06-19,South Asia,Brahmaputra Basin,Extreme rainfall in Meghalaya and Assam produces catastrophic transboundary flood crest. River stage peaks significantly above historical seasonal norms.
+bulletin_brahmaputra_005,2023-07-10,South Asia,Brahmaputra Basin,Monsoonal storm cell produces heavy upstream inflows. River stage approaches flood warning mark of 5.63 meters with sustained tributary discharge.
+bulletin_rhine_001,2018-01-24,Europe,Rhine River Basin,Winter rain-on-snow event in Black Forest and Vosges mountains accelerates runoff into Upper Rhine tributaries. High baseflow conditions observed.
+bulletin_rhine_002,2019-03-16,Europe,Rhine River Basin,Spring Atlantic frontal system brings continuous precipitation across Franco-German catchment border. Rhine navigability restricted due to elevated stages.
+bulletin_rhine_003,2021-01-30,Europe,Rhine River Basin,Sustained frontal precipitation and saturated catchments cause moderate winter flood wave along Strasbourg and Maxau gauging reaches.
+bulletin_rhine_004,2021-07-15,Europe,Rhine River Basin,Historic convective low-pressure system Bernd causes catastrophic flash flooding in Ahr and Meuse tributaries with massive discharge surges into the Rhine.
+bulletin_rhine_005,2023-11-18,Europe,Rhine River Basin,Autumn convective depression produces extensive catchment saturation. River stage rises to upper quartile warning levels along Upper Rhine gauge.
+bulletin_parana_001,2018-11-20,Latin America,Parana River Basin,Subtropical convective convergence zone initiates heavy summer precipitation across Upper Parana basin. Tributary inflow increases rapidly.
+bulletin_parana_002,2019-01-15,Latin America,Parana River Basin,Intense tropical rainfall over southern Brazil triggers regional stage elevation surges. Hydropower reservoirs report accelerated discharge releases.
+bulletin_parana_003,2020-11-04,Latin America,Parana River Basin,Localized convective rainfall causes moderate stage recovery following extended dry spell. Inundation reported in downstream riparian zones.
+bulletin_parana_004,2022-02-12,Latin America,Parana River Basin,Persistent South Atlantic Convergence Zone precipitation elevates Upper Parana tributary discharge. River stages rise towards alert levels.
+bulletin_parana_005,2023-10-28,Latin America,Parana River Basin,"El Nino-enhanced subtropical storm tracks generate heavy precipitation across southern Parana basin, driving sharp stage peaks."
+bulletin_ohio_001,2018-02-25,USA,Ohio River Basin,Severe winter thaw coupled with heavy rain causes widespread flooding along Ohio River and Allegheny tributaries. Crest reaches 10-year high.
+bulletin_ohio_002,2019-05-24,USA,Ohio River Basin,Extended multi-week riverine flooding along Ohio basin tributaries following sustained spring rain and saturated soil moisture conditions.
+bulletin_ohio_003,2020-03-29,USA,Ohio River Basin,Early spring frontal system brings heavy rain across Appalachian foothills. Allegheny River stage rises rapidly towards bankfull capacity.
+bulletin_ohio_004,2021-09-02,USA,Ohio River Basin,"Remnants of Hurricane Ida generate torrential downpours across eastern Ohio River headwaters, triggering localized flash flood alerts."
+bulletin_ohio_005,2023-04-06,USA,Ohio River Basin,Spring convective storm complex produces widespread 50mm rainfall across Allegheny catchment. River stage approaches flood action stage.
+bulletin_colorado_001,2018-05-18,USA,Colorado River Basin,Spring snowmelt runoff accelerates in Rocky Mountain headwaters. Gunnison River tributary stage rises steadily towards seasonal crest.
+bulletin_colorado_002,2019-06-08,USA,Colorado River Basin,Above-normal winter snowpack produces intense late-spring snowmelt surge. River stages across upper Colorado tributaries reach 5-year highs.
+bulletin_colorado_003,2021-08-14,USA,Colorado River Basin,North American monsoon storm cell triggers localized flash flooding in steep canyon terrain. Stage spikes sharply over short durations.
+bulletin_colorado_004,2022-07-28,USA,Colorado River Basin,High-intensity monsoonal cloudbursts cause debris flows and tributary river stage elevation surges in upper catchment tributaries.
+bulletin_colorado_005,2023-06-15,USA,Colorado River Basin,Record winter snowpack melting drives sustained high-discharge runoff across Gunnison and Upper Colorado gauging stations.
+

@@ -1,0 +1,161 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[top=0.85in,left=2.75in,footskip=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{changepage}
+\usepackage{textcomp,marvosym}
+\usepackage{cite}
+\usepackage{nameref,hyperref}
+\usepackage[right]{lineno}
+\usepackage[nopatch=eqnum]{microtype}
+\DisableLigatures[f]{encoding = *, family = * }
+\usepackage[table]{xcolor}
+\usepackage{array,booktabs,multirow}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{lastpage,fancyhdr}
+\usepackage[aboveskip=1pt,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=off]{caption}
+\renewcommand{\figurename}{Fig}
+
+\bibliographystyle{plos2025}
+\makeatletter
+\renewcommand{\@biblabel}[1]{\quad#1.}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrule}{\hrule height 2pt \vspace{2mm}}
+\fancyheadoffset[L]{2.25in}
+\fancyfootoffset[L]{2.25in}
+\lfoot{\today}
+
+\raggedright
+\setlength{\parindent}{0.5cm}
+\textwidth 5.25in
+\textheight 8.75in
+
+\begin{document}
+\vspace*{0.2in}
+
+\begin{flushleft}
+{\Large
+\textbf{HydroRAG: A retrieval-augmented multimodal and physics-informed deep learning framework for operational river stage forecasting across heterogeneous catchments}
+}
+\newline
+\\
+Md Rifat Hossain\textsuperscript{1*}
+\\
+\bigskip
+\textbf{1} Department of Water Resources Engineering, Dhaka, Bangladesh
+\\
+\bigskip
+* rifat.hossain@example.edu
+
+\vspace{0.1in}
+\textbf{Short Title:} HydroRAG: Operational River Stage Forecasting
+\end{flushleft}
+
+\linenumbers
+
+\section*{Abstract}
+Operational river stage forecasting across transboundary basins requires balancing empirical accuracy, physical plausibility, and calibrated uncertainty quantification. While deep learning models capture complex rainfall-runoff dynamics, conventional sequence networks omit qualitative situational reports and can produce non-physical stage recessions during heavy storms. We present HydroRAG, a retrieval-augmented multimodal deep learning framework for operational river stage forecasting. HydroRAG integrates quantitative hydro-meteorological telemetry with qualitative disaster reports via causal dense-sparse vector retrieval. Multimodal fusion is accomplished through Cross-Modal Temporal Attention Fusion, accompanied by an auxiliary precipitation regularizer that showed no measurable effect on benchmark accuracy. Cross-catchment benchmarking on a controlled semi-synthetic benchmark across five international basins (Ohio, Colorado, Upper Rhine, Brahmaputra, and Paran{\'a}) under a chronological zero-leakage protocol (1,523 training, 326 validation, and 327 test days across five random seeds) demonstrates nuanced predictive trade-offs. Autoregressive linear and Ridge baselines achieve higher point Nash-Sutcliffe Efficiency ($\text{NSE} = 0.959 \pm 0.040$, $\text{RMSE} = 0.067 \pm 0.024$\,m) during stationary baseflow due to dominant lag-1 stage persistence (persistence $\text{NSE} = 0.935 \pm 0.064$). In contrast, HydroRAG achieves cross-basin mean $\text{NSE} = 0.943 \pm 0.039$, $\text{KGE} = 0.917 \pm 0.077$, $\text{RMSE} = 0.096 \pm 0.073$\,m, $\text{MAE} = 0.061 \pm 0.031$\,m, and competitive flood event classification ($F_1 = 87.22\% \pm 18.72\%$, comparable to linear and MLP baselines while outperforming LSTM at $82.02\%$). Statistical tests confirm significant error reductions ($p_{\text{Holm}} < 0.05$) across three to five catchments over standard non-linear baselines (SVR 4/5, KNN 5/5, ElasticNet 4/5, LSTM 4/5, Random Forest 3/5, HistGradientBoosting 3/5, Deep MLP 3/5, Extra Trees 2/5). Adaptive Conformal Inference provides distribution-free uncertainty intervals with empirical test coverage approaching nominal levels ($89.30\% \pm 0.78\%$ at nominal 90\%; $94.43\% \pm 0.40\%$ at nominal 95\%, reflecting slight finite-sample undercoverage), supporting risk-informed early warning dissemination.
+
+\section*{Introduction}
+Flooding represents one of the most destructive natural hazards globally, accounting for substantial socioeconomic damages and loss of human life across both developed and developing river basins \cite{nearing2024global, zounemat2021ensemble}. According to the Emergency Events Database (EM-DAT), 164 flood disasters in 2023 inflicted an estimated US\$20.4 billion in reported economic losses and affected 32.4 million people worldwide \cite{cred2024disasters}. Driven by global climate disruption, the frequency and severity of compound hydro-meteorological extremes have heightened the urgency of reliable flood early warning systems \cite{wmo2024state, harrigan2020glofas, alfieri2013glofas, zscheischler2020typology}. Effective operational early warning requires stage forecasts with actionable lead times (24 to 72 hours) that provide accurate point predictions, defensible uncertainty bounds, and physically plausible behavior during rare hydrological extremes \cite{lees2021benchmarking}.
+
+Operational streamflow and river stage forecasting historically relies on two distinct methodologies: physically based hydrodynamic models and data-driven machine learning models \cite{lees2021benchmarking}. Process-based hydrodynamic tools numerically solve the Saint-Venant shallow water equations \cite{chow1988applied}. While physically rigorous, their operational implementation across data-sparse international basins is frequently constrained by high computational latency, extensive bathymetric data requirements, and calibration equifinality \cite{beven2006manifesto}. To mitigate these computational bottlenecks, data-driven deep learning models have gained widespread adoption \cite{kratzert2018rainfall, addor2017camels, kratzert2019towards}.
+
+Despite statistical strengths, purely numerical sequence models present key operational deficiencies in real-world emergency management: (1) Vulnerability to numerical sensor communication blackouts during severe flood storms; (2) Complete omission of unstructured qualitative situational intelligence produced by emergency agencies; (3) Physical plausibility concerns where unconstrained sequence regressors can produce non-physical stage recessions during intense rainfall; and (4) Lack of calibrated, distribution-free uncertainty intervals for risk-sensitive civil evacuation decisions \cite{gibbs2021adaptive, barber2021predictive}.
+
+To address these challenges, this study develops HydroRAG, a physics-informed, retrieval-augmented multimodal deep learning framework for operational river stage forecasting.
+
+\section*{Materials and methods}
+HydroRAG operates as a dual-stream multimodal framework. Stream 1 extracts causal qualitative intelligence from indexed disaster bulletins via hybrid sparse-dense retrieval. Stream 2 processes 36 domain-engineered hydro-meteorological features through an LSTM temporal encoder. Both streams merge within the Cross-Modal Temporal Attention Fusion (CM-TAF) module, accompanied by an auxiliary precipitation regularizer and an optional post-hoc physical continuity filter.
+
+\subsection*{Dual-Stream Mathematical Formulation}
+The dense-sparse hybrid retrieval score is formulated as:
+\begin{equation}
+\text{Score}_{\text{hybrid}} = \lambda_r \text{Score}_{\text{BM25}} + (1-\lambda_r) \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}
+\end{equation}
+Subject to strict causal publication timestamp verification:
+\begin{equation}
+\mathcal{D}_t^{\text{valid}} = \{ d_j \in \mathcal{D} \mid \text{timestamp}(d_j) < t \}
+\end{equation}
+The latent situational text embedding is projected via:
+\begin{equation}
+\mathbf{Z}_{RAG} = \text{ReLU}\left( \mathbf{W}_{\text{txt}} \left[\frac{1}{k}\sum_{i=1}^k \mathbf{e}_{d_{(i)}}\right] + \mathbf{b}_{\text{txt}} \right) \in \mathbb{R}^{B \times d_h}
+\end{equation}
+The temporal LSTM updates hidden states $\mathbf{h}_\tau$ and cell memory $\mathbf{c}_\tau$ through standard recurrent transformations:
+\begin{align}
+\mathbf{f}_\tau &= \sigma(\mathbf{W}_f \mathbf{x}_\tau + \mathbf{U}_f \mathbf{h}_{\tau-1} + \mathbf{b}_f) \\
+\mathbf{i}_\tau &= \sigma(\mathbf{W}_i \mathbf{x}_\tau + \mathbf{U}_i \mathbf{h}_{\tau-1} + \mathbf{b}_i) \\
+\tilde{\mathbf{c}}_\tau &= \tanh(\mathbf{W}_c \mathbf{x}_\tau + \mathbf{U}_c \mathbf{h}_{\tau-1} + \mathbf{b}_c) \\
+\mathbf{c}_\tau &= \mathbf{f}_\tau \odot \mathbf{c}_{\tau-1} + \mathbf{i}_\tau \odot \tilde{\mathbf{c}}_\tau \\
+\mathbf{o}_\tau &= \sigma(\mathbf{W}_o \mathbf{x}_\tau + \mathbf{U}_o \mathbf{h}_{\tau-1} + \mathbf{b}_o) \\
+\mathbf{h}_\tau &= \mathbf{o}_\tau \odot \tanh(\mathbf{c}_\tau)
+\end{align}
+In the CM-TAF cross-attention module, query, key, and value representations are projected across the 30-day antecedent window:
+\begin{equation}
+\mathbf{Q} = \mathbf{Z}_{RAG}\mathbf{W}_Q, \quad \mathbf{K} = \mathbf{Z}_{TS}\mathbf{W}_K, \quad \mathbf{V} = \mathbf{Z}_{TS}\mathbf{W}_V
+\end{equation}
+\begin{equation}
+\mathbf{A} = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}\right) \in \mathbb{R}^{B \times T}
+\end{equation}
+\begin{equation}
+\mathbf{Z}_{\text{fused}} = \text{LayerNorm}(\mathbf{h}_T + \gamma \cdot (\mathbf{A}\mathbf{V}))
+\end{equation}
+
+\subsection*{Training Objective & Physical Constraints}
+The composite multi-objective loss function balances accuracy, physical monotonicity, and crest errors:
+\begin{equation}
+\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Huber}} + \lambda_{\text{precip}}\mathcal{L}_{\text{precip}} + \lambda_{\text{peak}}\mathcal{L}_{\text{peak}}
+\end{equation}
+where Huber regression is parameterized by $\delta = 0.25$ in standardized units:
+\begin{equation}
+\mathcal{L}_{\text{Huber}}(e) = \begin{cases} \frac{1}{2}e^2 & \text{if } |e| \le \delta \\ \delta|e| - \frac{1}{2}\delta^2 & \text{otherwise} \end{cases}
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\text{precip}} = \frac{1}{B}\sum_{b=1}^B \left[\text{ReLU}\left(-\frac{\hat{y}_{t+1}-y_t}{\Delta t}\right)\frac{P_{t+1}}{P_{\text{scale}}}\right]^2
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\text{peak}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(y_t > y_{85\%}) (\hat{y}_{t+1} - y_{t+1})^2
+\end{equation}
+Multi-model ensembling aggregates tree-based and neural predictions:
+\begin{equation}
+\hat{y}_{t+1}^{\text{ens}} = 0.40 \hat{y}^{\text{HGB}} + 0.30 \hat{y}^{\text{ET}} + 0.20 \hat{y}^{\text{HydroRAG}} + 0.10 \hat{y}^{\text{MLP}}
+\end{equation}
+with an optional post-hoc continuity clamp:
+\begin{equation}
+\hat{y}_{t+1} = y_t \times 0.98 \quad \text{if } P_{\text{eff}} > 25\text{ mm/d} \land \hat{y}_{t+1} < 0.95 y_t
+\end{equation}
+
+\subsection*{Conformal Uncertainty Calibration}
+Finite-sample split conformal calibration yields distribution-free coverage bounds:
+\begin{equation}
+p_{\text{level}} = \min\left(1.0, \, \frac{\lceil(n_{\text{cal}}+1)(1-\alpha)\rceil}{n_{\text{cal}}}\right)
+\end{equation}
+\begin{equation}
+\mathcal{C}_{1-\alpha}(\mathbf{x}) = [\hat{y}_{t+1} - \hat{q}, \; \hat{y}_{t+1} + \hat{q}]
+\end{equation}
+
+\section*{Results}
+Multi-model benchmark evaluations across 5 international basins and 5 random seeds ($N=25$ evaluations per model) are detailed in Table 6. Autoregressive linear and Ridge baselines attain high point NSE during baseflow ($0.959 \pm 0.040$), while HydroRAG achieves cross-basin mean $\text{NSE} = 0.943 \pm 0.039$, $\text{KGE} = 0.917 \pm 0.077$, $\text{RMSE} = 0.096 \pm 0.073$\,m, and competitive flood classification ($F_1 = 87.22\% \pm 18.72\%$). Wilcoxon signed-rank tests confirm significant error reductions over standard non-linear baselines across 3 to 5 catchments ($p_{\text{Holm}} < 0.05$).
+
+\section*{Discussion}
+A prominent empirical finding across all five catchments is the high point predictive skill of simple linear and Ridge regression models during baseflow regimes. However, linear models lack physical constraints, cannot assimilate qualitative emergency reports, and provide no distribution-free uncertainty intervals during extreme storm events. Component ablations demonstrate that performance gains over standard recurrent models are driven primarily by multi-model ensemble integration rather than temporal attention routing or physical loss regularization, which provided no measurable accuracy benefit on this benchmark.
+
+\section*{Conclusion}
+HydroRAG advances operational hydrological artificial intelligence by coupling quantitative telemetry with qualitative situational text retrieval, multi-model ensemble integration, and certified distribution-free conformal prediction bounds.
+
+\section*{Supporting information}
+\paragraph*{S1 Appendix.}
+\textbf{Complete mathematical derivations and architecture hyperparameters.} Detailed hyperparameter grids, embedding dimensions, learning rate schedules, and cross-attention layer configurations for HydroRAG and all 12 baseline models.
+
+\paragraph*{S1 Table.}
+\textbf{Daily hydro-meteorological feature inventory and summary statistics.} Comprehensive descriptive statistics for all 36 engineered hydrological features across the five benchmark catchments.
+
+\bibliography{references}
+
+\end{document}

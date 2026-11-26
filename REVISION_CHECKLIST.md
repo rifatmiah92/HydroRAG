@@ -1,0 +1,51 @@
+# HydroRAG v9: Atomic Phased Revision Checklist
+
+**Target**: Transition from Audit Phase to Clean, Professor-Review-Ready v9 Manuscript  
+**Tracking Standard**: Atomic Dependency-Ordered Execution (`[ ]` Pending, `[x]` Complete)  
+**Workspace**: `HydroRAG_v9`  
+
+---
+
+## Phase 1: Environment & Workspace Foundation
+- [x] **1.1 Workspace Isolation**: Establish separate version-controlled `HydroRAG_v9` workspace while preserving all original v8 files.
+- [x] **1.2 Python Environment**: Configure pinned Python 3.12 environment with `torch`, `scikit-learn`, `scipy`, `pandas`, `numpy`, `matplotlib`, `python-docx`.
+- [x] **1.3 Project Inventory**: Complete SHA-256 asset audit and generate `PROJECT_INVENTORY.md`.
+- [x] **1.4 Traceability Matrix**: Build comprehensive `MANUSCRIPT_CODE_TRACEABILITY.csv` mapping all 20 equations, 10 tables, and claims.
+- [x] **1.5 Master Audit Report**: Authoritative `MASTER_AUDIT_REPORT.md` classifying all discrepancies.
+
+---
+
+## Phase 2: Pipeline Orchestration & Architecture Reconciliation
+- [ ] **2.1 Top-Level Pipeline Runner**: Implement `scripts/run_all_experiments.py` that links raw data -> feature engineering -> training -> result CSVs.
+- [ ] **2.2 Feature Schema Reconciliation**: Harmonize `src/feature_engineering.py` with `datasets/processed/` schemas and document both explicitly.
+- [ ] **2.3 Rating Curve Transparency**: Add formal documentation in `DATA_PROVENANCE.md` and manuscript Section 2.1 detailing the linear rating proxy ($Q_t = 125 y_t - 250$).
+- [ ] **2.4 Deprecate Obsolete Scripts**: Quarantine `make_v7_clean.py`, `apply_all_audit_fixes.py`, and `reorganize_main_tex.py`.
+
+---
+
+## Phase 3: Mathematical & Hyperparameter Synchronization
+- [ ] **3.1 Equation (1) Alignment**: Update text and formula in Section 2.3 to reflect the true TF-IDF weighted semantic projection.
+- [ ] **3.2 Dimension Corrections**: Synchronize Table 2, Table 3, and Methods text:
+  - Hidden state dimension: $d_h = 64$
+  - Text embedding dimension: $d_e = 64$
+  - Attention key dimension: $d_k = 32$
+  - Huber loss threshold: $\delta = 0.25$ (standardized units)
+- [ ] **3.3 Multi-Model Weight Clarification**: Explicitly explain the 40/30/20/10 ensemble combination and the dominant contribution of tree models.
+- [ ] **3.4 Attention Collapse Documentation**: Add honest scientific discussion on boundary index concentration ($t-30$, 89.2% weight).
+
+---
+
+## Phase 4: Statistical Verification & Figure Preservation
+- [ ] **4.1 Verify Benchmark Master CSV**: Re-verify 325 rows of `results/global_11_models_benchmark_master.csv`.
+- [ ] **4.2 Verify Ablation Master CSV**: Re-verify 175 rows of `results/hydrorag_ablation_study_master.csv`.
+- [ ] **4.3 Verify Wilcoxon Master CSV**: Re-verify 60 rows of `results/wilcoxon_statistical_tests_master.csv`.
+- [ ] **4.4 Verify Conformal Coverage CSV**: Re-verify 15 rows of `results/conformal_coverage_analysis.csv`.
+- [ ] **4.5 High-Resolution Figure Regeneration**: Confirm Figures 0, 1, 2, 3, 4, 5 meet 300 DPI PLOS ONE layout rules with zero clipping.
+
+---
+
+## Phase 5: Manuscript v9 Delivery (PLOS ONE Ready)
+- [ ] **5.1 PLOS ONE Structure Compliance**: Ensure Title, Abstract, Introduction, Materials and Methods, Results, Discussion, Conclusion, Supporting Information, References.
+- [ ] **5.2 Bibliography & Citation Integrity**: Verify 69 sequential Vancouver bracketed citations `[1]`-`[69]` with zero gaps, missing numbers, or uncited references.
+- [ ] **5.3 Word DOCX & LaTeX Synchronization**: Build synchronized `HydroRAG_PLOS_ONE_manuscript_v9.docx` and `HydroRAG_PLOS_ONE_manuscript_v9.tex`.
+- [ ] **5.4 Final Independent Verification Report**: Run automated verification suite to generate final pass report.

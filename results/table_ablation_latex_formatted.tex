@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Empirical Leave-One-Component-Out Ablation Study Across 5 Catchments. Panel A evaluates deterministic point prediction metrics with literature citations for component modules (Mean $\pm$ Std across 5 basins). Panel B evaluates distribution-free conformal uncertainty intervals comparing Fixed Split Conformal against Adaptive Conformal Inference (ACI) with foundational citations.}
+\label{tab:ablation_study}
+\begin{tabular}{lccccc}
+\hline
+\multicolumn{6}{l}{\textbf{Panel A: Architectural Point Prediction Ablation}} \\
+\textbf{Ablation Variant \& Conceptual Source} & \textbf{NSE} $\uparrow$ & \textbf{KGE} $\uparrow$ & \textbf{RMSE (m)} $\downarrow$ & \textbf{Peak Err\%} $\downarrow$ & \textbf{Flood F1\%} $\uparrow$ \\
+\hline
+\textbf{Full HydroRAG Pipeline} [This Study] & 0.943 $\pm$ 0.039 & 0.917 $\pm$ 0.077 & 0.096 $\pm$ 0.073 & 6.74\% $\pm$ 6.83\% & 87.22\% $\pm$ 18.72\% \\
+w/o Situational RAG [Lewis et al., 2020; Hu et al., 2024] & 0.942 $\pm$ 0.039 & 0.916 $\pm$ 0.078 & 0.097 $\pm$ 0.074 & 6.58\% $\pm$ 7.07\% & 86.40\% $\pm$ 19.81\% \\
+w/o CM-TAF Gating [Vaswani et al., 2017; Lin et al., 2024] & 0.942 $\pm$ 0.040 & 0.916 $\pm$ 0.080 & 0.097 $\pm$ 0.075 & 6.68\% $\pm$ 6.88\% & 87.65\% $\pm$ 17.34\% \\
+w/o Precipitation Regularizer [Daw et al., 2022; Fang et al., 2022] & 0.942 $\pm$ 0.039 & 0.917 $\pm$ 0.078 & 0.097 $\pm$ 0.074 & 6.70\% $\pm$ 7.00\% & 87.09\% $\pm$ 18.53\% \\
+w/o Physical Continuity Filter [Chow et al., 1988] & 0.943 $\pm$ 0.039 & 0.917 $\pm$ 0.077 & 0.096 $\pm$ 0.073 & 6.74\% $\pm$ 6.83\% & 87.22\% $\pm$ 18.72\% \\
+w/o Multi-Model Ensemble [Dietterich, 2000; Zhou, 2012] & 0.918 $\pm$ 0.054 & 0.892 $\pm$ 0.091 & 0.120 $\pm$ 0.090 & 7.30\% $\pm$ 7.77\% & 81.98\% $\pm$ 25.05\% \\
+Pure LSTM Sequence Baseline [Kratzert et al., 2018] & 0.918 $\pm$ 0.055 & 0.898 $\pm$ 0.095 & 0.121 $\pm$ 0.094 & 7.61\% $\pm$ 8.32\% & 84.62\% $\pm$ 18.87\% \\
+\hline
+\multicolumn{6}{l}{\textbf{Panel B: Conformal Uncertainty Calibration Protocol (Coverage and Interval Width)}} \\
+\textbf{Calibration Method \& Reference} & \textbf{Nominal 90\% Cov.} & \textbf{Nominal 95\% Cov.} & \textbf{Mean Width 90\% (m)} & \textbf{Mean Width 95\% (m)} & \textbf{Theoretical Guarantee} \\
+\hline
+Fixed Split Conformal [Vovk et al., 2005; Barber et al., 2021] & 88.69\% $\pm$ 1.80\% & 93.64\% $\pm$ 1.64\% & 0.251 $\pm$ 0.140 & 0.421 $\pm$ 0.411 & Finite-Sample Exchangeable \\
+Adaptive Conformal (ACI) [Gibbs \& Cand\`es, 2021, 2024] & 89.30\% $\pm$ 0.78\% & 94.43\% $\pm$ 0.40\% & 0.251 $\pm$ 0.124 & 0.359 $\pm$ 0.245 & Dynamic Non-Exchangeable \\
+\hline
+\multicolumn{6}{l}{\footnotesize Note: All ablation variants are trained with identical learning rates and batch budgets across the 5 catchments.} \\
+\multicolumn{6}{l}{\footnotesize Conformal intervals report empirical coverage over $n_{\text{test}}=327$ held-out daily time points per catchment.} \\
+\hline
+\end{tabular}
+\end{table*}

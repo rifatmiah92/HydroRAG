@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{4pt}
+\caption{Comparative Synthesis of State-of-the-Art Hydrological Modeling Paradigms and HydroRAG.}
+\label{tab:related_work}
+\begin{tabular}{p{2.6cm}p{2.8cm}p{2.5cm}p{4.0cm}p{4.2cm}}
+\hline
+\textbf{Study \& Reference} & \textbf{Methodology / Model} & \textbf{Data \& Scale} & \textbf{Key Operational Limitations} & \textbf{Advancement in HydroRAG} \\
+\hline
+\textbf{Beven} [5], \textbf{Lees et al.} [9] & Process-based Hydrodynamic (HEC-RAS, MIKE, LISFLOOD) & Single catchments, detailed bathymetry & Extreme computational latency; equifinality; prohibitive calibration in data-sparse international basins & Data-driven $\sim$4\,ms single-sample inference on CPU without bathymetry; calibrated across analogue catchments. \\
+\hline
+\textbf{Kratzert et al.} [2,3], \textbf{Gauch et al.} [12] & Recurrent Neural Networks (Standard \& Entity-Aware LSTM) & CAMELS (671 US catchments) & Vulnerable to telemetry dropouts; cannot ingest qualitative text bulletins; unconstrained physically & Integrates situational text via dense-sparse RAG; CM-TAF cross-attention; physical monotonicity penalty. \\
+\hline
+\textbf{Nearing et al.} [1], \textbf{Nevo et al.} [4] & Continental Foundation Deep Learning & Global streamflow (thousands of gauges) & Purely numerical sensor inputs; lacks unstructured emergency situational context; deterministic output & Combines quantitative telemetry with qualitative disaster reports and distribution-free conformal bounds. \\
+\hline
+\textbf{Daw et al.} [7], \textbf{Fang et al.} [10] & Physics-Informed Neural Networks (PINN / PGNN) & Lake temperature, idealized basins & Enforces strict conservation equations often violated in heavily managed or complex river channels & Soft precipitation-consistency heuristic that penalizes non-physical stage recessions during storms. \\
+\hline
+\textbf{Zhou et al.} [25], \textbf{Nie et al.} [26] & Temporal Transformers (Informer, PatchTST) & Generic long-term time series & Prone to point prediction degradation in non-stationary extremes; quadratic attention overhead & Focused Cross-Modal Temporal Attention Fusion (CM-TAF) attending across hydrological memory lags. \\
+\hline
+\textbf{Lin et al.} [27], \textbf{Hu et al.} [28] & Multimodal Time-Series Foundation Models & Multi-domain text-augmented series & General-purpose architectures not adapted to open-channel dynamics, hydrographs, or flood alerts & Domain-specific hydrological RAG with causal publication filtering ($t_{\text{pub}} < t$) and flood prototype alerts. \\
+\hline
+\textbf{Feng et al.} [11], \textbf{Gibbs \& Cand\`es} [13,14] & Conformal Prediction in Hydrology / Time Series & Streamflow, non-exchangeable series & Primarily evaluated on point-process or purely numerical synthetic benchmarks & Validated finite-sample split conformal prediction and ACI yielding certified $90\%$ and $95\%$ bounds. \\
+\hline
+\textbf{Global HydroRAG} (This Study) & Hybrid RAG + CM-TAF + Physics Regularizer + Conformal Ensemble & 5 International Basins across 4 Continents & Relies on curated regional bulletins; single-station spatial scope; 24-h lead time & First unified framework coupling numerical telemetry, disaster text retrieval, physical consistency, and conformal bounds. \\
+\hline
+\end{tabular}
+\end{table*}

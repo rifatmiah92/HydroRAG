@@ -1,0 +1,6 @@
+Basin ID,Total Records,Engineered Features,R2 Score,NSE Efficiency,RMSE (meters),MAE (meters),Flood Acc (%),Flood F1 (%)
+catchment_asia_04_brahmaputra,2174,36,0.9949,0.9949,0.1105,0.0777,98.17,94.44
+catchment_eu_03_rhine,2174,36,0.9615,0.9615,0.0669,0.0495,99.39,98.36
+catchment_latam_05_parana,2174,36,0.8985,0.8985,0.2331,0.1164,99.08,97.09
+catchment_us_01_ohio,2174,36,0.9153,0.9153,0.0552,0.0442,96.33,60.0
+catchment_us_02_colorado,2174,36,0.9049,0.9049,0.0491,0.0387,96.02,87.38

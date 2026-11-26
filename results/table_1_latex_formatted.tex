@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Comprehensive Multi-Continental Benchmark Evaluation Across 13 Machine Learning, Deep Sequence, and Baseline Models (Mean $\pm$ Standard Deviation Across 5 Catchments, $\text{ddof}=1$; Seeds Averaged Within Basin Prior to Cross-Catchment Aggregation). Literature citations are indicated for each baseline architecture. Bold indicates the best-performing model per column. $\uparrow$ higher is better; $\downarrow$ lower is better.}
+\label{tab:main_benchmark}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Model Architecture \& Reference} & \textbf{NSE} $\uparrow$ & \textbf{KGE} $\uparrow$ & \textbf{RMSE (m)} $\downarrow$ & \textbf{MAE (m)} $\downarrow$ & \textbf{Peak Err\%} $\downarrow$ & \textbf{Flood F1\%} $\uparrow$ \\
+\hline
+\multicolumn{7}{l}{\textit{Naive \& Autoregressive Baselines}} \\
+Persistence (Lag-1) [Bennett et al., 2014; Kitzmiller et al., 2007] & 0.935 $\pm$ 0.064 & 0.968 $\pm$ 0.032 & 0.086 $\pm$ 0.035 & 0.062 $\pm$ 0.019 & \textbf{2.44 $\pm$ 2.60\%} & 85.44 $\pm$ 20.38\% \\
+Seasonal-Naive (365d) [Hyndman & Athanasopoulos, 2018] & -0.169 $\pm$ 0.582 & 0.340 $\pm$ 0.208 & 0.536 $\pm$ 0.408 & 0.419 $\pm$ 0.307 & 21.70 $\pm$ 11.74\% & 15.30 $\pm$ 17.06\% \\
+\hline
+\multicolumn{7}{l}{\textit{Standard Machine Learning Models}} \\
+Linear Regression (OLS) [Montgomery et al., 2021] & 0.959 $\pm$ 0.040 & 0.973 $\pm$ 0.022 & 0.067 $\pm$ 0.024 & 0.049 $\pm$ 0.013 & 2.53 $\pm$ 2.65\% & 87.44 $\pm$ 21.11\% \\
+ElasticNet Regularized (EN) [Zou & Hastie, 2005] & 0.890 $\pm$ 0.083 & 0.763 $\pm$ 0.130 & 0.114 $\pm$ 0.038 & 0.084 $\pm$ 0.024 & 6.75 $\pm$ 4.58\% & 69.58 $\pm$ 40.96\% \\
+Ridge Regression (L2) [Hoerl & Kennard, 1970] & \textbf{0.959 $\pm$ 0.040} & \textbf{0.974 $\pm$ 0.022} & \textbf{0.067 $\pm$ 0.024} & \textbf{0.049 $\pm$ 0.013} & 2.53 $\pm$ 2.66\% & 87.25 $\pm$ 21.06\% \\
+Support Vector Regression (SVR-RBF) [Smola & Schölkopf, 2004] & 0.874 $\pm$ 0.064 & 0.845 $\pm$ 0.112 & 0.227 $\pm$ 0.243 & 0.151 $\pm$ 0.178 & 10.66 $\pm$ 14.50\% & 72.81 $\pm$ 28.80\% \\
+K-Nearest Neighbors (KNN) [Cover & Hart, 1967; Karlsson & Yakowitz, 1987] & 0.848 $\pm$ 0.107 & 0.810 $\pm$ 0.131 & 0.204 $\pm$ 0.177 & 0.135 $\pm$ 0.108 & 13.14 $\pm$ 10.06\% & 65.13 $\pm$ 37.72\% \\
+Multi-Layer Perceptron (Deep MLP) [Dawson & Wilby, 2001; Haykin, 1998] & 0.940 $\pm$ 0.046 & 0.958 $\pm$ 0.025 & 0.107 $\pm$ 0.085 & 0.076 $\pm$ 0.052 & 2.78 $\pm$ 2.22\% & \textbf{87.46 $\pm$ 14.57\%} \\
+Extra Trees Ensemble (ET) [Geurts et al., 2006] & 0.935 $\pm$ 0.043 & 0.913 $\pm$ 0.079 & 0.103 $\pm$ 0.079 & 0.064 $\pm$ 0.032 & 6.97 $\pm$ 7.62\% & 85.96 $\pm$ 21.26\% \\
+Random Forest Regressor (RF) [Breiman, 2001; Tyralis et al., 2019] & 0.933 $\pm$ 0.044 & 0.912 $\pm$ 0.077 & 0.106 $\pm$ 0.080 & 0.066 $\pm$ 0.033 & 7.16 $\pm$ 7.83\% & 82.60 $\pm$ 26.44\% \\
+Histogram Gradient Boosting (HGB) [Ke et al., 2017] & 0.935 $\pm$ 0.045 & 0.914 $\pm$ 0.081 & 0.103 $\pm$ 0.080 & 0.065 $\pm$ 0.033 & 7.42 $\pm$ 7.73\% & 86.90 $\pm$ 15.56\% \\
+\hline
+\multicolumn{7}{l}{\textit{Deep Sequence and Multimodal Models}} \\
+Recurrent Deep LSTM [Kratzert et al., 2018; Hochreiter & Schmidhuber, 1997] & 0.923 $\pm$ 0.052 & 0.898 $\pm$ 0.090 & 0.113 $\pm$ 0.085 & 0.075 $\pm$ 0.042 & 6.87 $\pm$ 7.69\% & 82.02 $\pm$ 25.73\% \\
+\textbf{Global HydroRAG (Ours)} [This Study] & 0.943 $\pm$ 0.039 & 0.917 $\pm$ 0.077 & 0.096 $\pm$ 0.073 & 0.061 $\pm$ 0.031 & 6.74 $\pm$ 6.83\% & 87.22 $\pm$ 18.72\% \\
+\hline
+\multicolumn{7}{l}{\footnotesize Note: Metrics represent 5-basin means $\pm$ sample standard deviation across 5 catchments with 5 random seeds (seeds averaged within basin first).} \\
+\multicolumn{7}{l}{\footnotesize In continuous baseflow regimes, simple autoregressive linear models attain high point NSE due to dominant lag-1 stage persistence,} \\
+\multicolumn{7}{l}{\footnotesize whereas HydroRAG incorporates multimodal situational context, physical monotonicity constraints, and distribution-free conformal safety bounds.} \\
+\hline
+\end{tabular}
+\end{table*}

@@ -1,0 +1,6 @@
+basin_id,basin_name,country,latitude,longitude,climate_zone,catchment_area_km2,mean_elevation_m,aridity_index,soil_clay_pct,forest_cover_pct
+catchment_us_01_ohio,Ohio River Basin (Allegheny River),USA,41.482,-79.708,Humid Continental,65972.08284238355,1333.5369239899069,1.6483503073726011,28.75061569365609,12.302158007336939
+catchment_us_02_colorado,Colorado River Basin (Gunnison River),USA,38.749,-108.163,Semi-Arid Alpine,72173.21796136627,1526.43117320542,0.5538187787687561,36.359659905677404,23.245204403629664
+catchment_eu_03_rhine,Rhine River Basin (Upper Catchment),France/Germany,48.583,7.745,Oceanic / Western Europe,67987.74597669489,1218.324310911944,0.8977733981728824,36.746231337038225,67.69630345838112
+catchment_asia_04_brahmaputra,Brahmaputra Transboundary Delta (Bahadurabad),South Asia,25.183,89.667,Tropical Monsoon,14254.428044560034,203.0767678878131,1.768463334168816,39.92970408469919,36.27519004461917
+catchment_latam_05_parana,Parana River Basin,Brazil/Paraguay,-25.533,-54.583,Subtropical Humid,11736.35564844716,1190.615916868801,1.7755989679170394,36.866197614474565,12.145012050756657
