@@ -401,6 +401,39 @@
   - `scripts/run_comprehensive_ablation_study.py` & `scripts/run_ablation_part3_and_part4.py`
   - `tests/test_ablation_study.py` (6 unit tests)
 
+### Entry 2026-11-26 23:00 - Flood Extreme & Robustness Stress Experiments (Prompt 16)
+- **Action**: Conducted an exhaustive extreme event and robustness evaluation across 7 models, 6 dynamic hydrograph regimes, and 6 operational outage stress scenarios across all 5 international basins and 2 authentic continuous USGS river streamflow gauges (282 extreme evaluations, 242 robustness evaluations = 524 total). Defined training-derived thresholds ($y_{75}, y_{85}, y_{95}$) with zero temporal leakage. Segmented hydrographs into normal baseflow, rising limbs, peak crests, recession limbs, and extreme flows. Extracted discrete flood events with compound window merging ($\le 2$ days), evaluating peak magnitude error (%) and peak timing lag (days). Subjected all models to identical simulated telemetry dropouts (3-day and 7-day LOCF), NWP weather dropouts, advisory text outages ($Z_{\text{rag}} = \mathbf{0}$), and compound failures. Generated publication-quality Figures 6 and 7 (PNG and PDF at 300 DPI), exported comprehensive data manifests (`results/EXTREME_EVENT_RESULTS.csv`, `results/ROBUSTNESS_RESULTS.csv`, `results/extreme_event_predictions.npz`, `results/extreme_robustness_summary.json`), authored `EXTREME_ROBUSTNESS_REPORT.md`, and built a 6-test verification suite (`tests/test_extreme_and_robustness.py`).
+- **Findings & Discoveries**:
+  1. **Ridge Regression Outperforms All Models on Peak Magnitude Accuracy**:
+     - L2-regularized Ridge regression achieved the lowest discrete peak magnitude error (**$1.41\%$**) and synchronous peak timing ($-0.40$ days), outperforming Full HydroRAG ($2.86\%$, $+0.93$ days), Extra Trees ($5.03\%$, $-1.27$ days), and Kratzert LSTM ($7.54\%$, $+2.40$ days).
+  2. **Severe Timing Lags in Recurrent Architectures**:
+     - Standalone Kratzert LSTM systematically lags observed flood crests by $+2.40$ days on international basins and $+2.00$ days on USGS streamflow, proving recurrent memory cells act as low-pass dampening smoothers during flash rises without kinematic wave routing. Tree blending in HydroRAG reduces this lag to $+0.93$ days.
+  3. **Hydrograph Regime Stratification**:
+     - *Rising Limbs*: HistGradientBoosting ($\text{NSE} = 0.662$) and Ridge ($\text{NSE} = 0.609$) lead; Persistence fails completely ($\text{NSE} = -0.056$).
+     - *Peak Crests*: Extra Trees achieves the highest crest NSE ($0.574$) and perfect event detection ($\text{CSI} = 1.000$, $\text{F1} = 1.000$).
+     - *Extreme Flow ($y > y_{95}$)*: Ridge regression maintains lowest tail error ($\text{RMSE} = 0.076$\,m vs HydroRAG $0.215$\,m).
+  4. **NWP Weather Dropout Fragility vs Telemetry Resilience**:
+     - 3-day and 7-day telemetry outages with LOCF imputation cause minimal degradation ($\Delta\text{NSE} \le -0.0012$).
+     - Under NWP weather dropout (precipitation and temperature drop to seasonal medians), pure LSTM collapses ($\Delta\text{NSE} = -0.0665$, Peak Error increases from $3.95\% \to 6.91\%$).
+     - Tree ensembles provide structural invariance to weather loss ($\Delta\text{NSE}_{\text{ET}} = -0.0059$).
+  5. **Advisory Text Loss is Completely Neutral**:
+     - Zeroing disaster bulletins ($Z_{\text{rag}} = \mathbf{0}$) yields $\Delta\text{NSE} = -0.000008$, proving text retrieval adds no critical operational resilience.
+  6. **Authentic USGS River Streamflow Benchmark**:
+     - *Allegheny River (`03049500`)*: Full Blend leads ($\text{NSE} = \mathbf{0.9657}$, $\text{RMSE} = 55.44\,\text{m}^3/\text{s}$, $\text{F1} = 84.21\%$, zero timing lag).
+     - *Gunnison River (`09114500`)*: Ridge regression dominates all regimes ($\text{NSE} = \mathbf{0.9941}$, $\text{Peak Error} = 0.72\%$, $\text{Timing Lag} = 0.0$ days), demonstrating that deep nonlinear architectures risk overfitting in baseflow-governed regimes.
+  7. **Unit Verification Suite**:
+     - Created `tests/test_extreme_and_robustness.py` (6 unit tests, 100% pass in 13.68s). Total repository unit test suite expanded to **71/71 passing unit tests**.
+- **Deliverables**:
+  - `EXTREME_ROBUSTNESS_REPORT.md` & `docs/EXTREME_ROBUSTNESS_REPORT.md`
+  - `results/EXTREME_EVENT_RESULTS.csv` & `EXTREME_EVENT_RESULTS.csv` (282 rows)
+  - `results/ROBUSTNESS_RESULTS.csv` & `ROBUSTNESS_RESULTS.csv` (242 rows)
+  - `results/extreme_event_predictions.npz` (65 time series arrays)
+  - `results/extreme_robustness_summary.json`
+  - `figures/Figure_6_Extreme_Event_Hydrographs.png` & `.pdf` (300 DPI)
+  - `figures/Figure_7_Robustness_Stress_Degradation.png` & `.pdf` (300 DPI)
+  - `scripts/run_extreme_and_robustness_experiments.py` & `scripts/generate_extreme_and_robustness_figures.py`
+  - `tests/test_extreme_and_robustness.py` (6 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record
