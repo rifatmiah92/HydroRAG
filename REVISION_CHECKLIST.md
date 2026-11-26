@@ -22,7 +22,7 @@
 
 ## Phase 2: Pipeline Orchestration & Architecture Reconciliation
 - [ ] **2.1 Top-Level Pipeline Runner**: Implement `scripts/run_all_experiments.py` that links raw data -> feature engineering -> training -> result CSVs.
-- [ ] **2.2 Feature Schema Reconciliation**: Harmonize `src/feature_engineering.py` with `datasets/processed/` schemas and document both explicitly.
+- [x] **2.2 Feature Schema Reconciliation (Prompt 08)**: Harmonized `src/feature_engineering.py` with `datasets/processed/` (Schema A: Benchmark) and `datasets/processed_hydrological/` (Schema B: Hydrological Table 4), corrected PET formulation to simplified radiation-temperature proxy, eliminated flood calibration leakage, delivered `FEATURE_DICTIONARY.csv`, `FEATURE_AUDIT.md`, and 8 unit tests in `tests/test_feature_engineering_alignment.py`.
 - [x] **2.3 Rating Curve Transparency**: Add formal documentation in `DATA_PROVENANCE.md`, `STAGE_GENERATOR_AUDIT_AND_SPECIFICATION.md`, and manuscript Section 2.1 detailing the linear rating proxy ($Q_t = 125 y_t - 250$).
 - [ ] **2.4 Deprecate Obsolete Scripts**: Quarantine `make_v7_clean.py`, `apply_all_audit_fixes.py`, and `reorganize_main_tex.py`.
 

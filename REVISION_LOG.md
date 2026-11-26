@@ -141,6 +141,33 @@
   - `docs/DISASTER_CORPUS_VALIDATION.json`
   - `tests/test_disaster_corpus_provenance.py`
 
+### Entry 2026-11-26 15:55 - Feature Engineering Correction & Schema Reconciliation (Prompt 08)
+- **Action**: Audited `src/feature_engineering.py`, existing processed CSVs, and manuscript Table 4 (`results/table_features_36.tex`). Reconciled the 36-feature claim between Schema A (Benchmark) and Schema B (Hydrological Catchment Memory).
+- **Findings & Discoveries**:
+  1. **Schema Divergence Resolved**:
+     - *Schema A (Benchmark, 36 predictors)*: Includes 6 NASA POWER meteo variables (`dewpoint_c`, `relative_humidity_pct`, `wind_speed_ms`), 3 raw hydro/land (`stage_meters`, `discharge_m3s`, `soil_moisture_index`), 4 cumulative precip, 3 soil/inflow, 15 lags, 3 kinematics, 2 seasonality. Preserves exact compatibility with the 11 baseline benchmark models.
+     - *Schema B (Hydrological, 36 predictors)*: Replaces atmospheric reanalysis variables and static soil moisture with domain hydrological indices (`temp_trend_3d`, `baseflow_proxy`, `wetness_deficit`, `flow_variability_cv`). Matches Table 4.
+     - Updated `src/feature_engineering.py` to natively support both schemas with explicit selection (`schema='benchmark'` vs. `'hydrological'`).
+  2. **PET Scientific Re-classification**:
+     - Corrected the misnomer claiming use of the full Hargreaves-Samani equation. Formally classified PET as a **simplified empirical radiation-temperature PET proxy** ($\text{PET}_{\text{proxy}} = 0.0023(T_t + 17.8)\sqrt{\max(0.1, R_{s,t})}$) across code, documentation, and Table 4.
+  3. **Calibration Leakage Elimination**:
+     - Fixed legacy v8 lookahead threshold calibration where $Q_{85}$ was computed over 100% of data. In v9, the 85th-percentile flood danger threshold is computed strictly from the first 70% historical baseline partition ($Q_{85}(y_{\text{train}})$).
+  4. **Collinear Redundancy Transparently Documented**:
+     - Documented perfect collinearity ($r=1.000000$) between $Q_t = 125 y_t - 250$ and stage $y_t$, showing that discharge and its 5 lags provide zero novel mathematical entropy in the semi-synthetic benchmark.
+  5. **Regeneration Across All 5 Catchments**:
+     - Regenerated Schema A (`datasets/processed/*_processed_features.csv`) and Schema B (`datasets/processed_hydrological/*_hydrological_features.csv`) across all 5 catchments. Verified exact 2,174 rows per basin, 41 columns, zero NaNs, and exact predictor ordering.
+  6. **Unit Verification**:
+     - Created `tests/test_feature_engineering_alignment.py` (8 unit tests, 100% passed in 0.251s).
+- **Deliverables**:
+  - `FEATURE_DICTIONARY.csv` & `docs/FEATURE_DICTIONARY.csv` (45 documented columns)
+  - `FEATURE_AUDIT.md` & `docs/FEATURE_AUDIT.md`
+  - `src/feature_engineering.py` (Dual-schema parameterized engine)
+  - `scripts/regenerate_processed_features.py` & `scripts/generate_feature_dictionary.py`
+  - `results/table_features_36.tex` (Updated Table 4)
+  - `datasets/processed/*_processed_features.csv` (Regenerated Schema A)
+  - `datasets/processed_hydrological/*_hydrological_features.csv` (Regenerated Schema B)
+  - `tests/test_feature_engineering_alignment.py`
+
 ---
 
 ## 3. Data Provenance & Integrity Record

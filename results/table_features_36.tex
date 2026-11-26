@@ -21,12 +21,12 @@
 \texttt{precip\_cum\_30d} & Multi-Scale Cumulative & Monthly macro-scale catchment replenishment & $\sum_{k=0}^{29} P_{t-k}$ \\
 \hline
 \texttt{api\_soil\_wetness} & Soil Moisture \& Inflow & Antecedent Precipitation Index (soil memory) & $\text{API}_t = 0.90 \cdot \text{API}_{t-1} + P_t$ \\
-\texttt{pet\_proxy} & Soil Moisture \& Inflow & Hargreaves potential evapotranspiration proxy & $\text{PET}_t = 0.0023(T_t + 17.8)\sqrt{R_{s,t}}$ \\
+\texttt{pet\_proxy} & Soil Moisture \& Inflow & Simplified radiation-temperature PET proxy & $\text{PET}_t = 0.0023(T_t + 17.8)\sqrt{\max(0.1, R_{s,t})}$ \\
 \texttt{effective\_inflow} & Soil Moisture \& Inflow & Net hydrological surface water balance & $P_{\text{eff},t} = P_t - \text{PET}_t$ \\
 \hline
 \texttt{stage\_lag\_1d} to \texttt{14d} (5) & Autoregressive Lags & Historical stage telemetry persistence & $y_{t-1}, y_{t-2}, y_{t-3}, y_{t-7}, y_{t-14}$ \\
 \texttt{precip\_lag\_1d} to \texttt{14d} (5) & Autoregressive Lags & Historical storm rainfall sequence & $P_{t-1}, P_{t-2}, P_{t-3}, P_{t-7}, P_{t-14}$ \\
-\texttt{discharge\_lag\_1d} to \texttt{14d} (5) & Autoregressive Lags & Historical discharge sequence & $Q_{t-1}, Q_{t-2}, Q_{t-3}, Q_{t-7}, Q_{t-14}$ \\
+\texttt{discharge\_lag\_1d} to \texttt{14d} (5) & Autoregressive Lags & Historical discharge sequence (collinear with stage) & $Q_{t-1}, Q_{t-2}, Q_{t-3}, Q_{t-7}, Q_{t-14}$ \\
 \hline
 \texttt{stage\_delta\_1d} & Differential Dynamics & Kinematic 24-h stage velocity & $\Delta_1 y_t = y_t - y_{t-1}$ \\
 \texttt{stage\_delta\_3d} & Differential Dynamics & Multi-day stage trend velocity & $\Delta_3 y_t = y_t - y_{t-3}$ \\
@@ -39,7 +39,9 @@
 \texttt{wetness\_deficit} & Catchment Memory & Distance below 30-day peak storage & $\max(0, \, \max_{k \in [0,29]} y_{t-k} - y_t)$ \\
 \texttt{flow\_variability\_cv} & Catchment Memory & 7-day discharge coefficient of variation & $\sigma_{Q,7d} / (\mu_{Q,7d} + \epsilon)$ \\
 \hline
-\multicolumn{4}{l}{\footnotesize Note: All 36 features are computed exclusively from antecedent and concurrent observations ($t-k \le t$ with zero look-ahead leakage).} \\
+\multicolumn{4}{l}{\footnotesize Note: All 36 features are computed exclusively from antecedent and concurrent observations ($t-k \le t$ with zero lookahead leakage).} \\
+\multicolumn{4}{l}{\footnotesize In the operational benchmark (Schema A), the 4 catchment memory variables are substituted by atmospheric reanalysis variables (\texttt{dewpoint\_c},} \\
+\multicolumn{4}{l}{\footnotesize \texttt{relative\_humidity\_pct}, \texttt{wind\_speed\_ms}, \texttt{soil\_moisture\_index}), preserving an identical 36-predictor dimensionality.} \\
 \hline
 \end{tabular}
 \end{table*}
