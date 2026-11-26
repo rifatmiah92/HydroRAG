@@ -1,0 +1,86 @@
+{
+  "protocol_version": "9.0.0",
+  "document_id": "EXPERIMENT_PROTOCOL.md",
+  "last_updated": "2026-11-26",
+  "governance": "Spec-Driven Development & Anti-Slop Policy (Rule 8)",
+  "forecast_horizons": {
+    "primary_operational_horizon": "24h (h=1 day)",
+    "target_column": "target_stage_t24h / target_discharge_t24h",
+    "secondary_exploratory_horizons": ["48h (h=2 days)", "72h (h=3 days)"],
+    "multi_horizon_type": "Direct multi-horizon models (secondary, uncalibrated)",
+    "benchmark_reporting_horizon": "Strictly 24h lead-time continuous forecasts"
+  },
+  "temporal_partition_protocol": {
+    "protocol_type": "Four-Way Chronological Partitioning (Zero Test Leakage)",
+    "total_records_per_basin": 2174,
+    "partitions": {
+      "train": {
+        "dates": "2018-01-15 to 2021-08-31",
+        "sample_count": 1325,
+        "percentage": 60.95,
+        "purpose": "Model Parameter Learning, StandardScaler Fitting, Target Scaling, q85 Flood Threshold"
+      },
+      "tuning": {
+        "dates": "2021-09-01 to 2022-06-30",
+        "sample_count": 303,
+        "percentage": 13.94,
+        "purpose": "Hyperparameter Validation, Learning Rate Selection, Convex Ensemble Weight Optimization"
+      },
+      "calibration": {
+        "dates": "2022-07-01 to 2023-03-31",
+        "sample_count": 274,
+        "percentage": 12.60,
+        "purpose": "Pure Split-Conformal Non-Conformity Residuals (|y - y_hat|), Quantile q_hat, ACI Initialization"
+      },
+      "test": {
+        "dates": "2023-04-01 to 2023-12-28",
+        "sample_count": 272,
+        "percentage": 12.51,
+        "purpose": "Final Untouched Holdout Evaluation, Distribution-Free Coverage Rate Verification"
+      }
+    },
+    "legacy_benchmark_split_v8": {
+      "train": "2018-01-15 to 2022-03-15 (1,521 rows, 70.0%)",
+      "validation": "2022-03-16 to 2023-02-04 (326 rows, 15.0%)",
+      "test": "2023-02-05 to 2023-12-28 (327 rows, 15.0%)"
+    }
+  },
+  "regionalization_and_ungauged_policy": {
+    "training_mode": "Basin-Specific (Single Catchment)",
+    "cross_catchment_pooling": false,
+    "prediction_in_ungauged_basins_pub": {
+      "permitted": false,
+      "policy_statement": "No model in the primary benchmark may claim zero-shot prediction in ungauged basins (PUB). Models are trained basin-specifically. Ungauged evaluation strictly requires leave-one-basin-out regionalization across >= 50 catchments."
+    }
+  },
+  "primary_and_secondary_outcomes": {
+    "primary_metrics": [
+      {
+        "name": "Nash-Sutcliffe Efficiency (NSE)",
+        "formula": "1 - sum((y - y_hat)^2) / sum((y - y_mean)^2)",
+        "benchmark_threshold": "NSE > 0.80 (Good), NSE > 0.90 (Excellent)"
+      },
+      {
+        "name": "Kling-Gupta Efficiency (KGE, 2012)",
+        "formula": "1 - sqrt((r - 1)^2 + (sigma_sim/sigma_obs - 1)^2 + (mu_sim/mu_obs - 1)^2)",
+        "benchmark_threshold": "KGE > 0.80"
+      }
+    ],
+    "secondary_metrics": [
+      "Root Mean Squared Error (RMSE, meters or m^3/s)",
+      "Mean Absolute Error (MAE, meters or m^3/s)",
+      "Normalized RMSE (NRMSE = RMSE / range)",
+      "Persistence Skill Score (SS_pers = 1 - MSE_sim / MSE_pers)",
+      "Peak Crest Error % (evaluated at observed crest argmax(y_obs))",
+      "Flood Event Contingency Metrics (Precision, Recall/POD, FAR, CSI, F1 % at q85)"
+    ]
+  },
+  "conformal_calibration_specification": {
+    "nominal_significance_levels": [0.10, 0.05],
+    "target_coverage_rates": [90.0, 95.0],
+    "calibration_partition": "Strictly Partition 3 (Calibration), never in-sample tuning",
+    "finite_sample_correction": "p_level = min(1.0, ceil((n_cal + 1) * (1 - alpha)) / n_cal)",
+    "adaptive_conformal_inference_gamma": 0.05,
+    "aci_causal_timing": "alpha_{t+1} updated strictly after outcome y_t is observed"
+  }
+}

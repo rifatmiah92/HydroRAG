@@ -290,6 +290,42 @@
   - `tests/test_temporal_leakage_prevention.py` (6 unit tests)
   - Updated `src/hydrorag_net.py`, `src/lstm_model.py`, `src/hydrorag_torch.py` with `X_history` warmup support
 
+### Entry 2026-11-26 17:28 - Fair and Rigorous Model Comparison & Baseline Taxonomy (Prompt 13)
+- **Action**: Retained, audited, and formalized all 14 model baselines. Delineated the explicit distinction between single-basin neural adaptations and published CAMELS multi-basin regionalized models. Built pure hydrometric autoregression control (AR-Stage / AR-Q). Enforced standardized numerical information availability across all models. Bounded hyperparameter search budgets on validation sets ($N_{\text{val}}=326$). Enforced strict Prediction in Ungauged Basins (PUB) prohibition without cross-catchment regionalization. Established lead-24h as the primary operational horizon. Benchmarked strongest models on authentic USGS observational streamflow at USGS 03049500 (Allegheny River, PA) and USGS 09114500 (Gunnison River, CO) evaluated exclusively on genuine measurements. Authored 5-test verification suite (`tests/test_model_comparison_protocol.py`).
+- **Findings & Discoveries**:
+  1. **Full 14-Model Baseline Taxonomy Retained**:
+     - Retained and standardized all 14 models: Persistence (00-A), Seasonal Naive (00-B), Autoregressive Hydrometry (00-C, AR-Stage / AR-Q), Linear Regression (01), ElasticNet (02), Ridge Regression (03), SVR-RBF (04), KNN (05), Deep MLP (06), Extra Trees (07), Random Forest (08), Histogram Gradient Boosting (09), Kratzert-style LSTM adaptation (10), and HydroRAG multimodal ensemble (11).
+  2. **Kratzert LSTM Adaptation Transparency**:
+     - Explicitly documented five foundational architectural differences between Model 10 and the published Kratzert et al. (2018, 2019) benchmark:
+       - Published: 531-catchment pooled training; 27 static catchment attributes; Entity-Aware gating (EA-LSTM); 365-day input sequence; area-normalized runoff ($Q$ in mm/d).
+       - HydroRAG adaptation: Single-basin training; zero static catchment attribute conditioning; standard LSTM cell; 30-day lookback sequence; stage ($y$ in m) or discharge ($Q$ in m³/s).
+  3. **Stage/Discharge-Only Autoregressive Baseline (AR-Stage / AR-Q)**:
+     - Formulated a pure hydrometric autoregression model using strictly historical stage/discharge lags ($t-1, \dots, t-5$) and kinematic differentials ($\Delta_1, \Delta_3, \Delta_7$), completely omitting all 28 meteorological, land-surface, and seasonal features.
+     - On real USGS observational streamflow, AR-Q achieved $\text{NSE} = 0.9696$, outperforming Linear Regression ($0.9674$), Ridge ($0.9673$), Persistence ($0.9643$), and Kratzert LSTM ($0.9425$) with zero meteorological forcing inputs.
+  4. **Strict Prediction in Ungauged Basins (PUB) Prohibition**:
+     - Formally prohibited any zero-shot regionalization or ungauged basin claims. Models trained on single-catchment records without static soil, geology, or climatic attributes cannot be transferred to ungauged basins without retraining.
+  5. **Operational Horizon Hierarchy**:
+     - Defined lead-24h stage/discharge as the primary operational target ($h=1$, lead 24h), reserving 48h and 72h as exploratory secondary horizons requiring dedicated multi-step autoregressive rollout or direct multi-output architectures.
+  6. **Authentic USGS Observational Benchmark Results**:
+     - Evaluated on $N=327$ untouched test samples of authentic USGS daily streamflow ($Q$ in m³/s):
+       - *Random Forest*: $\text{NSE} = 0.9801$, $\text{RMSE} = 26.96\ \text{m}^3/\text{s}$, Peak Error $= 2.11\%$
+       - *Convex Blend (HGB+ET+LSTM+MLP)*: $\text{NSE} = 0.9772$, $\text{RMSE} = 27.48\ \text{m}^3/\text{s}$, Peak Error $= 1.25\%$
+       - *Extra Trees*: $\text{NSE} = 0.9766$, $\text{RMSE} = 28.01\ \text{m}^3/\text{s}$, Peak Error $= 3.32\%$
+       - *Autoregressive Discharge (AR-Q)*: $\text{NSE} = 0.9696$, $\text{RMSE} = 31.95\ \text{m}^3/\text{s}$, Peak Error $= 4.90\%$
+       - *Ridge Regression*: $\text{NSE} = 0.9673$, $\text{RMSE} = 33.15\ \text{m}^3/\text{s}$, Peak Error $= 5.37\%$
+       - *Persistence*: $\text{NSE} = 0.9643$, $\text{RMSE} = 34.62\ \text{m}^3/\text{s}$, Peak Error $= 6.13\%$
+       - *Kratzert-style LSTM*: $\text{NSE} = 0.9425$, $\text{RMSE} = 44.02\ \text{m}^3/\text{s}$, Peak Error $= 11.45\%$
+       - *Seasonal Naive*: $\text{NSE} = -0.0175$, $\text{RMSE} = 184.87\ \text{m}^3/\text{s}$
+  7. **Unit Verification Suite**:
+     - Created `tests/test_model_comparison_protocol.py` (5 unit tests, 100% pass in 0.15s). Total repository unit test suite expanded to **53/53 passing unit tests**.
+- **Deliverables**:
+  - `EXPERIMENT_PROTOCOL.md` & `docs/EXPERIMENT_PROTOCOL.md`
+  - `configs/experiment_config.json`
+  - `configs/model_hyperparameters.json`
+  - `results/OBSERVATIONAL_BENCHMARK_RESULTS.csv` & `OBSERVATIONAL_BENCHMARK_RESULTS.csv`
+  - `scripts/evaluate_models_observational.py`
+  - `tests/test_model_comparison_protocol.py` (5 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record

@@ -1,0 +1,129 @@
+{
+  "version": "9.0.0",
+  "document_id": "model_hyperparameters.json",
+  "last_updated": "2026-11-26",
+  "tuning_criterion": "Mean Squared Error on Validation/Tuning Partition (zero test access)",
+  "models": {
+    "00. Persistence (Lag-1)": {
+      "class": "Autoregressive Baseline",
+      "reference": "Standard Hydrological Benchmark",
+      "nature": "Exact Reproduction",
+      "formula": "y_hat_{t+1} = y_t",
+      "hyperparameters": { "order": 1, "parameters": 0 }
+    },
+    "00. Seasonal-Naive (365d)": {
+      "class": "Climatological Baseline",
+      "reference": "Hyndman & Athanasopoulos (2018)",
+      "nature": "Exact Reproduction",
+      "formula": "y_hat_{t+1} = y_{t - 364}",
+      "hyperparameters": { "period": 365, "parameters": 0 }
+    },
+    "00. Autoregressive Stage-Only (AR-Stage)": {
+      "class": "sklearn.linear_model.Ridge",
+      "reference": "Classical Time-Series Autoregression (Box & Jenkins)",
+      "nature": "Exact Implementation",
+      "input_features": "Strictly stage lags and differentials (stage_meters, stage_lag_1..14d, stage_delta_1..3d, stage_accel_1d; zero meteorology)",
+      "hyperparameters": { "alpha": 1.0, "fit_intercept": true, "random_state": 42 }
+    },
+    "1. Linear Regression (OLS)": {
+      "class": "sklearn.linear_model.LinearRegression",
+      "reference": "Ordinary Least Squares",
+      "nature": "Standard Implementation",
+      "input_features": "Standard 36 continuous predictors",
+      "hyperparameters": { "fit_intercept": true, "copy_X": true }
+    },
+    "2. ElasticNet Regularized (EN)": {
+      "class": "sklearn.linear_model.ElasticNet",
+      "reference": "Zou & Hastie (2005)",
+      "nature": "Standard Implementation",
+      "input_features": "Standard 36 continuous predictors",
+      "hyperparameters": { "alpha": 0.1, "l1_ratio": 0.5, "max_iter": 1000, "random_state": 42 }
+    },
+    "3. Ridge Regression (L2)": {
+      "class": "sklearn.linear_model.Ridge",
+      "reference": "Hoerl & Kennard (1970)",
+      "nature": "Standard Implementation",
+      "input_features": "Standard 36 continuous predictors",
+      "hyperparameters": { "alpha": 1.0, "fit_intercept": true, "random_state": 42 }
+    },
+    "4. Support Vector Regression (SVR-RBF)": {
+      "class": "sklearn.svm.SVR",
+      "reference": "Drucker et al. (1997)",
+      "nature": "Standard Implementation",
+      "input_features": "Standard 36 continuous predictors (StandardScaler normalized)",
+      "hyperparameters": { "kernel": "rbf", "C": 10.0, "epsilon": 0.05, "gamma": "scale" }
+    },
+    "5. K-Nearest Neighbors (KNN)": {
+      "class": "sklearn.neighbors.KNeighborsRegressor",
+      "reference": "Cover & Hart (1967)",
+      "nature": "Standard Implementation",
+      "input_features": "Standard 36 continuous predictors (StandardScaler normalized)",
+      "hyperparameters": { "n_neighbors": 7, "weights": "distance", "metric": "minkowski", "p": 2 }
+    },
+    "6. Multi-Layer Perceptron (Deep MLP)": {
+      "class": "sklearn.neural_network.MLPRegressor",
+      "reference": "Rumelhart, Hinton & Williams (1986)",
+      "nature": "Standard Feedforward Network",
+      "input_features": "Standard 36 continuous predictors (StandardScaler normalized)",
+      "architecture": [64, 32],
+      "activation": "relu",
+      "solver": "adam",
+      "tuning_budget": {
+        "search_space": { "learning_rate_init": [0.001, 0.01] },
+        "epochs": 200,
+        "selection_metric": "Validation MSE"
+      },
+      "hyperparameters": { "max_iter": 200, "random_state": 42, "early_stopping": false }
+    },
+    "7. Extra Trees Ensemble (ET)": {
+      "class": "sklearn.ensemble.ExtraTreesRegressor",
+      "reference": "Geurts, Ernst & Wehenkel (2006)",
+      "nature": "Standard Randomized Tree Ensemble",
+      "input_features": "Standard 36 continuous predictors",
+      "hyperparameters": { "n_estimators": 100, "max_depth": 8, "min_samples_split": 2, "random_state": 42, "n_jobs": -1 }
+    },
+    "8. Random Forest Regressor (RF)": {
+      "class": "sklearn.ensemble.RandomForestRegressor",
+      "reference": "Breiman (2001)",
+      "nature": "Standard Bagged Tree Ensemble",
+      "input_features": "Standard 36 continuous predictors",
+      "hyperparameters": { "n_estimators": 120, "max_depth": 7, "min_samples_split": 2, "random_state": 42, "n_jobs": -1 }
+    },
+    "9. Histogram Gradient Boosting (HGB)": {
+      "class": "sklearn.ensemble.HistGradientBoostingRegressor",
+      "reference": "Ke et al. (2017) / LightGBM-style algorithm",
+      "nature": "Standard Implementation",
+      "input_features": "Standard 36 continuous predictors",
+      "hyperparameters": { "max_iter": 150, "max_depth": 6, "learning_rate": 0.1, "l2_regularization": 0.0, "random_state": 42 }
+    },
+    "10. Kratzert-style Hydrological LSTM (Adaptation)": {
+      "class": "src.lstm_model.HydrologicalLSTM",
+      "reference": "Kratzert et al. (2018, 2019) Hydrol. Earth Syst. Sci.",
+      "nature": "Single-Basin Adaptation (NOT exact CAMELS pooled EA-LSTM)",
+      "distinction_from_published_paper": "Kratzert et al. (2018/2019) used multi-basin pooled training across 531 CAMELS basins, static catchment attributes, and 365-day sequences. HydroRAG's adaptation is single-basin, sequence length T=30, and predicts stage in meters rather than normalized discharge.",
+      "input_features": "Standard 36 continuous predictors (StandardScaler normalized)",
+      "architecture": {
+        "sequence_length": 30,
+        "hidden_dim": 64,
+        "recurrent_gates": 4,
+        "forget_gate_bias_init": 1.0,
+        "warmup_protocol": "Preceding partition historical warmup (X_history), zero padding"
+      },
+      "tuning_budget": {
+        "search_space": { "lr": [0.005, 0.01] },
+        "epochs": 20,
+        "optimizer": "Adam (beta1=0.9, beta2=0.999, eps=1e-8)",
+        "selection_metric": "Validation MSE"
+      },
+      "hyperparameters": { "hidden_dim": 64, "random_state": 42 }
+    },
+    "11. Global HydroRAG (Ours)": {
+      "class": "Multi-Model Convex Blending Ensemble",
+      "reference": "HydroRAG v9 Architecture",
+      "nature": "Convex combination of HGB, Extra Trees, HydroRAGNet, and MLP",
+      "formula": "y_hat_{t+1}^{ens} = 0.40 * y_hat^{HGB} + 0.30 * y_hat^{ET} + 0.20 * y_hat^{HydroRAG} + 0.10 * y_hat^{MLP}",
+      "weights": [0.40, 0.30, 0.20, 0.10],
+      "post_hoc_regularization": "Optional rate-of-change damper (0 test activations on semi-synthetic benchmark)"
+    }
+  }
+}

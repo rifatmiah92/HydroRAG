@@ -50,6 +50,7 @@
 - [ ] **4.3 Verify Wilcoxon Master CSV**: Re-verify 60 rows of `results/wilcoxon_statistical_tests_master.csv`.
 - [ ] **4.4 Verify Conformal Coverage CSV**: Re-verify 15 rows of `results/conformal_coverage_analysis.csv`.
 - [ ] **4.5 High-Resolution Figure Regeneration**: Confirm Figures 0, 1, 2, 3, 4, 5 meet 300 DPI PLOS ONE layout rules with zero clipping.
+- [x] **4.6 Fair and Rigorous Model Comparison (Prompt 13)**: Retained and documented full 14-model baseline taxonomy (Persistence, Seasonal Naive, AR-Stage/AR-Q, OLS, Ridge, ElasticNet, SVR-RBF, KNN, MLP, Extra Trees, Random Forest, HGB, Kratzert-style LSTM adaptation, and HydroRAG). Transparently distinguished Kratzert single-basin LSTM adaptation from published 531-basin CAMELS EA-LSTM. Implemented discharge-only autoregressive baseline ($NSE=0.9696$). Prohibited zero-shot Prediction in Ungauged Basins (PUB) claims without held-out regional transfer. Established lead-24h as primary operational horizon ($h=1$). Evaluated strongest baselines on authentic USGS streamflow at Allegheny River (03049500) and Gunnison River (09114500) on 327 untouched test samples ($NSE_{\text{RF}}=0.9801$, $NSE_{\text{Blend}}=0.9772$, $NSE_{\text{AR-Q}}=0.9696$). Delivered `EXPERIMENT_PROTOCOL.md`, `configs/experiment_config.json`, `configs/model_hyperparameters.json`, `results/OBSERVATIONAL_BENCHMARK_RESULTS.csv`, and 5 unit tests in `tests/test_model_comparison_protocol.py` (53/53 total tests passing).
 
 ---
 
