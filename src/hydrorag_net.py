@@ -666,7 +666,8 @@ class HydroRAGNet:
                 delta = self.huber_delta
                 grad_huber = np.where(np.abs(err) <= delta, err, delta * np.sign(err))
                 
-                # 2. Physics precipitation monotonicity loss gradient
+                # 2. Hydrology-inspired rainfall underprediction penalty gradient
+                # Derivative of L_precip = (y - pred)^2 * (P / 50.0) for P > 25 and pred < y
                 grad_pinn = np.zeros_like(err)
                 if self.use_pinn:
                     for k in range(len(b_idx)):
@@ -674,6 +675,7 @@ class HydroRAGNet:
                             grad_pinn[k] = -2.0 * (y_b[k] - preds[k]) * (p_b[k] / 50.0)
                             
                 # 3. Peak-weighted crest error gradient
+                # Derivative of L_peak = (pred - y)^2 for y > y_85
                 grad_peak = np.where(y_b > y_85, 2.0 * err, 0.0)
                 
                 total_grad = grad_huber + self.lambda_precip * grad_pinn + self.lambda_peak * grad_peak

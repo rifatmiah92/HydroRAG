@@ -201,6 +201,35 @@
   - `src/hydrorag_net.py` (Updated with dynamic precision)
   - `tests/test_neural_network_gradients.py` (8 passing unit tests)
 
+### Entry 2026-11-26 16:38 - Physical Regularization & Loss Formulation Reconciliation (Prompt 10)
+- **Action**: Audited the multi-objective loss function and post-hoc physical constraints across `src/hydrorag_net.py`, `src/hydrorag_torch.py`, `src/train_models.py`, `results/table_equations_summary.tex`, and `manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex`. Derived the exact scalar objectives from source code gradients, reconciled Equations 13–18, analyzed unit scaling ($\delta = 0.25$), audited empirical precipitation frequencies, refuted universal stage monotonicity using real USGS data, proved gauge datum non-invariance, and authored a 6-test verification suite.
+- **Findings & Discoveries**:
+  1. **Exact Derivation of Implemented Loss Terms**:
+     - *Huber Loss*: $\mathcal{L}_{\text{Huber}} = \frac{1}{2}e^2$ for $|e| \le \delta$ and $\delta|e| - \frac{1}{2}\delta^2$ for $|e| > \delta$. Matches Equation 14.
+     - *Precipitation Penalty*: The actual integral of `grad_pinn` is $\mathcal{L}_{\text{precip}} = \frac{1}{B}\sum \mathbb{I}(P_b > 25 \land \hat{y} < y) (y - \hat{y})^2 (\frac{P_b}{50})$. Discovered that the manuscript claimed this was a temporal stage drop penalty relative to yesterday's stage ($\hat{y}_{t+1} < y_t$), whereas the code is an **asymmetric underprediction penalty relative to today's target stage** ($y_{t+1}$).
+     - *Peak Crest Loss*: The integral of `grad_peak` is $\mathcal{L}_{\text{peak}} = \frac{1}{B}\sum \mathbb{I}(y > y_{85\%}) (\hat{y} - y)^2$. Reconciled index notation from ambiguous $y_t$ to target flood crest $y_{t+1}$.
+  2. **Standardized Target Scaling & Metric Units ($\delta = 0.25$)**:
+     - Disproved earlier manuscript claims of $\delta = 1.0\text{ m}$. In reality, targets are standardized via `StandardScaler()`. $\delta = 0.25$ represents dimensionless standard deviations of stage, corresponding to $0.25\sigma_y \approx 0.044\text{ m}$ (Colorado) to $0.423\text{ m}$ (Brahmaputra).
+  3. **Universal Monotonicity Refuted by Real USGS Hydrology**:
+     - Investigated physical routing delays, reservoir storage, and soil moisture deficits. On authentic USGS records at Allegheny River (Natrona, PA), observed discharge dropped on **26.7% (4/15)** of heavy rainfall days ($P > 25\text{ mm/d}$) due to 24–48h tributary travel times. Imposing universal same-day monotonicity ($\hat{y}_{t+1} \ge y_t$ when $P > 0$) is physically invalid for real river basins.
+  4. **Gauge Datum Non-Invariance of Percentage Clamps**:
+     - Proved that percentage drop criteria ($\Delta y / y_t < -0.05$) depend entirely on the arbitrary elevation datum of the gauge. A physical drop of $0.10\text{ m}$ triggers a 5% clamp at datum 0m (10% drop on 1.0m stage) but fails to trigger if datum is shifted by 10m (0.91% drop on 11.0m stage).
+  5. **Empirical Frequency & Inactive Continuity Filter**:
+     - Audited all 2,191 days: Colorado has only 1 day ($0.05\%$) and Rhine has only 3 days ($0.14\%$) with $P > 25\text{ mm/d}$.
+     - Confirmed that the post-hoc continuity filter activated on **0 out of 1,635 test samples (0.00%)**, and compared against previous predictions $\hat{y}_t$ rather than observed stage $y_t$.
+  6. **Ablation Evidence of Negligible Impact**:
+     - Component ablations confirmed that removing the precipitation regularizer ($\lambda_{\text{precip}}=0$) or the continuity filter produced **$\Delta\text{NSE} = 0.0000$**. All predictive gains are driven by multi-model ensembling with tree models.
+  7. **Honest Terminology & Synchronized Equations**:
+     - Replaced misleading "PINN Navier-Stokes/Saint-Venant continuity" terminology with "Hydrology-inspired rainfall-conditioned underprediction penalty and post-hoc rate-of-change damper". Synchronized Equations (13)–(18) across LaTeX and manuscript text.
+  8. **Unit Verification**:
+     - Created `tests/test_physics_loss_formulation.py` (6 unit tests, 100% pass in 5.28s). Total project unit test suite reached **36/36 passing tests**.
+- **Deliverables**:
+  - `PHYSICAL_REGULARIZATION_REPORT.md` & `docs/PHYSICAL_REGULARIZATION_REPORT.md`
+  - `results/table_equations_summary.tex` (Synchronized Equations 13–18)
+  - `manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex` (Updated Methods text)
+  - `src/train_models.py` (Updated `build_hydrorag_variant` with `y_obs_antecedent` support)
+  - `tests/test_physics_loss_formulation.py` (6 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record

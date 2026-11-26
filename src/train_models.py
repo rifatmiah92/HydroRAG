@@ -209,7 +209,8 @@ def tune_lstm_on_validation(X_train, y_train_s, X_val, y_val_s, seq_len=30, seed
 def build_hydrorag_variant(predictions, effective_inflow_test,
                            p_hydrorag_net=None,
                            use_rag=True, use_cm_staf=True,
-                           use_pinn=True, use_clamp=True, use_ensemble=True):
+                           use_pinn=True, use_clamp=True, use_ensemble=True,
+                           y_obs_antecedent=None):
     """
     Builds a HydroRAG variant according to component ablation flags.
     Integrates the true HydroRAGNet neural predictions with ensemble models.
@@ -229,10 +230,12 @@ def build_hydrorag_variant(predictions, effective_inflow_test,
         p_out = 0.40 * p_hgb + 0.30 * p_et + 0.20 * p_neural + 0.10 * p_mlp
         
     if use_clamp:
-        # Post-hoc physical continuity filter: prevents non-physical stage drops under extreme rainfall (>25 mm/day)
+        # Post-hoc rate-of-change damper: prevents extreme drops under heavy storm rainfall (>25 mm/day)
+        # Evaluates against latest observed stage y_t if provided, else previous prediction p_out[i-1]
         for i in range(1, len(p_out)):
-            if effective_inflow_test[i] > 25.0 and p_out[i] < p_out[i-1] * 0.95:
-                p_out[i] = p_out[i-1] * 0.98
+            ref_stage = y_obs_antecedent[i] if y_obs_antecedent is not None else p_out[i-1]
+            if effective_inflow_test[i] > 25.0 and p_out[i] < ref_stage * 0.95:
+                p_out[i] = ref_stage * 0.98
                 
     return p_out
 
