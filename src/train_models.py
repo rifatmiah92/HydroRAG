@@ -210,10 +210,12 @@ def build_hydrorag_variant(predictions, effective_inflow_test,
                            p_hydrorag_net=None,
                            use_rag=True, use_cm_staf=True,
                            use_pinn=True, use_clamp=True, use_ensemble=True,
-                           y_obs_antecedent=None):
+                           y_obs_antecedent=None,
+                           weights=None):
     """
     Builds a HydroRAG variant according to component ablation flags.
     Integrates the true HydroRAGNet neural predictions with ensemble models.
+    Supports configurable convex weights [w_hgb, w_et, w_neural, w_mlp].
     Supports separate evaluation of the PINN training loss and the post-hoc physical continuity clamp.
     """
     p_hgb = predictions["9. Histogram Gradient Boosting (HGB)"]
@@ -226,8 +228,13 @@ def build_hydrorag_variant(predictions, effective_inflow_test,
     if not use_ensemble:
         p_out = p_neural.copy()
     else:
-        # Multimodal ensemble incorporating real neural predictions
-        p_out = 0.40 * p_hgb + 0.30 * p_et + 0.20 * p_neural + 0.10 * p_mlp
+        # Multimodal convex ensemble incorporating real neural predictions
+        if weights is not None:
+            w = np.array(weights, dtype=np.float64)
+            w = w / np.sum(w)
+            p_out = w[0] * p_hgb + w[1] * p_et + w[2] * p_neural + w[3] * p_mlp
+        else:
+            p_out = 0.40 * p_hgb + 0.30 * p_et + 0.20 * p_neural + 0.10 * p_mlp
         
     if use_clamp:
         # Post-hoc rate-of-change damper: prevents extreme drops under heavy storm rainfall (>25 mm/day)
@@ -349,7 +356,7 @@ def train_and_evaluate_all_models(X_train_s, y_train, X_val_s, y_val, X_test_s, 
         lstm_model = tune_lstm_on_validation(X_train_s, y_train_s, X_val_s, y_val_s, seq_len=seq_len, seed=seed)
         
         # Train Full End-to-End HydroRAG Neural Network
-        hydrorag_net = HydroRAGNet(input_dim=X_train_s.shape[1], hidden_dim=64, key_dim=32, text_dim=64,
+        hydrorag_net = HydroRAGNet(input_dim=X_train_s.shape[1], hidden_dim=64, key_dim=32, text_dim=384,
                                    lr=0.01, epochs=25, batch_size=64, random_state=seed,
                                    use_rag=True, use_cm_taf=True, use_pinn=True)
         hydrorag_net.fit(X_train_s, y_train_s, dates_tr, basin_name=basin_name, precip_series=p_tr, seq_len=seq_len)

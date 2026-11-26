@@ -38,7 +38,7 @@
   - Text projection matrix: $\mathbf{W}_{\text{txt}} \in \mathbb{R}^{384 \times 64}$
   - Attention key dimension: $d_k = 32$
   - Huber loss threshold: $\delta = 0.25$ (standardized units)
-- [ ] **3.3 Multi-Model Weight Clarification**: Explicitly explain the 40/30/20/10 ensemble combination and the dominant contribution of tree models.
+- [x] **3.3 Multi-Model Weight Clarification (Prompt 11)**: Audited ensemble across repo; reconciled Figure 1 ("Ensemble Stacking" / "RF 20%" -> "Convex Model Blending" / "HydroRAG 20%"), Table notation ($w_{\text{LSTM}} \to w_{\text{HydroRAG}}$), and manuscript text. Evaluated 14 configurations across all 5 catchments. Proved matched numerical LSTM ensemble outperforms multimodal ensemble ($\text{NSE} = 0.9436$ vs $0.9408$). Confirmed 70% tree dominance ($r=-0.54$ to $-0.77$ between tree weight and validation error). Demonstrated L2 Ridge regression superiority ($\text{NSE}=0.9586$, $\text{RMSE}=0.0671$\,m). Derived validation-optimized convex weights ($\text{NSE}=0.9552$). Delivered `ENSEMBLE_AUDIT.md`, `results/ENSEMBLE_WEIGHT_RESULTS.csv`, and 6 unit tests in `tests/test_ensemble_architecture.py` (42/42 total tests passing).
 - [ ] **3.4 Attention Collapse Documentation**: Add honest scientific discussion on boundary index concentration ($t-30$, 89.2% weight).
 
 ---

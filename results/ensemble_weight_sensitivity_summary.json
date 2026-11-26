@@ -1,0 +1,187 @@
+{
+  "catchment_us_01_ohio": {
+    "num_grid_points": 1771,
+    "best_grid_point": {
+      "weights": [
+        0.6000000000000001,
+        0.15000000000000002,
+        0.2,
+        0.05
+      ],
+      "val_rmse": 0.05706710019149486,
+      "val_nse": 0.930852219096121
+    },
+    "worst_grid_point": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "val_rmse": 0.07433256660963405,
+      "val_nse": 0.8826819340126697
+    },
+    "historical_fixed_val": {
+      "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "val_rmse": 0.057218964867227,
+      "val_nse": 0.9304837028109336
+    },
+    "val_rmse_mean": 0.05997940954902078,
+    "val_rmse_std": 0.002728634641348064,
+    "correlation_tree_weight_vs_rmse": -0.7704946564076758,
+    "correlation_tree_weight_vs_nse": 0.7606481621801158
+  },
+  "catchment_us_02_colorado": {
+    "num_grid_points": 1771,
+    "best_grid_point": {
+      "weights": [
+        0.15000000000000002,
+        0.5,
+        0.25,
+        0.1
+      ],
+      "val_rmse": 0.04585942340814909,
+      "val_nse": 0.9304980311011201
+    },
+    "worst_grid_point": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "val_rmse": 0.053356070970866656,
+      "val_nse": 0.9059177682668391
+    },
+    "historical_fixed_val": {
+      "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "val_rmse": 0.04607274438242617,
+      "val_nse": 0.9298499326444595
+    },
+    "val_rmse_mean": 0.047284584205746036,
+    "val_rmse_std": 0.001204355476587966,
+    "correlation_tree_weight_vs_rmse": -0.6848864898421405,
+    "correlation_tree_weight_vs_nse": 0.6829415285759916
+  },
+  "catchment_eu_03_rhine": {
+    "num_grid_points": 1771,
+    "best_grid_point": {
+      "weights": [
+        0.1,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "val_rmse": 0.05355602345300963,
+      "val_nse": 0.9368604450538921
+    },
+    "worst_grid_point": {
+      "weights": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "val_rmse": 0.06583359107233545,
+      "val_nse": 0.9045930612444157
+    },
+    "historical_fixed_val": {
+      "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "val_rmse": 0.05384123550533954,
+      "val_nse": 0.9361861562614783
+    },
+    "val_rmse_mean": 0.05556934482029272,
+    "val_rmse_std": 0.0017613973576270593,
+    "correlation_tree_weight_vs_rmse": -0.6957406540168594,
+    "correlation_tree_weight_vs_nse": 0.6910701806606225
+  },
+  "catchment_asia_04_brahmaputra": {
+    "num_grid_points": 1771,
+    "best_grid_point": {
+      "weights": [
+        0.2,
+        0.4,
+        0.1,
+        0.30000000000000004
+      ],
+      "val_rmse": 0.07631844182643562,
+      "val_nse": 0.9961853667881264
+    },
+    "worst_grid_point": {
+      "weights": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "val_rmse": 0.12864159737471623,
+      "val_nse": 0.9891618128956601
+    },
+    "historical_fixed_val": {
+      "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "val_rmse": 0.07949748425215078,
+      "val_nse": 0.9958609510125196
+    },
+    "val_rmse_mean": 0.08442088180934862,
+    "val_rmse_std": 0.00784864309212489,
+    "correlation_tree_weight_vs_rmse": -0.5437216559555011,
+    "correlation_tree_weight_vs_nse": 0.5357645963835266
+  },
+  "catchment_latam_05_parana": {
+    "num_grid_points": 1771,
+    "best_grid_point": {
+      "weights": [
+        0.0,
+        0.05,
+        0.0,
+        0.9500000000000001
+      ],
+      "val_rmse": 0.11618312690399818,
+      "val_nse": 0.974463303877664
+    },
+    "worst_grid_point": {
+      "weights": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "val_rmse": 0.26347378282830614,
+      "val_nse": 0.868673188264874
+    },
+    "historical_fixed_val": {
+      "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "val_rmse": 0.2042304946558808,
+      "val_nse": 0.9210922308065785
+    },
+    "val_rmse_mean": 0.1882043764920445,
+    "val_rmse_std": 0.0310815501325205,
+    "correlation_tree_weight_vs_rmse": 0.26985576723857313,
+    "correlation_tree_weight_vs_nse": -0.226331017598653
+  }
+}

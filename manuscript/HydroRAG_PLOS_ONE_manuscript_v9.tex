@@ -124,10 +124,11 @@ and peak crest weighting penalizes errors on extreme stages exceeding the histor
 \begin{equation}
 \mathcal{L}_{\text{peak}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(y_{t+1} > y_{85\%}) (\hat{y}_{t+1} - y_{t+1})^2
 \end{equation}
-Multi-model ensembling aggregates tree-based and neural predictions:
+Multi-model ensembling aggregates tree-based and neural predictions via convex model blending (fixed weighted averaging, $\sum w_i = 1, w_i \ge 0$), distinguishing it from unconstrained meta-learning stacking (Wolpert, 1992):
 \begin{equation}
 \hat{y}_{t+1}^{\text{ens}} = 0.40 \hat{y}^{\text{HGB}} + 0.30 \hat{y}^{\text{ET}} + 0.20 \hat{y}^{\text{HydroRAG}} + 0.10 \hat{y}^{\text{MLP}}
 \end{equation}
+Empirical ablation across all five catchments demonstrates that the two tree models command 70\% of the ensemble weight, while substituting HydroRAGNet with a purely numerical Kratzert LSTM baseline yields equivalent predictive skill ($\text{NSE} = 0.9436$ vs $0.9408$). Furthermore, simple L2-regularized Ridge regression ($\text{NSE} = 0.9586$) and lag-1 persistence ($\text{NSE} = 0.9355$) attain competitive or superior performance due to strong hydro-meteorological autocorrelation. Optimization of convex weights strictly on validation partitions yields $\text{NSE} = 0.9552$ while shrinking neural weights, with validation error displaying strong negative correlations ($-0.54$ to $-0.77$) with tree weighting.
 accompanied by an optional post-hoc prediction rate-of-change damper:
 \begin{equation}
 \hat{y}_{t+1} = \hat{y}_t \times 0.98 \quad \text{if } P_{\text{eff}} > 25\text{ mm/d} \land \hat{y}_{t+1} < 0.95 \hat{y}_t

@@ -186,7 +186,7 @@ def fig1_architecture():
 
     # ── Row 6: Outputs ──────────────────────────────────────────────────────
     box(26, 19, 30,  9,
-        'Point Forecast  ŷ_{t+1}\nEnsemble Stacking\n(HGB 40% + ET 30% + RF 20% + Core 10%)',
+        'Point Forecast  ŷ_{t+1}\nConvex Model Blending\n(40% HGB + 30% ET + 20% HydroRAG + 10% MLP)',
         fc='#E8F8F5', ec=C_SMTH, fs=6.5, bold=False)
     box(70, 19, 26,  9,
         'Conformal Interval\nŷ_{t+1} ± q̂  (ACI)\n90% / 95% coverage',

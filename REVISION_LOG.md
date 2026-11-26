@@ -230,6 +230,36 @@
   - `src/train_models.py` (Updated `build_hydrorag_variant` with `y_obs_antecedent` support)
   - `tests/test_physics_loss_formulation.py` (6 unit tests)
 
+### Entry 2026-11-26 17:05 - Ensemble Architecture Correction & Multi-Catchment Controlled Weight Study (Prompt 11)
+- **Action**: Traced the multi-model ensemble across code, LaTeX tables, figures, and manuscript. Reconciled critical figure/code discrepancies. Built `scripts/run_ensemble_weight_study.py` to evaluate 14 model and ensemble configurations across all 5 catchments (Ohio, Colorado, Rhine, Brahmaputra, Paraná). Formulated constrained convex weight optimization and complete 4-simplex ($\Delta^3$) sensitivity sweeps strictly on validation partitions ($N_{\text{val}} = 326$) with zero test leakage. Authored a 6-test verification suite (`tests/test_ensemble_architecture.py`).
+- **Findings & Discoveries**:
+  1. **Discrepancy Identification & Resolution**:
+     - *Figure 1 Error*: `scripts/generate_all_figures.py` line 189 contained legacy text `'Ensemble Stacking (HGB 40% + ET 30% + RF 20% + Core 10%)'`. This falsely claimed Wolpert stacking, replaced HydroRAGNet with Random Forest (RF), and called MLP "Core". Replaced with `'Convex Model Blending (40% HGB + 30% ET + 20% HydroRAG + 10% MLP)'` and regenerated all figures (PNG and PDF).
+     - *Notation Error*: `results/table_notation_compact.tex` line 26 listed $w_{\text{LSTM}}$ instead of $w_{\text{HydroRAG}}$. Synchronized table notation.
+  2. **Mathematical Distinction (Stacking vs Convex Model Blending)**:
+     - Formally distinguished Wolpert (1992) meta-learning stacking (unconstrained Level-1 meta-regressor trained on out-of-fold cross-validation predictions) from HydroRAG's convex model blending (static weighted linear combination on the probability simplex $\sum w_i = 1, w_i \ge 0$).
+  3. **Zero Multimodal Superiority in Controlled Comparison**:
+     - Holding all other base models and weights strictly constant ($[0.40\text{ HGB}, 0.30\text{ ET}, 0.20\text{ Neural}, 0.10\text{ MLP}]$):
+       - *Matched Numerical Ensemble (with Kratzert LSTM)*: $\text{NSE} = 0.9436$, $\text{RMSE} = 0.0954$\,m
+       - *Historical Fixed Ensemble (with HydroRAGNet)*: $\text{NSE} = 0.9408$, $\text{RMSE} = 0.0986$\,m
+       - In Ohio ($p = 0.0027$) and Rhine ($p = 0.0004$), the matched LSTM ensemble statistically significantly outperformed the HydroRAGNet ensemble. There is zero statistical evidence that multimodal HydroRAGNet improves the ensemble over the numerical LSTM baseline.
+  4. **Dominant Tree Contribution (70% Weight)**:
+     - Tree algorithms (HGB + ET) command 70% of historical ensemble weight. The Tree-Only ensemble ($57.1\%$ HGB, $42.9\%$ ET) achieved $\text{NSE} = 0.9380$, outperforming both stand-alone neural models (LSTM: $0.9254$, HydroRAGNet: $0.9033$). In 4 of 5 catchments ($p > 0.05$), the tree-only ensemble was statistically indistinguishable from the full 4-model ensemble.
+  5. **Validation-Optimized Convex Weights ($\text{NSE} = 0.9552$)**:
+     - Constrained optimization on validation sets allocated between 59.4% and 74.6% weight to tree models across 4 of 5 basins. Simplex sensitivity revealed strong negative correlations ($-0.54$ to $-0.77$) between tree weight and validation RMSE.
+  6. **Ridge Regression & Persistence Superiority**:
+     - L2-regularized Ridge regression achieved the highest overall score across the entire benchmark ($\text{NSE} = 0.9586$, $\text{RMSE} = 0.0671$\,m, $\text{MAE} = 0.0486$\,m, $\text{SS}_{\text{pers}} = +0.3677$). Autoregressive lag-1 persistence ($\text{NSE} = 0.9355$) easily outperformed raw standalone LSTM ($0.9254$) and HydroRAGNet ($0.9033$).
+  7. **Unit Verification Suite**:
+     - Created `tests/test_ensemble_architecture.py` (6 unit tests, 100% pass). Total repository unit test suite expanded to **42/42 passing unit tests**.
+- **Deliverables**:
+  - `ENSEMBLE_AUDIT.md` & `docs/ENSEMBLE_AUDIT.md`
+  - `results/ENSEMBLE_WEIGHT_RESULTS.csv` & `ENSEMBLE_WEIGHT_RESULTS.csv`
+  - `results/ensemble_weight_sensitivity_summary.json`
+  - `scripts/run_ensemble_weight_study.py`
+  - `tests/test_ensemble_architecture.py` (6 unit tests)
+  - Updated `scripts/generate_all_figures.py` and regenerated Figure 1
+  - Updated `results/table_notation_compact.tex`, `results/table_equations_summary.tex`, and `manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex`
+
 ---
 
 ## 3. Data Provenance & Integrity Record
