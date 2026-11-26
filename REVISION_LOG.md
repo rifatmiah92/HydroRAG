@@ -84,6 +84,22 @@
   - `datasets/processed_real/catchment_us_02_colorado_real_processed.csv`
   - `scripts/fetch_and_prepare_usgs_real_data.py` (Reproducible CLI pipeline)
 
+### Entry 2026-11-26 15:15 - Stage Generator Audit & Reverse Engineering (Prompt 05)
+- **Action**: Conducted comprehensive codebase audit to locate original stage generator, reverse-engineered mathematical governing equations, audited lookahead leakage, evaluated collinear discharge impact, and implemented reproducible generator.
+- **Findings & Discoveries**:
+  1. The original script that produced the v8 semi-synthetic CSVs was not committed in the v8 codebase release; CSVs were static uploaded assets.
+  2. Reverse-engineered exact state-space model: $y_t = c_0 + \phi y_{t-1} + \beta_p P_t + \beta_{p3} P_{\text{cum},3d} + \beta_{p7} P_{\text{cum},7d} + \beta_T T_t + A \cos(2\pi d / 365.25 - \theta)(1-\phi) + \epsilon_t$, with Gaussian white noise $\epsilon_t \sim \mathcal{N}(0, \sigma^2)$ ($\sigma \approx 0.056\ \text{m}$, skewness $\approx 0$, kurtosis $\approx 0$).
+  3. Lookahead leakage test confirmed: correlations with past precipitation ($t-1$ to $t-7$) are monotonic and peak at 3-7 days lag; no centered moving average filter was used in generation.
+  4. Identified origin of 320 negative discharge values across Colorado (192), Brahmaputra (92), Rhine (35), and Paraná (1) as the unclipped formula $Q = 125 y - 250$ when $y < 2.0\ \text{m}$.
+  5. Tested models with and without deterministic discharge: OLS and Gradient Boosting produce identical error ($\Delta = 0.0000$), proving that $Q$ provided zero novel information.
+  6. Hydrological comparison with real USGS observations showed real river discharge has 8-15x higher relative variability ($CV \ge 78\%$ vs $9.5\%$) and 10x higher peak-to-base ratio (12.5 vs 1.3), explaining why baseline persistence models achieve $NSE > 0.92$ on smooth synthetic stage.
+- **Deliverables**:
+  - `docs/STAGE_GENERATOR_AUDIT_AND_SPECIFICATION.md`
+  - `scripts/generate_synthetic_hydrology.py` (CLI benchmark generator with seeds and metadata)
+  - `datasets/hydrological_corrected/` (5 corrected datasets with non-negative discharge)
+  - `datasets/hydrological_corrected/synthetic_generator_metadata_physically_corrected.json`
+  - `scripts/reverse_engineer_stage.py` & `scripts/evaluate_collinear_discharge_effect.py` & `scripts/compare_synthetic_vs_real_hydrology.py`
+
 ---
 
 ## 3. Data Provenance & Integrity Record

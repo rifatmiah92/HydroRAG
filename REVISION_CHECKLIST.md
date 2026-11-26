@@ -14,13 +14,14 @@
 - [x] **1.5 Master Audit Report**: Authoritative `MASTER_AUDIT_REPORT.md` classifying all discrepancies.
 - [x] **1.6 Catchment Data Quality Audit (Prompt 03)**: Audited all 5 catchments, identified 290 negative discharge records, delivered `DATA_QUALITY_REPORT.md`, `DATA_PROVENANCE.csv`, `INVALID_RECORDS.csv`, `DATA_DICTIONARY.md`, and `scripts/validate_hydrorag_datasets.py`.
 - [x] **1.7 Real USGS Observational Ingestion (Prompt 04)**: Retrieved authentic USGS records for 03049500 (Ohio) and 09114500 (Colorado) for 2018–2023. Delivered `REAL_DATA_PROVENANCE.md`, `OBSERVATIONAL_DATA_QUALITY_REPORT.md`, raw JSON/RDB payloads, clean observational streamflow, processed real features, station metadata, and `scripts/fetch_and_prepare_usgs_real_data.py`.
+- [x] **1.8 Stage Generator Audit & Reverse-Engineering (Prompt 05)**: Confirmed omission of original generator in v8; reverse-engineered state-space equations, seasonality, and noise; audited lookahead leakage; evaluated collinear discharge impact; delivered `docs/STAGE_GENERATOR_AUDIT_AND_SPECIFICATION.md`, `scripts/generate_synthetic_hydrology.py`, and `datasets/hydrological_corrected/`.
 
 ---
 
 ## Phase 2: Pipeline Orchestration & Architecture Reconciliation
 - [ ] **2.1 Top-Level Pipeline Runner**: Implement `scripts/run_all_experiments.py` that links raw data -> feature engineering -> training -> result CSVs.
 - [ ] **2.2 Feature Schema Reconciliation**: Harmonize `src/feature_engineering.py` with `datasets/processed/` schemas and document both explicitly.
-- [ ] **2.3 Rating Curve Transparency**: Add formal documentation in `DATA_PROVENANCE.md` and manuscript Section 2.1 detailing the linear rating proxy ($Q_t = 125 y_t - 250$).
+- [x] **2.3 Rating Curve Transparency**: Add formal documentation in `DATA_PROVENANCE.md`, `STAGE_GENERATOR_AUDIT_AND_SPECIFICATION.md`, and manuscript Section 2.1 detailing the linear rating proxy ($Q_t = 125 y_t - 250$).
 - [ ] **2.4 Deprecate Obsolete Scripts**: Quarantine `make_v7_clean.py`, `apply_all_audit_fixes.py`, and `reorganize_main_tex.py`.
 
 ---
