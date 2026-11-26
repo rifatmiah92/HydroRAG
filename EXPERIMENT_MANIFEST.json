@@ -1,0 +1,202 @@
+{
+  "manifest_version": "9.0.0",
+  "benchmark_id": "HYDRO_BENCHMARK_PROMPT_17",
+  "timestamp": "2026-11-26 23:18:53",
+  "total_execution_time_seconds": 588.97,
+  "total_unique_runs": 490,
+  "expected_unique_runs": 490,
+  "verification_status": "PASSED",
+  "catchments_count": 7,
+  "models_count": 14,
+  "seeds_count": 5,
+  "seeds_list": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "daily_prediction_records": 160230,
+  "dataset_types": {
+    "International_Semi_Synthetic": 350,
+    "Authentic_USGS_Observational": 140
+  },
+  "model_taxonomy": {
+    "00-A": "Persistence (Lag-1)",
+    "00-B": "Seasonal-Naive (365d)",
+    "00-C": "Autoregressive Hydrometry",
+    "01": "Linear Regression (OLS)",
+    "02": "ElasticNet Regularized (EN)",
+    "03": "Ridge Regression (L2)",
+    "04": "Support Vector Regression (SVR-RBF)",
+    "05": "K-Nearest Neighbors (KNN)",
+    "06": "Multi-Layer Perceptron (Deep MLP)",
+    "07": "Extra Trees Ensemble (ET)",
+    "08": "Random Forest Regressor (RF)",
+    "09": "Histogram Gradient Boosting (HGB)",
+    "10": "Kratzert-style Hydrological LSTM",
+    "11": "Global HydroRAG (Full Pipeline)"
+  },
+  "runs_summary": [
+    {
+      "run_id": "catchment_us_01_ohio_00-A_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "00-A. Persistence (Lag-1)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.8561405172549341
+    },
+    {
+      "run_id": "catchment_us_01_ohio_00-B_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "00-B. Seasonal-Naive (365d)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": -1.0430924280399188
+    },
+    {
+      "run_id": "catchment_us_01_ohio_00-C_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "00-C. Autoregressive Hydrometry (AR-Stage)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9338488606455368
+    },
+    {
+      "run_id": "catchment_us_01_ohio_01_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "01. Linear Regression (OLS)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.941969954813449
+    },
+    {
+      "run_id": "catchment_us_01_ohio_02_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "02. ElasticNet Regularized (EN)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9362626887582682
+    },
+    {
+      "run_id": "catchment_us_01_ohio_03_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "03. Ridge Regression (L2)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9421136401381068
+    },
+    {
+      "run_id": "catchment_us_01_ohio_04_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "04. Support Vector Regression (SVR-RBF)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.8961791818822931
+    },
+    {
+      "run_id": "catchment_us_01_ohio_05_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "05. K-Nearest Neighbors (KNN)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.8856783461293564
+    },
+    {
+      "run_id": "catchment_us_01_ohio_06_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "06. Multi-Layer Perceptron (Deep MLP)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.914362827561804
+    },
+    {
+      "run_id": "catchment_us_01_ohio_07_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "07. Extra Trees Ensemble (ET)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9399703080360856
+    },
+    {
+      "run_id": "catchment_us_01_ohio_08_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "08. Random Forest Regressor (RF)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9387275824152581
+    },
+    {
+      "run_id": "catchment_us_01_ohio_09_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "09. Histogram Gradient Boosting (HGB)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9399583088411243
+    },
+    {
+      "run_id": "catchment_us_01_ohio_10_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "10. Kratzert-style Hydrological LSTM",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.938222216215731
+    },
+    {
+      "run_id": "catchment_us_01_ohio_11_s42",
+      "catchment": "catchment_us_01_ohio",
+      "model": "11. Global HydroRAG (Full Pipeline)",
+      "seed": 42,
+      "status": "SUCCESS",
+      "nse": 0.9448292847779315
+    },
+    {
+      "run_id": "catchment_us_01_ohio_00-A_s101",
+      "catchment": "catchment_us_01_ohio",
+      "model": "00-A. Persistence (Lag-1)",
+      "seed": 101,
+      "status": "SUCCESS",
+      "nse": 0.8561405172549341
+    },
+    {
+      "run_id": "catchment_us_01_ohio_00-B_s101",
+      "catchment": "catchment_us_01_ohio",
+      "model": "00-B. Seasonal-Naive (365d)",
+      "seed": 101,
+      "status": "SUCCESS",
+      "nse": -1.0430924280399188
+    },
+    {
+      "run_id": "catchment_us_01_ohio_00-C_s101",
+      "catchment": "catchment_us_01_ohio",
+      "model": "00-C. Autoregressive Hydrometry (AR-Stage)",
+      "seed": 101,
+      "status": "SUCCESS",
+      "nse": 0.9338488606455368
+    },
+    {
+      "run_id": "catchment_us_01_ohio_01_s101",
+      "catchment": "catchment_us_01_ohio",
+      "model": "01. Linear Regression (OLS)",
+      "seed": 101,
+      "status": "SUCCESS",
+      "nse": 0.941969954813449
+    },
+    {
+      "run_id": "catchment_us_01_ohio_02_s101",
+      "catchment": "catchment_us_01_ohio",
+      "model": "02. ElasticNet Regularized (EN)",
+      "seed": 101,
+      "status": "SUCCESS",
+      "nse": 0.9362626887582682
+    },
+    {
+      "run_id": "catchment_us_01_ohio_03_s101",
+      "catchment": "catchment_us_01_ohio",
+      "model": "03. Ridge Regression (L2)",
+      "seed": 101,
+      "status": "SUCCESS",
+      "nse": 0.9421136401381068
+    }
+  ]
+}

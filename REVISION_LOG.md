@@ -434,6 +434,31 @@
   - `scripts/run_extreme_and_robustness_experiments.py` & `scripts/generate_extreme_and_robustness_figures.py`
   - `tests/test_extreme_and_robustness.py` (6 unit tests)
 
+### Entry 2026-11-26 23:25 - Full Benchmark Execution (Prompt 17)
+- **Action**: Froze final data, features, code, configs, and protocol. Archived obsolete v8 results to `archive/v8_legacy_results/`. Executed the definitive, frozen 14-model benchmark matrix across all 5 international catchments and 2 authentic USGS river streamflow gauges across 5 documented random seeds (14 models x 7 catchments x 5 seeds = 490 unique combinations). Saved daily targets and predictions with forecast issuance/target timestamps (160,230 evaluation rows in `results/DAILY_PREDICTIONS/` and `DAILY_PREDICTIONS/`), model checkpoints and scalers across all 7 catchments in `results/MODEL_CHECKPOINTS/` and `MODEL_CHECKPOINTS/`, and complete timestamped execution logs in `results/TRAINING_LOGS/` and `TRAINING_LOGS/`. Independently verified all metrics directly from raw daily predictions with zero fabrications or recycled artifacts. Delivered `FINAL_BENCHMARK_MASTER.csv`, `EXPERIMENT_MANIFEST.json`, `BENCHMARK_VERIFICATION.md`, and 6 passing unit tests in `tests/test_full_benchmark_execution.py`.
+- **Key Findings & Verification**:
+  1. **Complete Execution & Zero Dropped Runs**: All 490 unique basin-model-seed combinations executed in 589.0 seconds with 0 errors, 0 skips, and 0 dropped combinations.
+  2. **Authentic USGS River Streamflow Benchmark (140 runs)**:
+     - 4-Model Convex Blend (`Global HydroRAG`) achieves lowest overall RMSE ($29.11\,\text{m}^3/\text{s}$) and highest NSE ($0.9728 \pm 0.007$).
+     - Autoregressive streamflow persistence (`AR-Q`) is an exceptional benchmark ($\text{NSE} = 0.9717 \pm 0.000$, $\text{RMSE} = 34.64\,\text{m}^3/\text{s}$, $\text{F1} = 91.92\%$).
+     - Deep MLP ($\text{NSE} = 0.9680$), Linear OLS ($\text{NSE} = 0.9674$), Ridge ($\text{NSE} = 0.9673$), and Extra Trees ($\text{NSE} = 0.9671$) all achieve strong predictive skill with lowest peak errors ($5.62\%$).
+     - Standalone Kratzert-style LSTM adaptation lags linear and tree baselines ($\text{NSE} = 0.9014 \pm 0.021$, $\text{Peak Error} = 17.64\%$).
+  3. **International Semi-Synthetic River Basins (350 runs)**:
+     - Ridge regression leads in continuous metrics ($\text{NSE} = 0.9671 \pm 0.031$, $\text{RMSE} = 0.0541 \pm 0.011$\,m, $\text{Peak Error} = 1.21\%$).
+     - Linear OLS achieves identical performance ($\text{NSE} = 0.9671 \pm 0.031$, $\text{RMSE} = 0.0541 \pm 0.011$\,m).
+     - Global HydroRAG achieves highest flood classification recall and F1 ($\text{F1} = 99.16\%$, $\text{Recall} = 98.39\%$).
+  4. **Strict Leakage Prevention**: All scalers and thresholds fitted exclusively on first 70% historical training days ($N_{\text{tr}} = 1521$).
+  5. **Unit Verification Suite**: Created `tests/test_full_benchmark_execution.py` (6 unit tests, 100% pass in 0.63s). Total repository unit test suite expanded to **77/77 passing unit tests**.
+- **Deliverables**:
+  - `FINAL_BENCHMARK_MASTER.csv` & `results/FINAL_BENCHMARK_MASTER.csv` (490 rows)
+  - `DAILY_PREDICTIONS/daily_predictions_master.csv` & `results/DAILY_PREDICTIONS/` (160,230 rows)
+  - `TRAINING_LOGS/benchmark_training_execution.log` & `results/TRAINING_LOGS/`
+  - `MODEL_CHECKPOINTS/` & `results/MODEL_CHECKPOINTS/` (7 catchment scalers, primary seed-404 models)
+  - `EXPERIMENT_MANIFEST.json` & `results/EXPERIMENT_MANIFEST.json`
+  - `BENCHMARK_VERIFICATION.md` & `docs/BENCHMARK_VERIFICATION.md`
+  - `scripts/run_full_benchmark_execution.py`
+  - `tests/test_full_benchmark_execution.py` (6 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record
