@@ -287,19 +287,22 @@ class HydroRAGTorch(nn.Module):
                 
         return self
 
-    def predict(self, X, dates=None, basin_name="general", seq_len=30, X_history=None):
+    def predict(self, X, dates=None, basin_name="general", seq_len=30, X_history=None, Z_rag_override=None):
         """
         Generates stage forecasts.
         """
-        retriever = SituationalTextRetriever(mode=self.rag_mode, emb_dim=self.text_dim)
         X_seq = self._create_sequences(X, seq_len=seq_len, X_history=X_history)
         N = len(X)
         
-        Z_rag_all = np.zeros((N, self.text_dim), dtype=np.float32)
-        if self.use_rag:
-            for idx in range(N):
-                dt = dates[idx] if (dates is not None and idx < len(dates)) else "2023-01-01"
-                Z_rag_all[idx] = retriever.retrieve_context(dt, basin_name)
+        if Z_rag_override is not None:
+            Z_rag_all = np.array(Z_rag_override, dtype=np.float32)
+        else:
+            retriever = SituationalTextRetriever(mode=self.rag_mode, emb_dim=self.text_dim)
+            Z_rag_all = np.zeros((N, self.text_dim), dtype=np.float32)
+            if self.use_rag:
+                for idx in range(N):
+                    dt = dates[idx] if (dates is not None and idx < len(dates)) else "2023-01-01"
+                    Z_rag_all[idx] = retriever.retrieve_context(dt, basin_name)
                 
         self.eval()
         with torch.no_grad():
