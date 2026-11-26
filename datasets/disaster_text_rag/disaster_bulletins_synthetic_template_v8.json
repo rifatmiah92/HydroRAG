@@ -1,0 +1,252 @@
+[
+  {
+    "id": "bulletin_ohio_001",
+    "date": "2018-02-25",
+    "region": "USA",
+    "basin": "Ohio River Basin",
+    "summary_text": "Severe winter thaw coupled with heavy rain causes widespread flooding along Ohio River and Allegheny tributaries. Crest reaches 10-year high.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Ohio Valley February 2018 Historic Flood",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_ohio_002",
+    "date": "2019-05-24",
+    "region": "USA",
+    "basin": "Ohio River Basin",
+    "summary_text": "Extended multi-week riverine flooding along Ohio basin tributaries following sustained spring rain and saturated soil moisture conditions.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "May 2019 Ohio Valley Saturated Soil & Sustained Convective Surge",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_ohio_003",
+    "date": "2020-03-29",
+    "region": "USA",
+    "basin": "Ohio River Basin",
+    "summary_text": "Early spring frontal system brings heavy rain across Appalachian foothills. Allegheny River stage rises rapidly towards bankfull capacity.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "March 2020 Appalachian Cold Frontal Precipitation",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_ohio_004",
+    "date": "2021-09-02",
+    "region": "USA",
+    "basin": "Ohio River Basin",
+    "summary_text": "Remnants of Hurricane Ida generate torrential downpours across eastern Ohio River headwaters, triggering localized flash flood alerts.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Post-Tropical Cyclone Ida Flooding Disaster",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_ohio_005",
+    "date": "2023-04-06",
+    "region": "USA",
+    "basin": "Ohio River Basin",
+    "summary_text": "Spring convective storm complex produces widespread 50mm rainfall across Allegheny catchment. River stage approaches flood action stage.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "April 2023 Severe Convective Line & Allegheny River Rise",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_colorado_001",
+    "date": "2018-05-18",
+    "region": "USA",
+    "basin": "Colorado River Basin",
+    "summary_text": "Spring snowmelt runoff accelerates in Rocky Mountain headwaters. Gunnison River tributary stage rises steadily towards seasonal crest.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "May 2018 Drought Year Accelerated Early Snowpack Melting",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_colorado_002",
+    "date": "2019-06-08",
+    "region": "USA",
+    "basin": "Colorado River Basin",
+    "summary_text": "Above-normal winter snowpack produces intense late-spring snowmelt surge. River stages across upper Colorado tributaries reach 5-year highs.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "June 2019 Historic High Snowpack Freshet",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_colorado_003",
+    "date": "2021-08-14",
+    "region": "USA",
+    "basin": "Colorado River Basin",
+    "summary_text": "North American monsoon storm cell triggers localized flash flooding in steep canyon terrain. Stage spikes sharply over short durations.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "August 2021 Southwest Monsoon Canyon Cloudburst",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_colorado_004",
+    "date": "2022-07-28",
+    "region": "USA",
+    "basin": "Colorado River Basin",
+    "summary_text": "High-intensity monsoonal cloudbursts cause debris flows and tributary river stage elevation surges in upper catchment tributaries.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Late July 2022 Monsoonal Moisture Surge in San Juan / Gunnison Basins",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_colorado_005",
+    "date": "2023-06-15",
+    "region": "USA",
+    "basin": "Colorado River Basin",
+    "summary_text": "Record winter snowpack melting drives sustained high-discharge runoff across Gunnison and Upper Colorado gauging stations.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "June 2023 Record Western Snowmelt Crest",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_rhine_001",
+    "date": "2018-01-24",
+    "region": "Europe",
+    "basin": "Rhine River Basin",
+    "summary_text": "Winter rain-on-snow event in Black Forest and Vosges mountains accelerates runoff into Upper Rhine tributaries. High baseflow conditions observed.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "January 2018 Sturmtief Burglind Rain-on-Snow Flood Wave",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_rhine_002",
+    "date": "2019-03-16",
+    "region": "Europe",
+    "basin": "Rhine River Basin",
+    "summary_text": "Spring Atlantic frontal system brings continuous precipitation across Franco-German catchment border. Rhine navigability restricted due to elevated stages.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "March 2019 Atlantic Frontal Gales (Storms Eberhard & Franz)",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_rhine_003",
+    "date": "2021-01-30",
+    "region": "Europe",
+    "basin": "Rhine River Basin",
+    "summary_text": "Sustained frontal precipitation and saturated catchments cause moderate winter flood wave along Strasbourg and Maxau gauging reaches.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Late January 2021 Saturated Catchment Winter Flood Wave",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_rhine_004",
+    "date": "2021-07-15",
+    "region": "Europe",
+    "basin": "Rhine River Basin",
+    "summary_text": "Historic convective low-pressure system Bernd causes catastrophic flash flooding in Ahr and Meuse tributaries with massive discharge surges into the Rhine.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Tief Bernd Catastrophic European Flood Disaster",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_rhine_005",
+    "date": "2023-11-18",
+    "region": "Europe",
+    "basin": "Rhine River Basin",
+    "summary_text": "Autumn convective depression produces extensive catchment saturation. River stage rises to upper quartile warning levels along Upper Rhine gauge.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Mid-November 2023 Atlantic Staufront Precipitation",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_brahmaputra_001",
+    "date": "2018-06-12",
+    "region": "South Asia",
+    "basin": "Brahmaputra Basin",
+    "summary_text": "Pre-monsoon depression in Bay of Bengal triggers heavy precipitation across Assam and Arunachal Pradesh. Brahmaputra stage rising steadily towards warning levels.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "June 2018 Bay of Bengal Pre-Monsoon Depression",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_brahmaputra_002",
+    "date": "2019-07-14",
+    "region": "South Asia",
+    "basin": "Brahmaputra Basin",
+    "summary_text": "Severe monsoon deluge in northeastern catchment causes rapid river surge. Bahadurabad and Guwahati stations exceed flood danger thresholds.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "Mid-July 2019 Severe Monsoon Deluge in Assam & Northern Bangladesh",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_brahmaputra_003",
+    "date": "2020-07-22",
+    "region": "South Asia",
+    "basin": "Brahmaputra Basin",
+    "summary_text": "Third wave of monsoon flooding submerges low-lying riparian districts. Upstream runoff influx maintains stage elevations above alert limits.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "July 2020 Prolonged Multi-Wave Monsoon Flood Wave 3",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_brahmaputra_004",
+    "date": "2022-06-19",
+    "region": "South Asia",
+    "basin": "Brahmaputra Basin",
+    "summary_text": "Extreme rainfall in Meghalaya and Assam produces catastrophic transboundary flood crest. River stage peaks significantly above historical seasonal norms.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "June 2022 Catastrophic Assam / Meghalaya / Sylhet Flood Emergency",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_brahmaputra_005",
+    "date": "2023-07-10",
+    "region": "South Asia",
+    "basin": "Brahmaputra Basin",
+    "summary_text": "Monsoonal storm cell produces heavy upstream inflows. River stage approaches flood warning mark of 5.63 meters with sustained tributary discharge.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "July 2023 Active Monsoon Inflows at Bahadurabad Transit",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_parana_001",
+    "date": "2018-11-20",
+    "region": "Latin America",
+    "basin": "Parana River Basin",
+    "summary_text": "Subtropical convective convergence zone initiates heavy summer precipitation across Upper Parana basin. Tributary inflow increases rapidly.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "November 2018 South Atlantic Convergence Zone (ZCAS) Event",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_parana_002",
+    "date": "2019-01-15",
+    "region": "Latin America",
+    "basin": "Parana River Basin",
+    "summary_text": "Intense tropical rainfall over southern Brazil triggers regional stage elevation surges. Hydropower reservoirs report accelerated discharge releases.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "January 2019 Tropical Inflow Surge into Itaipu Complex",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_parana_003",
+    "date": "2020-11-04",
+    "region": "Latin America",
+    "basin": "Parana River Basin",
+    "summary_text": "Localized convective rainfall causes moderate stage recovery following extended dry spell. Inundation reported in downstream riparian zones.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "November 2020 Drought Partial Convective Relief",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_parana_004",
+    "date": "2022-02-12",
+    "region": "Latin America",
+    "basin": "Parana River Basin",
+    "summary_text": "Persistent South Atlantic Convergence Zone precipitation elevates Upper Parana tributary discharge. River stages rise towards alert levels.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "February 2022 Persistent ZCAS Inflow Event",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  },
+  {
+    "id": "bulletin_parana_005",
+    "date": "2023-10-28",
+    "region": "Latin America",
+    "basin": "Parana River Basin",
+    "summary_text": "El Nino-enhanced subtropical storm tracks generate heavy precipitation across southern Parana basin, driving sharp stage peaks.",
+    "provenance_type": "synthetic_template_summary",
+    "modeled_event": "October 2023 El Ni\u00f1o Southern Brazil Extreme Flood Event",
+    "author_entity": "HydroRAG Benchmark Team (Curated Template)"
+  }
+]
