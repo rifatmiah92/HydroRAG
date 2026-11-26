@@ -1,0 +1,238 @@
+{
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "normalized": true,
+  "similarity_metric": "cosine",
+  "bulletin_count": 25,
+  "bulletin_embeddings_file": "disaster_bulletin_embeddings_minilm_384.npy",
+  "bulletin_embeddings_sha256": "e91b8e8492fce49acf8af569cbeb8e1925c0196332139d07a11f1e48771235a8",
+  "query_embeddings_file": "disaster_query_embeddings_minilm_384.npy",
+  "query_embeddings_sha256": "debc0f9c6ea5d2d03053b42fd60b3279a390e55adec4edb0468917f93c45942b",
+  "documents": [
+    {
+      "index": 0,
+      "id": "bulletin_brahmaputra_001",
+      "date": "2018-06-12",
+      "region": "South Asia",
+      "basin": "Brahmaputra Basin",
+      "text": "Pre-monsoon depression in Bay of Bengal triggers heavy precipitation across Assam and Arunachal Pradesh. Brahmaputra stage rising steadily towards warning levels.",
+      "text_sha256": "c094d3776557d20e449308971527fca671f6a1c787675ef28484bbaff2c436e2"
+    },
+    {
+      "index": 1,
+      "id": "bulletin_brahmaputra_002",
+      "date": "2019-07-14",
+      "region": "South Asia",
+      "basin": "Brahmaputra Basin",
+      "text": "Severe monsoon deluge in northeastern catchment causes rapid river surge. Bahadurabad and Guwahati stations exceed flood danger thresholds.",
+      "text_sha256": "dcb924dd6965be98c1cb73824c821407bfa53be918947f7606e0cb42f2e7d36d"
+    },
+    {
+      "index": 2,
+      "id": "bulletin_brahmaputra_003",
+      "date": "2020-07-22",
+      "region": "South Asia",
+      "basin": "Brahmaputra Basin",
+      "text": "Third wave of monsoon flooding submerges low-lying riparian districts. Upstream runoff influx maintains stage elevations above alert limits.",
+      "text_sha256": "d08e688c0d9e54ed9f2d16a58c55dffa1a894111bc541a3a3362a2116ac91100"
+    },
+    {
+      "index": 3,
+      "id": "bulletin_brahmaputra_004",
+      "date": "2022-06-19",
+      "region": "South Asia",
+      "basin": "Brahmaputra Basin",
+      "text": "Extreme rainfall in Meghalaya and Assam produces catastrophic transboundary flood crest. River stage peaks significantly above historical seasonal norms.",
+      "text_sha256": "b90b425795a71fb832d53cb23286510f7b7df69a016637fa11a29054e5a9ff25"
+    },
+    {
+      "index": 4,
+      "id": "bulletin_brahmaputra_005",
+      "date": "2023-07-10",
+      "region": "South Asia",
+      "basin": "Brahmaputra Basin",
+      "text": "Monsoonal storm cell produces heavy upstream inflows. River stage approaches flood warning mark of 5.63 meters with sustained tributary discharge.",
+      "text_sha256": "418dd5d2bb9464807836dfb95db5676f3f8b0cd07feb1ed6a8f2163727ed0d66"
+    },
+    {
+      "index": 5,
+      "id": "bulletin_rhine_001",
+      "date": "2018-01-24",
+      "region": "Europe",
+      "basin": "Rhine River Basin",
+      "text": "Winter rain-on-snow event in Black Forest and Vosges mountains accelerates runoff into Upper Rhine tributaries. High baseflow conditions observed.",
+      "text_sha256": "d54baa9a4503268f89a9e39d51fd5129c36bf945638fe46e8eba19b1e76c8b02"
+    },
+    {
+      "index": 6,
+      "id": "bulletin_rhine_002",
+      "date": "2019-03-16",
+      "region": "Europe",
+      "basin": "Rhine River Basin",
+      "text": "Spring Atlantic frontal system brings continuous precipitation across Franco-German catchment border. Rhine navigability restricted due to elevated stages.",
+      "text_sha256": "dfa216b7b78544dd7dfe5498e4df3ea436be5fdb1e547204fd111dcd51db8b6d"
+    },
+    {
+      "index": 7,
+      "id": "bulletin_rhine_003",
+      "date": "2021-01-30",
+      "region": "Europe",
+      "basin": "Rhine River Basin",
+      "text": "Sustained frontal precipitation and saturated catchments cause moderate winter flood wave along Strasbourg and Maxau gauging reaches.",
+      "text_sha256": "03cb01e11a4691c759d2ac300506026c3d663e2afc45b05e6439fc5c2d1568f4"
+    },
+    {
+      "index": 8,
+      "id": "bulletin_rhine_004",
+      "date": "2021-07-15",
+      "region": "Europe",
+      "basin": "Rhine River Basin",
+      "text": "Historic convective low-pressure system Bernd causes catastrophic flash flooding in Ahr and Meuse tributaries with massive discharge surges into the Rhine.",
+      "text_sha256": "f125aecf3d7ef906921e38f38e337ba3604b2e82baa5b0cd70ffa19bd408e275"
+    },
+    {
+      "index": 9,
+      "id": "bulletin_rhine_005",
+      "date": "2023-11-18",
+      "region": "Europe",
+      "basin": "Rhine River Basin",
+      "text": "Autumn convective depression produces extensive catchment saturation. River stage rises to upper quartile warning levels along Upper Rhine gauge.",
+      "text_sha256": "9f43cfe17ec7274724cd435cef03d84dd8b0c2a5e9bc4009be46569f14402c5d"
+    },
+    {
+      "index": 10,
+      "id": "bulletin_parana_001",
+      "date": "2018-11-20",
+      "region": "Latin America",
+      "basin": "Parana River Basin",
+      "text": "Subtropical convective convergence zone initiates heavy summer precipitation across Upper Parana basin. Tributary inflow increases rapidly.",
+      "text_sha256": "aab90796ba0b5aefd0332506fae83aa8b7cdff23a3958f33da8aab2b1fdd97de"
+    },
+    {
+      "index": 11,
+      "id": "bulletin_parana_002",
+      "date": "2019-01-15",
+      "region": "Latin America",
+      "basin": "Parana River Basin",
+      "text": "Intense tropical rainfall over southern Brazil triggers regional stage elevation surges. Hydropower reservoirs report accelerated discharge releases.",
+      "text_sha256": "54501cb9ab6ef01d2dbd40f2b6d81bfcf0bfa781c89fcddbb9e9213c6e3584e8"
+    },
+    {
+      "index": 12,
+      "id": "bulletin_parana_003",
+      "date": "2020-11-04",
+      "region": "Latin America",
+      "basin": "Parana River Basin",
+      "text": "Localized convective rainfall causes moderate stage recovery following extended dry spell. Inundation reported in downstream riparian zones.",
+      "text_sha256": "afa02c05f346f0789220bd2cf8dfd224f7fa2e56aaa1e1253523a10672828c38"
+    },
+    {
+      "index": 13,
+      "id": "bulletin_parana_004",
+      "date": "2022-02-12",
+      "region": "Latin America",
+      "basin": "Parana River Basin",
+      "text": "Persistent South Atlantic Convergence Zone precipitation elevates Upper Parana tributary discharge. River stages rise towards alert levels.",
+      "text_sha256": "28ffb39e794a64bfe65e4c96b6e1f79bb38f1d357bdff13b1d4895b70e8e8010"
+    },
+    {
+      "index": 14,
+      "id": "bulletin_parana_005",
+      "date": "2023-10-28",
+      "region": "Latin America",
+      "basin": "Parana River Basin",
+      "text": "El Nino-enhanced subtropical storm tracks generate heavy precipitation across southern Parana basin, driving sharp stage peaks.",
+      "text_sha256": "186610d89295c91700924fe19913fe66ca5f7b0aaccb7742fe50dcf214775522"
+    },
+    {
+      "index": 15,
+      "id": "bulletin_ohio_001",
+      "date": "2018-02-25",
+      "region": "USA",
+      "basin": "Ohio River Basin",
+      "text": "Severe winter thaw coupled with heavy rain causes widespread flooding along Ohio River and Allegheny tributaries. Crest reaches 10-year high.",
+      "text_sha256": "bccdd224a0cf837cba04527c304b563cfb2751260bc3ffad286cfa2547c4932e"
+    },
+    {
+      "index": 16,
+      "id": "bulletin_ohio_002",
+      "date": "2019-05-24",
+      "region": "USA",
+      "basin": "Ohio River Basin",
+      "text": "Extended multi-week riverine flooding along Ohio basin tributaries following sustained spring rain and saturated soil moisture conditions.",
+      "text_sha256": "5cbf5e9765e8e100a5d22aa5a9dca6459070e527ca9259361dffcf9af0f76d52"
+    },
+    {
+      "index": 17,
+      "id": "bulletin_ohio_003",
+      "date": "2020-03-29",
+      "region": "USA",
+      "basin": "Ohio River Basin",
+      "text": "Early spring frontal system brings heavy rain across Appalachian foothills. Allegheny River stage rises rapidly towards bankfull capacity.",
+      "text_sha256": "d2af403dba26e1c200ac98e9ad1306614d4c1693c16ed3c019dea12c05a10956"
+    },
+    {
+      "index": 18,
+      "id": "bulletin_ohio_004",
+      "date": "2021-09-02",
+      "region": "USA",
+      "basin": "Ohio River Basin",
+      "text": "Remnants of Hurricane Ida generate torrential downpours across eastern Ohio River headwaters, triggering localized flash flood alerts.",
+      "text_sha256": "a822baf0ec4e3fea15800356ea69bc077ac940cf2e339a2dd17c60b5e3737c0d"
+    },
+    {
+      "index": 19,
+      "id": "bulletin_ohio_005",
+      "date": "2023-04-06",
+      "region": "USA",
+      "basin": "Ohio River Basin",
+      "text": "Spring convective storm complex produces widespread 50mm rainfall across Allegheny catchment. River stage approaches flood action stage.",
+      "text_sha256": "8cee4cb142c8a0215ad8870c8e57a6789684daaaaa32571d948edda97abd99c5"
+    },
+    {
+      "index": 20,
+      "id": "bulletin_colorado_001",
+      "date": "2018-05-18",
+      "region": "USA",
+      "basin": "Colorado River Basin",
+      "text": "Spring snowmelt runoff accelerates in Rocky Mountain headwaters. Gunnison River tributary stage rises steadily towards seasonal crest.",
+      "text_sha256": "1db60f4854cc29fb5952bafcfbb5b05cdc3fa9407f17997ad72c375bfe4e77c9"
+    },
+    {
+      "index": 21,
+      "id": "bulletin_colorado_002",
+      "date": "2019-06-08",
+      "region": "USA",
+      "basin": "Colorado River Basin",
+      "text": "Above-normal winter snowpack produces intense late-spring snowmelt surge. River stages across upper Colorado tributaries reach 5-year highs.",
+      "text_sha256": "f21520a5668a9997bd5ee714986859f12549e2c7c36da266017bef29c60c25db"
+    },
+    {
+      "index": 22,
+      "id": "bulletin_colorado_003",
+      "date": "2021-08-14",
+      "region": "USA",
+      "basin": "Colorado River Basin",
+      "text": "North American monsoon storm cell triggers localized flash flooding in steep canyon terrain. Stage spikes sharply over short durations.",
+      "text_sha256": "b480ea862b677e9996b0b5e7ebe93017dd929e6203ab5a2f6a5bb320626f7748"
+    },
+    {
+      "index": 23,
+      "id": "bulletin_colorado_004",
+      "date": "2022-07-28",
+      "region": "USA",
+      "basin": "Colorado River Basin",
+      "text": "High-intensity monsoonal cloudbursts cause debris flows and tributary river stage elevation surges in upper catchment tributaries.",
+      "text_sha256": "9e3c50f5b32e1512d0c61f26d433955a76319cd86326e2a993ba11993cbc962b"
+    },
+    {
+      "index": 24,
+      "id": "bulletin_colorado_005",
+      "date": "2023-06-15",
+      "region": "USA",
+      "basin": "Colorado River Basin",
+      "text": "Record winter snowpack melting drives sustained high-discharge runoff across Gunnison and Upper Colorado gauging stations.",
+      "text_sha256": "24386c5098487a7a31d08b5ff71553b76a16ffc14510c2e7129172ec89d71c48"
+    }
+  ]
+}

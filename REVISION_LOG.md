@@ -100,6 +100,26 @@
   - `datasets/hydrological_corrected/synthetic_generator_metadata_physically_corrected.json`
   - `scripts/reverse_engineer_stage.py` & `scripts/evaluate_collinear_discharge_effect.py` & `scripts/compare_synthetic_vs_real_hydrology.py`
 
+### Entry 2026-11-26 15:30 - Genuine BM25 & Dense RAG Retrieval Mechanism (Prompt 06)
+- **Action**: Audited and reconciled the situational retrieval mechanism in `src/situational_retriever.py` and `src/hydrorag_net.py`. Implemented genuine Okapi BM25 sparse retrieval and authentic 384-dimensional dense semantic embeddings from `sentence-transformers/all-MiniLM-L6-v2`.
+- **Findings & Discoveries**:
+  1. **Discrepancy Exposed**: v8 manuscript falsely claimed pretrained 384-dimensional dense embeddings and BM25 with $\lambda_r = 0.40$. The actual v8 code used a 27-word static vocabulary, pseudo-random normal 64-d vectors (`RandomState(42).normal(...)`), heuristic IDF, and simply took the latest 3 documents chronologically.
+  2. **Authentic Dense Embeddings**: Generated genuine $25 \times 384$ float32 dense semantic embeddings for all 25 disaster bulletins and 6 situational queries using `sentence-transformers/all-MiniLM-L6-v2`. Saved offline in `datasets/disaster_text_rag/` to ensure 100% deterministic, zero-network, sandboxed execution.
+  3. **Genuine Okapi BM25 with Zero Future IDF Leakage**: Implemented Robertson-Spärck Jones IDF ($k_1=1.5, b=0.75$) with document length normalization, computed dynamically over historical documents $\mathcal{D}_t^{\text{valid}} = \{ d \in \mathcal{D} \mid t_{\text{pub}}(d) < t \}$ to strictly prevent future vocabulary and frequency leakage.
+  4. **Strict Causal Filtering & Fallback**: Bounded ranking strictly by $t_{\text{pub}} < t_{\text{forecast}}$. Established mathematically rigorous zero-vector fallback $\mathbf{z}_{\text{RAG}} = \mathbf{0} \in \mathbb{R}^{384}$ when no prior bulletins exist.
+  5. **Unit Verification Suite**: Created `tests/test_retrieval_and_temporal_leakage.py` covering 8 core tests (causal filtering, zero lookahead leakage, dynamic IDF, score bounds, dimension checks, score normalization). All 8 passed in 0.32s.
+  6. **Systematic 5-Mode Benchmark**: Evaluated hybrid ($\lambda_r = 0.40$), BM25-only, dense-only, recency-only, and no-text across 5 historical flood events and Ohio River continuous forecasting ($N=1,533$ train, $329$ test). Proved Hybrid is the best text configuration ($\text{NSE} = 0.8082$ vs BM25 $0.7893$, dense $0.7068$, recency $0.7734$). Preserved negative finding: continuous text injection on quiet non-disaster days introduces slight stochastic noise compared to pure numerical sequence forecasting ($\text{NSE}_{\text{none}} = 0.8372$).
+- **Deliverables**:
+  - `docs/RETRIEVAL_AUDIT.md`
+  - `docs/RETRIEVAL_MODES_BENCHMARK.json`
+  - `src/situational_retriever.py`
+  - `src/hydrorag_net.py` (Reconciled with $d_e = 384$ and dynamic mode)
+  - `tests/test_retrieval_and_temporal_leakage.py` (8 unit tests)
+  - `datasets/disaster_text_rag/disaster_bulletin_embeddings_minilm_384.npy`
+  - `datasets/disaster_text_rag/disaster_query_embeddings_minilm_384.npy`
+  - `datasets/disaster_text_rag/disaster_bulletin_embeddings_metadata.json`
+  - `scripts/benchmark_retrieval_modes.py` & `scripts/generate_dense_embeddings.py`
+
 ---
 
 ## 3. Data Provenance & Integrity Record

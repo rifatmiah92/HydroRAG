@@ -15,6 +15,7 @@
 - [x] **1.6 Catchment Data Quality Audit (Prompt 03)**: Audited all 5 catchments, identified 290 negative discharge records, delivered `DATA_QUALITY_REPORT.md`, `DATA_PROVENANCE.csv`, `INVALID_RECORDS.csv`, `DATA_DICTIONARY.md`, and `scripts/validate_hydrorag_datasets.py`.
 - [x] **1.7 Real USGS Observational Ingestion (Prompt 04)**: Retrieved authentic USGS records for 03049500 (Ohio) and 09114500 (Colorado) for 2018–2023. Delivered `REAL_DATA_PROVENANCE.md`, `OBSERVATIONAL_DATA_QUALITY_REPORT.md`, raw JSON/RDB payloads, clean observational streamflow, processed real features, station metadata, and `scripts/fetch_and_prepare_usgs_real_data.py`.
 - [x] **1.8 Stage Generator Audit & Reverse-Engineering (Prompt 05)**: Confirmed omission of original generator in v8; reverse-engineered state-space equations, seasonality, and noise; audited lookahead leakage; evaluated collinear discharge impact; delivered `docs/STAGE_GENERATOR_AUDIT_AND_SPECIFICATION.md`, `scripts/generate_synthetic_hydrology.py`, and `datasets/hydrological_corrected/`.
+- [x] **1.9 Correct RAG Retrieval Mechanism (Prompt 06)**: Audited `SituationalTextRetriever`, eliminated 64-d random vectors, generated genuine 384-d `all-MiniLM-L6-v2` embeddings, implemented Okapi BM25 with dynamic Robertson-Spärck Jones IDF (zero future IDF leakage), strict causal filtering ($t_{\text{pub}} < t$), zero-vector fallback, 8 unit tests in `tests/test_retrieval_and_temporal_leakage.py`, 5-mode benchmark in `scripts/benchmark_retrieval_modes.py`, and delivered `docs/RETRIEVAL_AUDIT.md`.
 
 ---
 
@@ -27,10 +28,11 @@
 ---
 
 ## Phase 3: Mathematical & Hyperparameter Synchronization
-- [ ] **3.1 Equation (1) Alignment**: Update text and formula in Section 2.3 to reflect the true TF-IDF weighted semantic projection.
+- [x] **3.1 Equation (1)-(3) Retrieval Alignment**: Formulated genuine Okapi BM25 and dense semantic fusion ($\lambda_r = 0.40$), dynamic point-in-time IDF, and zero-vector fallback.
 - [ ] **3.2 Dimension Corrections**: Synchronize Table 2, Table 3, and Methods text:
   - Hidden state dimension: $d_h = 64$
-  - Text embedding dimension: $d_e = 64$
+  - Text embedding dimension: $d_e = 384$ (`all-MiniLM-L6-v2`)
+  - Text projection matrix: $\mathbf{W}_{\text{txt}} \in \mathbb{R}^{384 \times 64}$
   - Attention key dimension: $d_k = 32$
   - Huber loss threshold: $\delta = 0.25$ (standardized units)
 - [ ] **3.3 Multi-Model Weight Clarification**: Explicitly explain the 40/30/20/10 ensemble combination and the dominant contribution of tree models.
