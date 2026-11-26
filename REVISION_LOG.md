@@ -168,6 +168,39 @@
   - `datasets/processed_hydrological/*_hydrological_features.csv` (Regenerated Schema B)
   - `tests/test_feature_engineering_alignment.py`
 
+### Entry 2026-11-26 16:25 - Neural Network Mathematical Correctness & Gradient Verification (Prompt 09)
+- **Action**: Audited `src/hydrorag_net.py` and `src/lstm_model.py` line-by-line. Derived first-principles analytical gradients, conducted reverse-mode automatic differentiation checks against PyTorch 2.15, ran two-sided central finite differences in float64, verified all 5 ablation pathways, tested numerical stability and controlled convergence, and built a tested reference PyTorch implementation.
+- **Findings & Discoveries**:
+  1. **LayerNorm Backward Mathematical Identity**:
+     - Derived the analytical Jacobian $\frac{\partial \mathcal{L}}{\partial u_i} = \frac{1}{\sigma} [\text{dout}_i - \frac{1}{D}\sum \text{dout}_j - \frac{\hat{x}_i}{D}\sum \text{dout}_j \hat{x}_j]$.
+     - Proved that `layer_norm_backward` in `src/hydrorag_net.py` is identical to PyTorch autograd and the textbook analytical Jacobian to machine epsilon ($8.88 \times 10^{-16}$).
+  2. **HydrologicalLSTM BPTT Precision**:
+     - Verified Kratzert et al. (2018) manual BPTT in `src/lstm_model.py` against PyTorch autograd.
+     - Gradients for $W, U, b, W_{\text{out}}, b_{\text{out}}$ match PyTorch autograd down to $2.78 \times 10^{-17}$.
+  3. **CM-TAF Cross-Attention Autograd Agreement**:
+     - Verified the complete CM-TAF cross-attention block: $Q = Z_{\text{RAG}} W_Q, K = Z_{\text{TS}} W_K, V = Z_{\text{TS}} W_V, A = \text{softmax}(QK^T/\sqrt{d_k}), C = \sum A_t V_t, u = h_T + \gamma C$.
+     - Analytical gradients for $W_V, W_K, W_Q, \gamma$ match PyTorch autograd with relative differences $< 3.0 \times 10^{-08}$.
+  4. **Full 11 Parameter Groups Verified**:
+     - Compared all parameter gradients ($W_{\text{out}}, b_{\text{out}}, \gamma, W_V, W_K, W_Q, W_{\text{txt}}, b_{\text{txt}}, W_{\text{lstm}}, U_{\text{lstm}}, b_{\text{lstm}}$) in end-to-end forward/backward passes against PyTorch autograd. Every group passed with $< 5.51 \times 10^{-08}$ relative error.
+  5. **Dynamic Precision Correction for Numerical Finite Differences**:
+     - Discovered that finite difference tests in single precision (`float32`) incur substantial numerical noise due to $10^{-7}$ roundoff across 30 LSTM steps. Modified `_forward_lstm` and `_backward` to dynamically inherit input dtypes (`dtype = X_seq.dtype`).
+     - In double precision (`float64`), central finite differences match analytical derivatives to within $< 2.0 \times 10^{-10}$ absolute error across all parameters.
+  6. **Ablation Pathways Verification**:
+     - Verified analytical gradients across all 5 distinct ablation architectures: `full`, `wo_rag` (self-attention), `wo_cm_taf` (concatenation with $W_{\text{concat}}$), `wo_pinn` ($\lambda_{\text{precip}}=0$), and `pure_lstm`.
+  7. **PyTorch Reference Implementation**:
+     - Authored `src/hydrorag_torch.py` implementing `HydroRAGTorch(nn.Module)`. Forward predictions match NumPy `HydroRAGNet` to $< 1.1 \times 10^{-09}$ and attention weights to $< 3.9 \times 10^{-10}$. Includes bidirectional weight synchronization (`load_from_numpy`, `export_to_numpy`).
+  8. **Controlled Convergence & Stability**:
+     - Confirmed monotonic loss reduction and convergence on controlled synthetic regression (converged RMSE $= 0.184 < 0.25$).
+     - Verified numerical stability: sigmoid clamping $[-15, 15]$, softmax max-subtraction, LayerNorm variance $\epsilon = 10^{-5}$, and gradient clipping to $\pm 2.0$ eliminate all NaNs and Infs even under $\pm 100$ activation extremes.
+  9. **Unit Test Suite**:
+     - Authored `tests/test_neural_network_gradients.py` containing 8 comprehensive unit tests. Total test suite reached 30/30 passing unit tests.
+- **Deliverables**:
+  - `GRADIENT_CHECK_REPORT.md` & `docs/GRADIENT_CHECK_REPORT.md`
+  - `NEURAL_NETWORK_AUDIT.md` & `docs/NEURAL_NETWORK_AUDIT.md`
+  - `src/hydrorag_torch.py` (Verified PyTorch reference model)
+  - `src/hydrorag_net.py` (Updated with dynamic precision)
+  - `tests/test_neural_network_gradients.py` (8 passing unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record

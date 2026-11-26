@@ -359,11 +359,12 @@ class HydroRAGNet:
         """Standard LSTM forward pass across T timesteps."""
         B, T, D = X_seq.shape
         H = self.hidden_dim
+        dtype = X_seq.dtype
         
-        h = np.zeros((B, H), dtype=np.float32)
-        c = np.zeros((B, H), dtype=np.float32)
+        h = np.zeros((B, H), dtype=dtype)
+        c = np.zeros((B, H), dtype=dtype)
         
-        Z_TS = np.zeros((B, T, H), dtype=np.float32)
+        Z_TS = np.zeros((B, T, H), dtype=dtype)
         cache_steps = []
         
         for t in range(T):
@@ -478,8 +479,9 @@ class HydroRAGNet:
         db_out = np.mean(grad_out, axis=0, keepdims=True)
         dZ_fused = np.dot(grad_out, self.W_out.T) # [B, H]
         
-        dZ_TS = np.zeros_like(cache["Z_TS"]) # [B, T, H]
-        dh_T = np.zeros((B, H), dtype=np.float32)
+        dtype = cache["X_seq"].dtype
+        dZ_TS = np.zeros_like(cache["Z_TS"], dtype=dtype) # [B, T, H]
+        dh_T = np.zeros((B, H), dtype=dtype)
         
         dW_Q = np.zeros_like(self.W_Q)
         dW_K = np.zeros_like(self.W_K)
@@ -576,8 +578,8 @@ class HydroRAGNet:
         dU_lstm = np.zeros_like(self.U_lstm)
         db_lstm = np.zeros_like(self.b_lstm)
         
-        dh_next = np.zeros((B, H), dtype=np.float32)
-        dc_next = np.zeros((B, H), dtype=np.float32)
+        dh_next = np.zeros((B, H), dtype=dtype)
+        dc_next = np.zeros((B, H), dtype=dtype)
         
         lstm_cache = cache["lstm_cache"]
         
