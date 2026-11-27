@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, model architecture, or benchmark dataset in your research, please cite it using the metadata below."
+title: "HydroRAG: Evaluating Retrieval-Augmented Multimodal Deep Learning, Physics-Inspired Regularization, and Conformal Uncertainty for River Stage Forecasting Across Heterogeneous Catchments"
+abstract: "HydroRAG is a retrieval-augmented multimodal deep learning pipeline coupling 36 engineered hydro-meteorological features with causal emergency disaster reports via Okapi BM25 and dense semantic fusion, cross-modal attention, multi-model convex blending, and online adaptive conformal uncertainty quantification."
+version: 9.0.0
+date-released: "2026-11-27"
+license: MIT
+authors:
+  - family-names: Hossain
+    given-names: "Md. Rifat"
+    affiliation: "Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology (BUET), Dhaka, Bangladesh"
+repository-code: "https://github.com/rifathossain/HydroRAG"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.PENDING"
+    description: "Zenodo persistent archival DOI (pending public release upon peer-review publication)"
+keywords:
+  - "hydrology"
+  - "deep learning"
+  - "retrieval-augmented generation"
+  - "streamflow forecasting"
+  - "conformal prediction"
+  - "adaptive conformal inference"
+  - "physics-informed machine learning"
+  - "natural hazards"

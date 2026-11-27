@@ -211,13 +211,13 @@ The following actions cannot be executed autonomously by software agents and req
 
 * **Manuscript Version:** HydroRAG PLOS ONE Manuscript v9
 * **Generated Artifacts Verified:**
-  * `HydroRAG_PLOS_ONE_manuscript_v9.docx` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_PLOS_ONE_manuscript_v9.docx))
-  * `HydroRAG_PLOS_ONE_manuscript_v9.pdf` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_PLOS_ONE_manuscript_v9.pdf))
-  * `HydroRAG_PLOS_ONE_manuscript_v9.tex` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_v9/manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex))
-  * `REFERENCE_VERIFICATION_MASTER.csv` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_v9/REFERENCE_VERIFICATION_MASTER.csv))
-  * `CLAIM_TO_EVIDENCE_MATRIX.csv` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_v9/CLAIM_TO_EVIDENCE_MATRIX.csv))
-  * `EQUATION_VERIFICATION_MATRIX.csv` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_v9/EQUATION_VERIFICATION_MATRIX.csv))
-  * `FIGURE_VERIFICATION.md` ([file link](file:///d:/Downloads%20File/HydroRAG%20research%20paper/HydroRAG_v9/FIGURE_VERIFICATION.md))
+  * `HydroRAG_PLOS_ONE_manuscript_v9.docx` ([file link](./HydroRAG_PLOS_ONE_manuscript_v9.docx))
+  * `HydroRAG_PLOS_ONE_manuscript_v9.pdf` ([file link](./HydroRAG_PLOS_ONE_manuscript_v9.pdf))
+  * `HydroRAG_PLOS_ONE_manuscript_v9.tex` ([file link](./manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex))
+  * `REFERENCE_VERIFICATION_MASTER.csv` ([file link](./REFERENCE_VERIFICATION_MASTER.csv))
+  * `CLAIM_TO_EVIDENCE_MATRIX.csv` ([file link](./CLAIM_TO_EVIDENCE_MATRIX.csv))
+  * `EQUATION_VERIFICATION_MATRIX.csv` ([file link](./EQUATION_VERIFICATION_MATRIX.csv))
+  * `FIGURE_VERIFICATION.md` ([file link](./FIGURE_VERIFICATION.md))
 * **Unit Test Suite Status:** **114/114 PASSING UNIT TESTS** across 19 modules.
 * **Compliance Auditor:** Google DeepMind Antigravity Architectural Verification Engine
 * **Final Verdict:** **100% COMPLIANT WITH OFFICIAL PLOS ONE SUBMISSION REQUIREMENTS**

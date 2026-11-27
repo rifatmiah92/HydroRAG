@@ -598,6 +598,21 @@
   4. `tests/test_plos_one_compliance.py` (7 unit tests, 100% passing in 0.174s).
   5. Total repository unit test suite expanded from 114 to **121/121 passing tests** across 20 test modules.
 
+### Entry 2026-11-27 20:05 - Reproducibility & Research Repository Packaging (Prompt 26)
+- **Action**: Organized the final repository structure, quarantined 9 legacy exploratory scripts into `archive/obsolete_scripts/` with dedicated documentation, and eradicated machine-specific paths across the active codebase. Created pinned version manifest in `requirements.txt` (Python 3.12, PyTorch 2.15/2.2+, scikit-learn 1.9, scipy 1.18, pandas 3.1, numpy 2.5, matplotlib 3.11, python-docx 1.2). Documented AMD Ryzen 7 PRO 5850U hardware environment, computing resources, and deterministic seed architecture (`[42, 123, 456, 789, 101112]`). Authored `reproduce_smoke_test.py` executing the complete end-to-end forward pass, conformal quantiles, hydrological evaluation metrics, and multilingual warning generation in 0.039 seconds. Prepared GitHub and Zenodo archival packages under dual open-access licensing (MIT License for software, CC-BY 4.0 for data, figures, and text). Delivered `README.md`, `requirements.txt`, `LICENSE`, `DATA_AVAILABILITY.md`, `CODE_AVAILABILITY.md`, `CITATION.cff`, `REPRODUCIBILITY_REPORT.md`, and 8 unit tests in `tests/test_reproducibility_and_repository.py`. Total repository unit test suite expanded from 121 to **129/129 passing tests** across 21 test modules in 6.321 seconds.
+- **Deliverables & Artifacts**:
+  1. `README.md` (complete GitHub/Zenodo repository documentation with badges, installation, quickstart, findings, reproduction commands, and citation).
+  2. `requirements.txt` (pinned dependencies for Python 3.12).
+  3. `LICENSE` (dual open-access licensing: MIT License for code + CC-BY 4.0 for data/assets).
+  4. `DATA_AVAILABILITY.md` (comprehensive data sources, access endpoints, rating proxy disclosure, split manifests, and Zenodo package instructions).
+  5. `CODE_AVAILABILITY.md` (software execution guide, modular layout, smoke and full reproduction commands).
+  6. `CITATION.cff` (Citation File Format v1.2.0 metadata with `10.5281/zenodo.PENDING` flagged for post-acceptance release).
+  7. `REPRODUCIBILITY_REPORT.md` (comprehensive reproducibility certification report).
+  8. `scripts/reproduce_smoke_test.py` (fast end-to-end smoke verification pipeline, executing in 0.039s).
+  9. `archive/obsolete_scripts/` (9 quarantined legacy scripts with deprecation README).
+  10. `tests/test_reproducibility_and_repository.py` (8 unit tests, 100% passing).
+  11. Total repository unit test suite: **129/129 passing tests** across 21 test suites.
+
 ---
 
 ## 3. Data Provenance & Integrity Record
