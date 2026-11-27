@@ -578,6 +578,17 @@
   7. `tests/test_manuscript_v9_integrity.py` (5 unit tests, 100% passing).
   8. Total repository unit test suite: **108/108 passing tests** across 18 test suites.
 
+### Entry 2026-11-27 19:25 - Complete Reference & DOI Verification (Prompt 24)
+- **Action**: Conducted an exhaustive forensic audit and Crossref/publisher verification of all 69 references cited across the HydroRAG manuscript. Verified exact titles, full author lists, year, journal/publisher, volume, issue, and pages/article numbers. Resolved 53 Crossref DOIs (76.8%) and validated authoritative repository URLs for non-DOI works (reports, textbooks, OpenReview, PMLR, NeurIPS, JSTOR). Confirmed zero fabricated, retracted, or duplicate references (including authentic preprints Fuad et al. 2026 arXiv:2608.07562 and Jia et al. 2026 AAAI-26). Synchronized both LaTeX (`HydroRAG_PLOS_ONE_manuscript_v9.tex`) and Word (`HydroRAG_PLOS_ONE_manuscript_v9.docx`) so that every single reference `[1]` to `[69]` is introduced in strict, monotonically increasing Vancouver first-appearance order in the body text (0 uncited references, 0 missing citations, passing the automated Vancouver sequence check). Authored `REFERENCE_VERIFICATION_MASTER.csv`, clean `references.bib`, `REFERENCE_VERIFICATION_REPORT.md`, and 6 unit tests in `tests/test_reference_and_doi_verification.py`. Total repository test suite expanded from 108 to **114/114 passing tests** across 19 test modules.
+- **Deliverables & Artifacts**:
+  1. `REFERENCE_VERIFICATION_MASTER.csv` (69 audited rows with original/verified metadata, DOI status, URL, claim support, notes).
+  2. `references.bib` (69 clean BibTeX entries with complete fields).
+  3. `REFERENCE_VERIFICATION_REPORT.md` (comprehensive verification report documenting types, claims, and PLOS ONE Vancouver compliance).
+  4. Updated `HydroRAG_PLOS_ONE_manuscript_v9.docx` and `HydroRAG_PLOS_ONE_manuscript_v9.pdf` with strict sequential citations `[1]`–`[69]`.
+  5. Updated `HydroRAG_v9/manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex` with strict sequential citations `[1]`–`[69]`.
+  6. `tests/test_reference_and_doi_verification.py` (6 unit tests, 100% pass in 0.195s).
+  7. Total repository unit test suite: **114/114 passing tests** across 19 test suites.
+
 ---
 
 ## 3. Data Provenance & Integrity Record

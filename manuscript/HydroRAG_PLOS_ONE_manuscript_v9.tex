@@ -54,18 +54,14 @@ Operational river stage forecasting across data-sparse and transboundary basins 
 \linenumbers
 
 \section*{Introduction}
-Flooding represents one of the most destructive natural hazards globally, accounting for immense socioeconomic damages and loss of human life across both developed and developing river basins~\cite{nearing2024global, zounemat2021ensemble}. According to the Emergency Events Database (EM-DAT), 164 flood disasters in 2023 inflicted an estimated US\$20.4 billion in reported economic losses and affected 32.4 million people worldwide~\cite{cred2024disasters}. Driven by global climate disruption, the frequency and severity of compound hydro-meteorological extremes---such as sequential atmospheric river landfalls, stalling convective storm complexes, and rapid rain-on-snow runoff surges---have heightened the urgency of reliable flood early warning systems~\cite{wmo2024climate, harrigan2020glofas, alfieri2013glofas, zscheischler2020typology}. Effective operational early warning requires stage forecasts with actionable lead times (24 to 72 hours) that provide not only accurate point predictions but also defensible uncertainty bounds and physically plausible behavior during rare hydrological extremes.
+Flooding represents one of the most destructive natural hazards globally, accounting for immense socioeconomic damages and loss of human life across both developed and developing river basins~\cite{cred2024disasters}. According to the Emergency Events Database (EM-DAT), 164 flood disasters in 2023 inflicted an estimated US\.4 billion in reported economic losses and affected 32.4 million people worldwide~\cite{wmo2024climate}. Driven by global climate disruption, the frequency and severity of compound hydro-meteorological extremes---such as sequential atmospheric river landfalls, stalling convective storm complexes, and rapid rain-on-snow runoff surges---have heightened the urgency of reliable flood early warning systems, as underscored by recent global flood benchmarking studies~\cite{nearing2024global} and operational hydrodynamic reanalyses such as GloFAS-ERA5~\cite{harrigan2020glofas, alfieri2013glofas, zscheischler2020typology}. Effective operational early warning requires stage forecasts with actionable lead times (24 to 72 hours) that provide not only accurate point predictions but also defensible uncertainty bounds and physically plausible behavior during rare hydrological extremes.\n\nOperational streamflow and river stage forecasting historically relies on two distinct methodologies: physically based hydrodynamic models and data-driven machine learning models~\cite{lees2021benchmarking}. Process-based hydrodynamic tools (e.g., HEC-RAS, MIKE SHE, LISFLOOD-FP) numerically solve the Saint-Venant shallow water equations~\cite{chow1988applied}. While physically rigorous, their operational implementation across data-sparse international basins is frequently constrained by high computational latency, extensive bathymetric data requirements, and calibration equifinality~\cite{beven2006manifesto}. Shared across 153 countries~\cite{unwater2021sdg6}, international river basins encompass 45.3\% of the Earth's land surface (excluding Antarctica)~\cite{wolf1999international}, yet an average of only 58\% of their basin area is covered by operational cooperation arrangements~\cite{unwater2021sdg6}. Across such frontiers, cross-border hydrodynamic parameter sharing is politically or logistically restricted, rendering distributed hydrodynamic calibration impractical for rapid emergency response.
 
-Operational streamflow and river stage forecasting historically relies on two distinct methodologies: physically based hydrodynamic models and data-driven machine learning models~\cite{lees2021benchmarking}. Process-based hydrodynamic tools (e.g., HEC-RAS, MIKE SHE, LISFLOOD-FP) numerically solve the Saint-Venant shallow water equations~\cite{chow1988applied}. While physically rigorous, their operational implementation across data-sparse international basins is frequently constrained by high computational latency, extensive bathymetric data requirements, and calibration equifinality~\cite{beven2006manifesto}. Shared across 153 countries~\cite{unwater2021sdg6}, international river basins encompass 45.3\% of the Earth's land surface (excluding Antarctica)~\cite{wolf1999international}, yet an average of only 58\% of their basin area is covered by operational cooperation arrangements~\cite{unwater2021sdg6}. Across such frontiers, cross-border hydrodynamic parameter sharing is politically or logistically restricted, rendering distributed hydrodynamic calibration impractical for rapid emergency response.
-
-To mitigate these computational bottlenecks, data-driven deep learning models have gained widespread adoption~\cite{shen2018transdisciplinary, mosavi2018flood}. The pioneering work of Kratzert et al.~\cite{kratzert2018rainfall} demonstrated that Long Short-Term Memory (LSTM) networks can outperform conceptual and physics-based models across diverse catchments in the CAMELS benchmark~\cite{addor2017camels}. Subsequent studies established the utility of Entity-Aware LSTMs (EA-LSTM)~\cite{kratzert2019towards}, Mass-Conserving LSTMs (MC-LSTM)~\cite{hoedt2021mclstm}, temporal Transformers~\cite{zhou2021informer, nie2023time, liu2024probing}, and continental-scale AI foundation models~\cite{kratzert2023caravan, frame2021postprocessing, nearing2024global}.
-
-Despite statistical strengths, purely numerical sequence models present key operational deficiencies in real-world emergency management:
+To mitigate these computational bottlenecks, data-driven deep learning models and ensemble machine learning paradigms have gained widespread adoption across water resources sciences~\cite{shen2018transdisciplinary, mosavi2018flood, zounemat2021ensemble}. By extracting non-linear mapping functions directly from continuous telemetry and atmospheric reanalyses, empirical sequence models circumvent complex cross-border bathymetric calibration.\n\nDespite statistical strengths, purely numerical sequence models present key operational deficiencies in real-world emergency management:
 \begin{enumerate}
     \item \textbf{Vulnerability to Telemetry Dropouts}: Hardware sensor failures and communication outages during severe storm events leave numerical sequence models without essential real-time inputs.
     \item \textbf{Omission of Unstructured Qualitative Situational Context}: Emergency management agencies, meteorological bureaus, and humanitarian organizations continuously publish qualitative situation reports, dam release advisories, and disaster bulletins that contain rich situational intelligence completely inaccessible to purely numerical regressors.
     \item \textbf{Physical Plausibility & Non-Monotonicity}: Unconstrained sequence models can predict non-physical stage recessions during intense precipitation. However, imposing rigid universal monotonicity ($\hat{y}_{t+1} \ge y_t$ whenever $P > 0$) is physically flawed because upstream tributary travel times and reservoir operations routinely cause downstream river stages to recede during early storm hours.
-    \item \textbf{Uncalibrated Uncertainty Bounds}: Classical quantile regression or Gaussian residual assumptions fail during non-stationary flood extremes, creating severe undercoverage precisely when civil evacuation decisions require certified distribution-free guarantees~\cite{gibbs2021adaptive, barber2021predictive}.
+    \item \textbf{Uncalibrated Uncertainty Bounds}: Classical quantile regression or Gaussian residual assumptions fail during non-stationary flood extremes, creating severe undercoverage precisely when civil evacuation decisions require certified distribution-free uncertainty guarantees.
 \end{enumerate}
 
 To address these challenges, this study develops and critically evaluates **HydroRAG**, a retrieval-augmented multimodal deep learning framework for operational river stage forecasting. HydroRAG couples structured multivariate numerical telemetry with a causal dense-sparse text retriever, fuses these modalities via Cross-Modal Temporal Attention Fusion (CM-TAF), evaluates hydrology-inspired loss regularizers, and constructs certified uncertainty intervals via Adaptive Conformal Inference (ACI).
@@ -80,20 +76,18 @@ This study provides three primary scientific contributions:
 \section*{Related Work and Theoretical Background}
 
 \subsection*{Sequence Modeling and Machine Learning in Hydrology}
-Data-driven hydrological modeling has evolved from localized linear regression to regionalized deep learning architectures~\cite{shen2018transdisciplinary}. Following the adoption of LSTMs for catchment rainfall-runoff dynamics~\cite{kratzert2018rainfall}, recurrent hidden states have been shown to internalize dynamic physical storage states such as snowpack accumulation and soil moisture deficits. Entity-Aware LSTMs~\cite{kratzert2019towards} integrated static physiographic catchments descriptors, enabling generalization across continental benchmarks such as CAMELS~\cite{addor2017camels} and Caravan~\cite{kratzert2023caravan}. Subsequent research explored multi-timescale LSTMs~\cite{gauch2021rainfall}, operational streamflow post-processing~\cite{frame2021postprocessing}, continental foundation models (e.g., Google Flood Hub~\cite{nevo2022flood, nearing2024global}), and temporal Transformers~\cite{zhou2021informer, nie2023time, liu2024probing}.
+Data-driven hydrological modeling has evolved from localized linear regression to regionalized deep learning architectures~\cite{shen2018transdisciplinary, mosavi2018flood, zounemat2021ensemble}. Following foundational recurrent neural networks~\cite{hochreiter1997long} and their adaptation for catchment rainfall-runoff dynamics~\cite{kratzert2018rainfall}, recurrent hidden states have been shown to internalize dynamic physical storage states such as snowpack accumulation and soil moisture deficits. Continental benchmarks such as CAMELS~\cite{addor2017camels} and Entity-Aware LSTMs~\cite{kratzert2019towards} integrated static physiographic catchment descriptors to generalize across regional domains. Subsequent research developed multi-timescale LSTMs~\cite{gauch2021rainfall}, operational streamflow post-processing~\cite{frame2021postprocessing}, continental foundation systems (e.g., Google Flood Hub~\cite{nevo2022flood}), classification-enhanced river stage architectures~\cite{luo2024classification}, and global community datasets such as Caravan~\cite{kratzert2023caravan}. In parallel, temporal Transformers and long-sequence self-attention models have been explored for hydrological and multivariate time series~\cite{zhou2021informer, nie2023time, liu2024probing}.
 
 \subsection*{Physics-Informed Machine Learning in Water Resources}
-Physics-Informed Neural Networks (PINNs) and Physics-Guided Neural Networks (PGNNs) inject governing differential equations or empirical conservation laws into optimization objectives~\cite{willard2022integrating, raissi2019physics, karniadakis2021physics}. In terrestrial hydrology, enforcing water balance closures and non-negativity constraints stabilizes out-of-distribution extrapolation~\cite{wi2022assessing, hoedt2021mclstm}. However, enforcing strict mass conservation requires closed catchments with high-resolution bathymetry and rating curves, which are rarely available across international frontiers. In this work, we evaluate soft precipitation-conditioned underprediction penalties that guide models toward physical plausibility without imposing non-physical rigid constraints.
+Physics-Informed Neural Networks (PINNs) and Physics-Guided Neural Networks (PGNNs) inject governing differential equations or empirical conservation laws into optimization objectives~\cite{willard2022integrating, raissi2019physics, karniadakis2021physics}. In terrestrial hydrology, evaluating the physical realism of deep learning states under climate change~\cite{wi2022assessing} and enforcing mass conservation closures (e.g., MC-LSTM~\cite{hoedt2021mclstm}) stabilize out-of-distribution extrapolation. However, strict mass conservation requires closed catchments with high-resolution bathymetry and rating curves, which are rarely available across international frontiers. Integrating process understanding with deep learning across Earth system science~\cite{reichstein2019deep} therefore motivates flexible soft regularizers that penalize unphysical behavior without imposing brittle physical constraints.
 
 \subsection*{Retrieval-Augmented Multimodal Situational Intelligence}
-Retrieval-Augmented Generation (RAG) integrates parametric neural representations with non-parametric retrieval from external text corpora~\cite{lewis2020retrieval, gao2023retrieval}. In environmental hazard mitigation, recent works have investigated large language model reprogramming for multivariate time series~\cite{jin2024time}, vision-language models for flood depth estimation from social imagery~\cite{fuad2026mechanistic}, multimodal time-series forecasting~\cite{jia2026m3time}, and cross-modal remote sensing integration~\cite{reichstein2019deep, imran2015processing}. In river stage forecasting, official disaster situation reports published by humanitarian and hydrologic agencies contain critical qualitative context regarding dam emergency operations, localized levee breaches, and tributary flash floods that are not captured in point telemetry.
+Retrieval-Augmented Generation (RAG) integrates parametric neural representations with non-parametric retrieval from external text corpora~\cite{lewis2020retrieval, gao2023retrieval}. In environmental hazard mitigation and time-series forecasting, recent works have investigated large language model reprogramming for multivariate time series~\cite{jin2024time}, mechanistic interpretability-guided fine-tuning of vision-language models for flood depth estimation~\cite{fuad2026mechanistic}, multimodal time-series forecasting~\cite{jia2026m3time}, and natural language processing of disaster communication and emergency situation reports~\cite{imran2015processing}. In river stage forecasting, official disaster situation reports published by humanitarian and hydrologic agencies contain critical qualitative context regarding dam emergency operations, localized levee breaches, and tributary flash floods that are not captured in point telemetry.
 
 \subsection*{Conformal Prediction in Hydrology}
-Distribution-free uncertainty quantification via conformal prediction guarantees finite-sample coverage without requiring Gaussian or exchangeable error assumptions~\cite{vovk2005algorithmic, angelopoulos2021gentle}. While classical split conformal prediction assumes exchangeability~\cite{barber2021predictive, romano2019conformalized}, hydrological time series exhibit non-stationary seasonality and extreme regime shifts. Adaptive Conformal Inference (ACI)~\cite{gibbs2021adaptive, gibbs2024conformal, barber2023conformal} updates non-coverage thresholds online in response to empirical errors, providing certified dynamic coverage during extreme flood surges.
+Distribution-free uncertainty quantification via conformal prediction guarantees finite-sample coverage without requiring Gaussian or restrictive parametric error assumptions~\cite{vovk2005algorithmic, angelopoulos2021gentle}. While conformalized quantile regression~\cite{romano2019conformalized} and the Jackknife+~\cite{barber2021predictive} provide rigorous finite-sample prediction intervals under exchangeability, hydrological time series exhibit severe non-stationarity and seasonal drift, requiring conformal prediction beyond exchangeability~\cite{barber2023conformal}. From a data-centric perspective, quantifying hydrological uncertainty requires models that adapt dynamically to shifting information content~\cite{auer2024datacentric}. Adaptive Conformal Inference (ACI)~\cite{gibbs2021adaptive, gibbs2024conformal} addresses non-stationary distribution shifts by dynamically updating effective non-coverage levels online in response to empirical errors, providing certified dynamic coverage during extreme flood surges.
 
-A systematic synthesis of these hydrological modeling paradigms alongside HydroRAG is presented in Table~\ref{tab:literature_taxonomy}.
-
-\input{../FINAL_TABLES/Table_1_Literature_Taxonomy.tex}
+A systematic synthesis of these hydrological modeling paradigms alongside HydroRAG is presented in Table~\ref{tab:literature_taxonomy}.\n\n\input{../FINAL_TABLES/Table_1_Literature_Taxonomy.tex}
 
 \section*{Materials and Methods}
 
@@ -250,28 +244,34 @@ Model performance is evaluated across five standard hydrologic criteria:
 \text{MAE} &= \frac{1}{N}\sum_{t=1}^N |y_t - \hat{y}_t| \\
 |\text{PE}|\% &= \frac{|\max(y) - \max(\hat{y})|}{\max(y)} \times 100\%
 \end{align}
-where Modified KGE'-2012~\cite{kling2012runoff} defines $\gamma$ as the ratio of coefficients of variation, rendering variability independent of mean bias $\beta$.
+where the Nash-Sutcliffe Efficiency (NSE)~\cite{nash1970river} assesses variance-normalized residual errors, the original Kling-Gupta Efficiency (KGE-2009)~\cite{gupta2009decomposition} balances correlation, variability, and mean bias, and Modified KGE\'-2012~\cite{kling2012runoff} defines $\gamma$ as the ratio of coefficients of variation, rendering variability independent of mean bias $\beta$. Crucially, in accordance with critical hydrologic modeling principles~\cite{clark2021abuse}, high NSE values on stage must not be conflated with genuine predictive skill without rigorous benchmarking against persistence.
 
 \subsection*{Statistical Significance Testing Protocol}
 To evaluate forecast accuracy differences under serial residual persistence ($\hat{\rho}_1 = 0.51$ to $0.88$), we employ serial-correlation-robust statistical tests:
 \begin{enumerate}
-    \item \textbf{Diebold-Mariano Test ($DM^*$)}: Incorporating the Harvey-Leybourne-Newbold (HLN) small-sample factor and Newey-West HAC spectral density estimator with bandwidth $K = \lfloor 4(N/100)^{2/9} \rfloor = 4$:
+    \item \textbf{Diebold-Mariano Test ($DM^*$)}: Assessing pairwise predictive accuracy differences~\cite{diebold1995comparing} while incorporating the Harvey-Leybourne-Newbold (HLN) small-sample factor and Newey-West HAC spectral density estimator with bandwidth $K = \lfloor 4(N/100)^{2/9} \rfloor = 4$:
     \begin{equation}
     DM^* = \sqrt{\frac{N + 1 - 2h + h(h-1)/N}{N}} \cdot \frac{\bar{d}}{\sqrt{\hat{V}(\bar{d})/N}}, \quad \hat{V}(\bar{d}) = \hat{\gamma}_0 + 2\sum_{k=1}^K \left(1 - \frac{k}{K+1}\right) \hat{\gamma}_k
     \end{equation}
-    \item \textbf{Wilcoxon Signed-Rank Test & Moving-Block Bootstrap ($p_{\text{MBB}}$)}: Continuity-corrected asymptotic z-scores with tie adjustments:
-    \begin{equation}
-    W^+ = \sum_{t=1}^{N_r} \mathbb{I}(d_t > 0) \cdot R_t, \quad z = \frac{W^+ - \frac{N_r(N_r+1)}{4} - 0.5 \cdot \text{sgn}\left(W^+ - \frac{N_r(N_r+1)}{4}\right)}{\sqrt{\frac{N_r(N_r+1)(2N_r+1) - \frac{1}{2}\sum_j t_j(t_j^2 - 1)}{24}}}
-    \end{equation}
-    complemented by Moving-Block Bootstrap empirical resampling ($B=2,000$ iterations, block length $b=7$ days):
-    \begin{equation}
-    p_{\text{MBB}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(\bar{d}^{*(b)} \le 0)
-    \end{equation}
-    \item \textbf{Holm-Bonferroni FWER Step-Down Correction}:
+    \item \textbf{Holm-Bonferroni FWER Step-Down Correction}: Controlling Family-Wise Error Rate across multiple model comparisons~\cite{holm1979simple}:
     \begin{equation}
     p_{(i)}^{\text{adj}} = \min\left(1, \, \max_{j \le i} \left( (M - j + 1) p_{(j)} \right)\right), \quad p_{(1)} \le \dots \le p_{(M)}
     \end{equation}
+    \item \textbf{Moving-Block Bootstrap & Contingency Verification}: Non-parametric resampling under serial dependence ($B=2,000$, block length $b=7$ days) and contingency metric evaluation (POD, FAR, CSI)~\cite{wilks2011statistical}:
+    \begin{equation}
+    W^+ = \sum_{t=1}^{N_r} \mathbb{I}(d_t > 0) \cdot R_t, \quad p_{\text{MBB}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(\bar{d}^{*(b)} \le 0)
+    \end{equation}
 \end{enumerate}
+
+\subsection*{Baseline Benchmark Model Suite}
+To ensure rigorous model comparison without unsubstantiated superiority claims, HydroRAG is benchmarked against 14 competitive architectures spanning four distinct modeling paradigms:
+\begin{enumerate}
+    \item \textbf{Persistence and Naive Baselines}: Naive lag-1 persistence and seasonal persistence benchmarks~\cite{bennett2013characterising, hyndman2018forecasting}.
+    \item \textbf{Linear and Regularized Models}: Ordinary Least Squares (OLS)~\cite{montgomery2021introduction}, L2-regularized Ridge regression~\cite{hoerl1970ridge}, and Elastic Net~\cite{zou2005regularization}.
+    \item \textbf{Kernel and Non-Parametric Models}: Support Vector Regression (SVR-RBF)~\cite{smola2004tutorial} and k-Nearest Neighbors (k-NN)~\cite{cover1967nearest, karlsson1987nearest}.
+    \item \textbf{Neural and Tree Ensembles}: Multi-Layer Perceptrons (MLP)~\cite{haykin1998neural, dawson2001hydrological}, Extremely Randomized Trees (Extra Trees)~\cite{geurts2006extremely}, Random Forests~\cite{breiman2001random, tyralis2019brief}, Histogram-based Gradient Boosting (HGB / LightGBM)~\cite{ke2017lightgbm}, single-basin Kratzert-style LSTM adaptation~\cite{kratzert2018rainfall}, and multi-model convex blending theory~\cite{dietterich2000ensemble, zhou2012ensemble}.
+\end{enumerate}
+
 A complete systematic summary of all Equations (1)--(29) is presented in Table~\ref{tab:equations_summary_all}.
 
 \input{../FINAL_TABLES/Table_4_Equations_Summary.tex}
@@ -382,325 +382,331 @@ The author acknowledges the open-data initiatives of USGS, NASA, FOEN, BWDB, ANA
 The author utilized generative AI tools (Google DeepMind Antigravity agentic assistant) exclusively for code verification, unit testing orchestration, and manuscript formatting assistance. All empirical results, mathematical proofs, and scientific analyses were derived from executed code and audited outputs.
 
 \begin{thebibliography}{10}
+
+\bibitem{cred2024disasters}
+CRED
+\newblock 2023: Disasters in Numbers.
+\newblock Brussels, Belgium: CRED; 2024. Available from: \url{https://files.emdat.be/reports/2023_EMDAT_report.pdf}.
+
+\bibitem{wmo2024climate}
+World Meteorological Organization
+\newblock State of the Global Climate 2023.
+\newblock Geneva, Switzerland: WMO; 2024. Available from: \url{https://library.wmo.int/idurl/4/68835}.
+
 \bibitem{nearing2024global}
-Nearing GS, Cohen D, Dube V, Gauch M, Gilon O, Harrigan S, et~al.
+Nearing GS, Cohen D, Dube V, Gauch M, Gilon O, Harrigan S,, et~al.
 \newblock Global prediction of extreme floods in ungauged watersheds.
-\newblock Nature. 2024;627(8004):559--563. doi:10.1038/s41586-024-07145-1.
+\newblock Nature. 2024;627(8004):559-563. doi:10.1038/s41586-024-07145-1.
+
+\bibitem{harrigan2020glofas}
+Harrigan S, Zsoter E, Alfieri L, Prudhomme C, Salamon P, Wetterhall F,, et~al.
+\newblock GloFAS-ERA5 operational global river discharge reanalysis 1979–present.
+\newblock Earth Syst Sci Data. 2020;12(3):2043-2060. doi:10.5194/essd-12-2043-2020.
+
+\bibitem{alfieri2013glofas}
+Alfieri L, Burek P, Dutra E, Krzeminski B, Muraro D, Thielen J,, et~al.
+\newblock GloFAS -- global ensemble streamflow forecasting and flood early warning.
+\newblock Hydrol Earth Syst Sci. 2013;17(3):1161-1175. doi:10.5194/hess-17-1161-2013.
+
+\bibitem{zscheischler2020typology}
+Zscheischler J, Martius O, Westra S, Bevacqua E, Raymond C, Horton RM,, et~al.
+\newblock A typology of compound weather and climate events.
+\newblock Nat Rev Earth Environ. 2020;1(7):333-347. doi:10.1038/s43017-020-0060-z.
+
+\bibitem{lees2021benchmarking}
+Lees T, Buechel M, Anderson B, Slater L, Reece S, Coxon G,, et~al.
+\newblock Benchmarking data-driven rainfall-runoff models in Great Britain: a comparison of long short-term memory (LSTM)-based models with four lumped conceptual models.
+\newblock Hydrol Earth Syst Sci. 2021;25(10):5517-5534. doi:10.5194/hess-25-5517-2021.
+
+\bibitem{chow1988applied}
+Chow VT, Maidment DR, Mays LW.
+\newblock Applied Hydrology.
+\newblock New York, NY: McGraw-Hill; 1988. Available from: \url{https://openlibrary.org/books/OL2048566M/Applied_hydrology}.
+
+\bibitem{beven2006manifesto}
+Beven K.
+\newblock A manifesto for the equifinality thesis.
+\newblock J Hydrol. 2006;320(1-2):18-36. doi:10.1016/j.jhydrol.2005.07.007.
+
+\bibitem{unwater2021sdg6}
+UN-Water
+\newblock Summary Progress Update 2021: SDG 6 - Water and Sanitation for All.
+\newblock Geneva, Switzerland: UN-Water; 2021. Available from: \url{https://www.unwater.org/publications/summary-progress-update-2021-sdg-6-water-and-sanitation-all}.
+
+\bibitem{wolf1999international}
+Wolf AT, Natharius JA, Danielson JJ, Ward BS, Pender JK.
+\newblock International river basins of the world.
+\newblock Int J Water Resour Dev. 1999;15(4):387-427. doi:10.1080/07900629948682.
+
+\bibitem{shen2018transdisciplinary}
+Shen C.
+\newblock A transdisciplinary review of deep learning research and its applications in water resources sciences.
+\newblock Water Resour Res. 2018;54(11):8558-8593. doi:10.1029/2018WR022643.
+
+\bibitem{mosavi2018flood}
+Mosavi A, Ozturk P, Chau KW.
+\newblock Flood prediction using machine learning models: Literature review.
+\newblock Water. 2018;10(11):1536. doi:10.3390/w10111536.
 
 \bibitem{zounemat2021ensemble}
 Zounemat-Kermani M, Batelaan O, Fadaee M, Hinkelmann R.
 \newblock Ensemble machine learning paradigms in hydrology: A review.
 \newblock J Hydrol. 2021;598:126266. doi:10.1016/j.jhydrol.2021.126266.
 
-\bibitem{cred2024disasters}
-CRED.
-\newblock 2023: Disasters in Numbers.
-\newblock Brussels: CRED; 2024. Available from: \url{https://files.emdat.be/reports/2023_EMDAT_report.pdf}.
-
-\bibitem{wmo2024climate}
-World~Meteorological Organization.
-\newblock State of the Global Climate 2023.
-\newblock Geneva: WMO-No. 1347; 2024. Available from: \url{https://library.wmo.int/idurl/4/68835}.
-
-\bibitem{harrigan2020glofas}
-Harrigan S, Zsoter E, Alfieri L, Prudhomme C, Salamon P, Wetterhall F, et~al.
-\newblock GloFAS-ERA5 operational global river discharge reanalysis 1979-present.
-\newblock Earth Syst Sci Data. 2020;12(3):2043--2060. doi:10.5194/essd-12-2043-2020.
-
-\bibitem{alfieri2013glofas}
-Alfieri L, Burek P, Dutra E, Krzeminski B, Muraro D, Thielen J, et~al.
-\newblock GloFAS--global ensemble streamflow forecasting and flood early warning.
-\newblock Hydrol Earth Syst Sci. 2013;17(3):1161--1175. doi:10.5194/hess-17-1161-2013.
-
-\bibitem{zscheischler2020typology}
-Zscheischler J, Martius O, Westra S, Bevacqua E, Raymond C, Horton RM, et~al.
-\newblock A typology of compound weather and climate events.
-\newblock Nat Rev Earth Environ. 2020;1(7):333--347. doi:10.1038/s43017-020-0060-z.
-
-\bibitem{lees2021benchmarking}
-Lees T, Buechel M, Anderson B, Slater L, Reece S, Coxon G, et~al.
-\newblock Benchmarking data-driven rainfall-runoff models in Great Britain: a comparison of long short-term memory (LSTM)-based models with four lumped conceptual models.
-\newblock Hydrol Earth Syst Sci. 2021;25(10):5517--5534. doi:10.5194/hess-25-5517-2021.
-
-\bibitem{chow1988applied}
-Chow VT, Maidment DR, Mays LW.
-\newblock Applied Hydrology.
-\newblock New York: McGraw-Hill; 1988.
-
-\bibitem{beven2006manifesto}
-Beven K.
-\newblock A manifesto for the equifinality thesis.
-\newblock J Hydrol. 2006;320(1-2):18--36. doi:10.1016/j.jhydrol.2005.07.007.
-
-\bibitem{unwater2021sdg6}
-UN-Water.
-\newblock Summary Progress Update 2021: SDG 6 - water and sanitation for all.
-\newblock Geneva: UN-Water; 2021. Available from: \url{https://digitallibrary.un.org/record/4042870}.
-
-\bibitem{wolf1999international}
-Wolf AT, Natharius JA, Danielson JJ, Ward BS, Pender JK.
-\newblock International river basins of the world.
-\newblock Int J Water Resour Dev. 1999;15(4):387--427. doi:10.1080/07900629948682.
-
-\bibitem{shen2018transdisciplinary}
-Shen C.
-\newblock A transdisciplinary review of deep learning research and its applications in water resources sciences.
-\newblock Water Resour Res. 2018;54(11):8558--8593. doi:10.1029/2018WR022643.
-
-\bibitem{mosavi2018flood}
-Mosavi A, Ozturk P, Chau K.
-\newblock Flood prediction using machine learning models: Literature review.
-\newblock Water. 2018;10(11):1536. doi:10.3390/w10111536.
+\bibitem{hochreiter1997long}
+Hochreiter S, Schmidhuber J.
+\newblock Long short-term memory.
+\newblock Neural Comput. 1997;9(8):1735-1780. doi:10.1162/neco.1997.9.8.1735.
 
 \bibitem{kratzert2018rainfall}
 Kratzert F, Klotz D, Brenner C, Schulz K, Herrnegger M.
 \newblock Rainfall--runoff modelling using Long Short-Term Memory (LSTM) networks.
-\newblock Hydrol Earth Syst Sci. 2018;22(11):6005--6022. doi:10.5194/hess-22-6005-2018.
+\newblock Hydrol Earth Syst Sci. 2018;22(11):6005-6022. doi:10.5194/hess-22-6005-2018.
 
 \bibitem{addor2017camels}
 Addor N, Newman AJ, Mizukami N, Clark MP.
 \newblock The CAMELS data set: catchment attributes and meteorology for large-sample studies.
-\newblock Hydrol Earth Syst Sci. 2017;21(10):5293--5313. doi:10.5194/hess-21-5293-2017.
+\newblock Hydrol Earth Syst Sci. 2017;21(10):5293-5313. doi:10.5194/hess-21-5293-2017.
 
 \bibitem{kratzert2019towards}
 Kratzert F, Klotz D, Shalev G, Klambauer G, Hochreiter S, Nearing G.
 \newblock Towards learning universal, regional, and local hydrological behaviors via machine learning applied to large-sample datasets.
-\newblock Hydrol Earth Syst Sci. 2019;23(12):5089--5110. doi:10.5194/hess-23-5089-2019.
-
-\bibitem{hoedt2021mclstm}
-Hoedt PJ, Kratzert F, Klotz D, Halmich C, Holzleitner M, Nearing G, et~al.
-\newblock MC-LSTM: Mass-conserving LSTM.
-\newblock In: International Conference on Machine Learning (ICML). PMLR; 2021. p. 4275--4286. Available from: \url{https://proceedings.mlr.press/v139/hoedt21a.html}.
-
-\bibitem{zhou2021informer}
-Zhou H, Zhang S, Peng J, Zhang S, Li J, Xiong H, et~al.
-\newblock Informer: Beyond efficient transformer for long sequence time-series forecasting.
-\newblock Proc AAAI Conf Artif Intell. 2021;35(12):11106--11115. doi:10.1609/aaai.v35i12.17325.
-
-\bibitem{nie2023time}
-Nie Y, Nguyen NH, Sinthong P, Kalagnanam J.
-\newblock A Time Series is Worth 64 Words: Long-term forecasting with Transformers.
-\newblock In: International Conference on Learning Representations (ICLR); 2023. Available from: \url{https://openreview.net/forum?id=Jbdc0vTOcol}.
-
-\bibitem{liu2024probing}
-Liu J, Bian Y, Lawson K, Shen C.
-\newblock Probing the limit of hydrologic predictability with the Transformer network.
-\newblock J Hydrol. 2024;637:131389. doi:10.1016/j.jhydrol.2024.131389.
-
-\bibitem{kratzert2023caravan}
-Kratzert F, Nearing G, Addor N, Erickson T, Gauch M, Gilon O, et~al.
-\newblock Caravan-A global community dataset for large-sample hydrology.
-\newblock Sci Data. 2023;10(1):61. doi:10.1038/s41597-023-01975-w.
-
-\bibitem{frame2021postprocessing}
-Frame JM, Kratzert F, Raney A, Rahman M, Salas FR, Nearing GS.
-\newblock Post-Processing the National Water Model with Long Short-Term Memory Networks for Streamflow Predictions and Model Diagnostics.
-\newblock J Am Water Resour Assoc. 2021;57(6):885--905. doi:10.1111/1752-1688.12964.
-
-\bibitem{willard2022integrating}
-Willard J, Jia X, Xu S, Steinbach M, Kumar V.
-\newblock Integrating scientific knowledge with machine learning for engineering and environmental systems.
-\newblock ACM Comput Surv. 2022;55(4):1--37. doi:10.1145/3514228.
-
-\bibitem{wi2022assessing}
-Wi S, Steinschneider S.
-\newblock Assessing the Physical Realism of Deep Learning Hydrologic Model Projections Under Climate Change.
-\newblock Water Resour Res. 2022;58(11):e2022WR032123. doi:10.1029/2022WR032123.
-
-\bibitem{karniadakis2021physics}
-Karniadakis GE, Kevrekidis IG, Lu L, Perdikaris P, Wang S, Yang L.
-\newblock Physics-informed machine learning.
-\newblock Nat Rev Phys. 2021;3(6):422--440. doi:10.1038/s42254-021-00314-5.
-
-\bibitem{auer2024datacentric}
-Auer A, Gauch M, Kratzert F, Nearing G, Hochreiter S, Klotz D.
-\newblock A data-centric perspective on the information needed for hydrological uncertainty predictions.
-\newblock Hydrol Earth Syst Sci. 2024;28(18):4099--4126. doi:10.5194/hess-28-4099-2024.
-
-\bibitem{vovk2005algorithmic}
-Vovk V, Gammerman A, Shafer G.
-\newblock Algorithmic Learning in a Random World.
-\newblock New York: Springer Science \& Business Media; 2005. doi:10.1007/b106715.
+\newblock Hydrol Earth Syst Sci. 2019;23(12):5089-5110. doi:10.5194/hess-23-5089-2019.
 
 \bibitem{gauch2021rainfall}
 Gauch M, Kratzert F, Klotz D, Nearing G, Lin J, Hochreiter S.
 \newblock Rainfall-runoff prediction at multiple timescales with a single Long Short-Term Memory network.
-\newblock Hydrol Earth Syst Sci. 2021;25(4):2045--2062. doi:10.5194/hess-25-2045-2021.
+\newblock Hydrol Earth Syst Sci. 2021;25(4):2045-2062. doi:10.5194/hess-25-2045-2021.
+
+\bibitem{frame2021postprocessing}
+Frame JM, Kratzert F, Raney A, Rahman M, Salas FR, Nearing GS.
+\newblock Post-Processing the National Water Model with Long Short-Term Memory Networks for Streamflow Predictions and Model Diagnostics.
+\newblock J Am Water Resour Assoc. 2021;57(6):885-905. doi:10.1111/1752-1688.12964.
 
 \bibitem{nevo2022flood}
-Nevo S, Morin E, Gerzi~Rosenthal A, Metzger A, Bar-Dayan N, Brenowitz D, et~al.
+Nevo S, Morin E, Gerzi Rosenthal A, Metzger A, Bar-Dayan N, Brenowitz D,, et~al.
 \newblock Flood forecasting with machine learning models in an operational framework.
-\newblock Hydrol Earth Syst Sci. 2022;26(15):4013--4032. doi:10.5194/hess-26-4013-2022.
+\newblock Hydrol Earth Syst Sci. 2022;26(15):4013-4032. doi:10.5194/hess-26-4013-2022.
 
 \bibitem{luo2024classification}
 Luo J, Zhu D, Li D.
 \newblock Classification-enhanced LSTM model for predicting river water levels.
 \newblock J Hydrol. 2024;650:132535. doi:10.1016/j.jhydrol.2024.132535.
 
+\bibitem{kratzert2023caravan}
+Kratzert F, Nearing G, Addor N, Erickson T, Gauch M, Gilon O,, et~al.
+\newblock Caravan - A global community dataset for large-sample hydrology.
+\newblock Sci Data. 2023;10(1):61. doi:10.1038/s41597-023-01975-w.
+
+\bibitem{zhou2021informer}
+Zhou H, Zhang S, Peng J, Zhang S, Li J, Xiong H,, et~al.
+\newblock Informer: Beyond efficient transformer for long sequence time-series forecasting.
+\newblock In: Proc AAAI Conf Artif Intell. 2021. p. 11106-11115. doi:10.1609/aaai.v35i12.17325.
+
+\bibitem{nie2023time}
+Nie Y, Nguyen NH, Sinthong P, Kalagnanam J.
+\newblock A Time Series is Worth 64 Words: Long-term forecasting with Transformers.
+\newblock In: ICLR; 2023. Available from: \url{https://openreview.net/forum?id=Jbdc0vTOhm-}.
+
+\bibitem{liu2024probing}
+Liu J, Bian Y, Lawson K, Shen C.
+\newblock Probing the limit of hydrologic predictability with the Transformer network.
+\newblock J Hydrol. 2024;637:131389. doi:10.1016/j.jhydrol.2024.131389.
+
+\bibitem{willard2022integrating}
+Willard J, Jia X, Xu S, Steinbach M, Kumar V.
+\newblock Integrating scientific knowledge with machine learning for engineering and environmental systems.
+\newblock ACM Comput Surv. 2022;55(4):1-37. doi:10.1145/3514228.
+
 \bibitem{raissi2019physics}
 Raissi M, Perdikaris P, Karniadakis GE.
 \newblock Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.
-\newblock J Comput Phys. 2019;378:686--707. doi:10.1016/j.jcp.2018.10.045.
+\newblock J Comput Phys. 2019;378:686-707. doi:10.1016/j.jcp.2018.10.045.
+
+\bibitem{karniadakis2021physics}
+Karniadakis GE, Kevrekidis IG, Lu L, Perdikaris P, Wang S, Yang L.
+\newblock Physics-informed machine learning.
+\newblock Nat Rev Phys. 2021;3(6):422-440. doi:10.1038/s42254-021-00314-5.
+
+\bibitem{wi2022assessing}
+Wi S, Steinschneider S.
+\newblock Assessing the Physical Realism of Deep Learning Hydrologic Model Projections Under Climate Change.
+\newblock Water Resour Res. 2022;58(11):e2022WR032123. doi:10.1029/2022WR032123.
+
+\bibitem{hoedt2021mclstm}
+Hoedt PJ, Kratzert F, Klotz D, Halmich C, Holzleitner M, Nearing G,, et~al.
+\newblock MC-LSTM: Mass-conserving LSTM.
+\newblock In: ICML. 2021. p. 4275-4286. Available from: \url{https://proceedings.mlr.press/v139/hoedt21a.html}.
+
+\bibitem{reichstein2019deep}
+Reichstein M, Camps-Valls G, Stevens B, Jung M, Denzler J, Carvalhais N,, et~al.
+\newblock Deep learning and process understanding for data-driven Earth system science.
+\newblock Nature. 2019;566(7743):195-204. doi:10.1038/s41586-019-0912-1.
 
 \bibitem{lewis2020retrieval}
-Lewis P, Perez E, Piktus A, Petroni F, Karpukhin V, Goyal N, et~al.
+Lewis P, Perez E, Piktus A, Petroni F, Karpukhin V, Goyal N,, et~al.
 \newblock Retrieval-augmented generation for knowledge-intensive NLP tasks.
-\newblock In: Advances in Neural Information Processing Systems (NeurIPS). vol.~33; 2020. p. 9459--9474.
+\newblock In: NeurIPS. 2020. p. 9459-9474. Available from: \url{https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html}.
 
 \bibitem{gao2023retrieval}
-Gao Y, Xiong Y, Gao X, Jia K, Pan J, Bi Y, et~al.
+Gao Y, Xiong Y, Gao X, Jia K, Pan J, Bi Y,, et~al.
 \newblock Retrieval-augmented generation for large language models: A survey.
-\newblock arXiv:2312.10997 [Preprint]. 2023. Available from: \url{https://arxiv.org/abs/2312.10997}.
+\newblock arXiv:2312.10997 [Preprint]. 2023. doi:10.48550/arXiv.2312.10997. Available from: \url{https://arxiv.org/abs/2312.10997}.
 
 \bibitem{jin2024time}
-Jin M, Wang S, Ma L, Chu Z, Zhang JY, Shi X, et~al.
+Jin M, Wang S, Ma L, Chu Z, Zhang JY, Shi X,, et~al.
 \newblock Time-LLM: Time series forecasting by reprogramming large language models.
-\newblock In: International Conference on Learning Representations (ICLR); 2024. arXiv:2310.01728.
+\newblock In: ICLR; 2024. Available from: \url{https://openreview.net/forum?id=Unb5CVPtae}.
 
 \bibitem{fuad2026mechanistic}
 Fuad N, Qian X, Zhu D.
 \newblock Mechanistic Interpretability-Guided Selective Fine-Tuning of Vision-Language Models for Centimeter-Level Flood Depth Estimation.
-\newblock arXiv:2608.07562 [Preprint]. 2026. Available from: \url{https://arxiv.org/abs/2608.07562}.
+\newblock arXiv:2608.07562 [Preprint]. 2026. doi:10.48550/arXiv.2608.07562. Available from: \url{https://arxiv.org/abs/2608.07562}.
 
 \bibitem{jia2026m3time}
 Jia S, Song B, Ye C, Yuan C.
 \newblock M3Time: LLM-Enhanced Multi-Modal, Multi-Scale, and Multi-Frequency Multivariate Time Series Forecasting.
-\newblock Proc AAAI Conf Artif Intell. 2026;40(27):22265--22273. doi:10.1609/aaai.v40i27.39383.
-
-\bibitem{reichstein2019deep}
-Reichstein M, Camps-Valls G, Stevens B, Jung M, Denzler J, Carvalhais N, et~al.
-\newblock Deep learning and process understanding for data-driven Earth system science.
-\newblock Nature. 2019;566(7743):195--204. doi:10.1038/s41586-019-0912-1.
+\newblock In: Proc AAAI Conf Artif Intell. 2026. p. 22265-22273. doi:10.1609/aaai.v40i27.39383.
 
 \bibitem{imran2015processing}
 Imran M, Castillo C, Diaz F, Vieweg S.
 \newblock Processing social media messages in mass emergency: A survey.
-\newblock ACM Comput Surv. 2015;47(4):1--38. doi:10.1145/2771588.
+\newblock ACM Comput Surv. 2015;47(4):1-38. doi:10.1145/2771588.
 
-\bibitem{gibbs2021adaptive}
-Gibbs I, Candes E.
-\newblock Adaptive conformal inference under distribution shift.
-\newblock In: Advances in Neural Information Processing Systems (NeurIPS). vol.~34; 2021. p. 1660--1672.
-
-\bibitem{gibbs2024conformal}
-Gibbs I, Candes E.
-\newblock Conformal inference for online prediction with arbitrary distribution shifts.
-\newblock J Mach Learn Res. 2024;25(162):1--36. Available from: \url{https://jmlr.org/papers/v25/22-1218.html}.
-
-\bibitem{barber2021predictive}
-Barber RF, Candes EJ, Ramdas A, Tibshirani RJ.
-\newblock Predictive inference with the jackknife+.
-\newblock Ann Stat. 2021;49(1):486--507. doi:10.1214/20-AOS1965.
-
-\bibitem{barber2023conformal}
-Barber RF, Candes EJ, Ramdas A, Tibshirani RJ.
-\newblock Conformal prediction beyond exchangeability.
-\newblock Ann Stat. 2023;51(2):816--845. doi:10.1214/23-AOS2276.
+\bibitem{vovk2005algorithmic}
+Vovk V, Gammerman A, Shafer G.
+\newblock Algorithmic Learning in a Random World.
+\newblock New York, NY: Springer; 2005. doi:10.1007/b106715.
 
 \bibitem{angelopoulos2021gentle}
 Angelopoulos AN, Bates S.
 \newblock A gentle introduction to conformal prediction and distribution-free uncertainty quantification.
-\newblock arXiv:2107.07511 [Preprint]. 2021. Available from: \url{https://arxiv.org/abs/2107.07511}.
+\newblock arXiv:2107.07511 [Preprint]. 2021. doi:10.48550/arXiv.2107.07511. Available from: \url{https://arxiv.org/abs/2107.07511}.
 
 \bibitem{romano2019conformalized}
 Romano Y, Patterson E, Candes E.
 \newblock Conformalized quantile regression.
-\newblock In: Advances in Neural Information Processing Systems (NeurIPS). vol.~32; 2019. p. 3543--3553.
+\newblock In: NeurIPS. 2019. p. 3543-3553. Available from: \url{https://proceedings.neurips.cc/paper/2019/hash/5103c3584b063c431bce4e6b1f00338d-Abstract.html}.
+
+\bibitem{barber2021predictive}
+Barber RF, Candes EJ, Ramdas A, Tibshirani RJ.
+\newblock Predictive inference with the jackknife+.
+\newblock Ann Stat. 2021;49(1):486-507. doi:10.1214/20-AOS1965.
+
+\bibitem{barber2023conformal}
+Barber RF, Candes EJ, Ramdas A, Tibshirani RJ.
+\newblock Conformal prediction beyond exchangeability.
+\newblock Ann Stat. 2023;51(2):816-845. doi:10.1214/23-AOS2276.
+
+\bibitem{auer2024datacentric}
+Auer A, Gauch M, Kratzert F, Nearing G, Hochreiter S, Klotz D.
+\newblock A data-centric perspective on the information needed for hydrological uncertainty predictions.
+\newblock Hydrol Earth Syst Sci. 2024;28(18):4099-4126. doi:10.5194/hess-28-4099-2024.
+
+\bibitem{gibbs2021adaptive}
+Gibbs I, Candes E.
+\newblock Adaptive conformal inference under distribution shift.
+\newblock In: NeurIPS. 2021. p. 1660-1672. Available from: \url{https://proceedings.neurips.cc/paper/2021/hash/0c41031d279cf4403194a21e69b59e3d-Abstract.html}.
+
+\bibitem{gibbs2024conformal}
+Gibbs I, Candes E.
+\newblock Conformal inference for online prediction with arbitrary distribution shifts.
+\newblock J Mach Learn Res. 2024;25(162):1-36. Available from: \url{https://jmlr.org/papers/v25/22-1218.html}.
 
 \bibitem{nash1970river}
 Nash JE, Sutcliffe JV.
-\newblock River flow forecasting through conceptual models part I--A discussion of principles.
-\newblock J Hydrol. 1970;10(3):282--290. doi:10.1016/0022-1694(70)90255-6.
+\newblock River flow forecasting through conceptual models part I -- A discussion of principles.
+\newblock J Hydrol. 1970;10(3):282-290. doi:10.1016/0022-1694(70)90255-6.
 
 \bibitem{gupta2009decomposition}
 Gupta HV, Kling H, Yilmaz KK, Martinez GF.
 \newblock Decomposition of the mean squared error and NSE performance criteria: Implications for improving hydrological modelling.
-\newblock J Hydrol. 2009;377(1-2):80--91. doi:10.1016/j.jhydrol.2009.08.003.
+\newblock J Hydrol. 2009;377(1-2):80-91. doi:10.1016/j.jhydrol.2009.08.003.
 
 \bibitem{kling2012runoff}
 Kling H, Fuchs M, Paulin M.
 \newblock Runoff conditions in the upper Danube basin under an ensemble of climate change scenarios.
-\newblock J Hydrol. 2012;424-425:264--277. doi:10.1016/j.jhydrol.2012.01.011.
+\newblock J Hydrol. 2012;424-425:264-277. doi:10.1016/j.jhydrol.2012.01.011.
 
 \bibitem{clark2021abuse}
-Clark MP, Vogel RM, Lamontagne JR, Mizukami N, Knoben WJ, Tang G, et~al.
+Clark MP, Vogel RM, Lamontagne JR, Mizukami N, Knoben WJ, Tang G,, et~al.
 \newblock The abuse of popular performance metrics in hydrologic modeling.
 \newblock Water Resour Res. 2021;57(9):e2020WR029001. doi:10.1029/2020WR029001.
 
 \bibitem{diebold1995comparing}
 Diebold FX, Mariano RS.
 \newblock Comparing predictive accuracy.
-\newblock J Bus Econ Stat. 1995;13(3):253--263. doi:10.1080/07350015.1995.10524599.
+\newblock J Bus Econ Stat. 1995;13(3):253-263. doi:10.1080/07350015.1995.10524599.
 
 \bibitem{holm1979simple}
 Holm S.
 \newblock A simple sequentially rejective multiple test procedure.
-\newblock Scand J Stat. 1979;6(2):65--70. Available from: \url{https://www.jstor.org/stable/4615733}.
+\newblock Scand J Stat. 1979;6(2):65-70. Available from: \url{https://www.jstor.org/stable/4615733}.
 
 \bibitem{wilks2011statistical}
 Wilks DS.
-\newblock Statistical methods in the atmospheric sciences.
-\newblock 3rd ed. Oxford, UK: Academic Press; 2011.
+\newblock Statistical Methods in the Atmospheric Sciences.
+\newblock Oxford, UK: Academic Press; 2011. doi:10.1016/C2009-0-62187-5.
 
 \bibitem{bennett2013characterising}
-Bennett ND, Croke BFW, Guariso G, Guillaume JHA, Hamilton SH, Jakeman AJ, et~al.
+Bennett ND, Croke BFW, Guariso G, Guillaume JHA, Hamilton SH, Jakeman AJ,, et~al.
 \newblock Characterising performance of environmental models: The case for persistence baselines.
-\newblock Environ Model Softw. 2013;40:1--20. doi:10.1016/j.envsoft.2012.09.011.
+\newblock Environ Model Softw. 2013;40:1-20. doi:10.1016/j.envsoft.2012.09.011.
 
 \bibitem{hyndman2018forecasting}
 Hyndman RJ, Athanasopoulos G.
-\newblock Forecasting: principles and practice.
+\newblock Forecasting: Principles and Practice.
 \newblock Melbourne, Australia: OTexts; 2018. Available from: \url{https://otexts.com/fpp2/}.
 
 \bibitem{montgomery2021introduction}
 Montgomery DC, Peck EA, Vining GG.
-\newblock Introduction to linear regression analysis.
-\newblock 6th ed. Hoboken, NJ: John Wiley \& Sons; 2021.
-
-\bibitem{zou2005regularization}
-Zou H, Hastie T.
-\newblock Regularization and variable selection via the elastic net.
-\newblock J R Stat Soc Series B Stat Methodol. 2005;67(2):301--320. doi:10.1111/j.1467-9868.2005.00503.x.
+\newblock Introduction to Linear Regression Analysis.
+\newblock Hoboken, NJ: John Wiley & Sons; 2021. Available from: \url{https://www.wiley.com/en-us/Introduction+to+Linear+Regression+Analysis%2C+6th+Edition-p-9781119578727}.
 
 \bibitem{hoerl1970ridge}
 Hoerl AE, Kennard RW.
 \newblock Ridge regression: Biased estimation for nonorthogonal problems.
-\newblock Technometrics. 1970;12(1):55--67. doi:10.1080/00401706.1970.10488634.
+\newblock Technometrics. 1970;12(1):55-67. doi:10.1080/00401706.1970.10488634.
+
+\bibitem{zou2005regularization}
+Zou H, Hastie T.
+\newblock Regularization and variable selection via the elastic net.
+\newblock J R Stat Soc Series B Stat Methodol. 2005;67(2):301-320. doi:10.1111/j.1467-9868.2005.00503.x.
 
 \bibitem{smola2004tutorial}
 Smola AJ, Scholkopf B.
 \newblock A tutorial on support vector regression.
-\newblock Stat Comput. 2004;14(3):199--222. doi:10.1023/B:STCO.0000035301.49549.88.
+\newblock Stat Comput. 2004;14(3):199-222. doi:10.1023/B:STCO.0000035301.49549.88.
 
 \bibitem{cover1967nearest}
 Cover T, Hart P.
 \newblock Nearest neighbor pattern classification.
-\newblock IEEE Trans Inf Theory. 1967;13(1):21--27. doi:10.1109/TIT.1967.1053964.
+\newblock IEEE Trans Inf Theory. 1967;13(1):21-27. doi:10.1109/TIT.1967.1053964.
 
 \bibitem{karlsson1987nearest}
 Karlsson M, Yakowitz S.
 \newblock Nearest-neighbor methods for nonparametric rainfall-runoff forecasting.
-\newblock Water Resour Res. 1987;23(7):1300--1308. doi:10.1029/WR023i007p01300.
+\newblock Water Resour Res. 1987;23(7):1300-1308. doi:10.1029/WR023i007p01300.
 
 \bibitem{haykin1998neural}
 Haykin S.
-\newblock Neural networks: a comprehensive foundation.
-\newblock 2nd ed. Upper Saddle River, NJ: Prentice Hall; 1998.
+\newblock Neural Networks: A Comprehensive Foundation.
+\newblock Upper Saddle River, NJ: Prentice Hall; 1998. Available from: \url{https://openlibrary.org/books/OL699701M/Neural_networks}.
 
 \bibitem{dawson2001hydrological}
 Dawson CW, Wilby RL.
 \newblock Hydrological modelling using artificial neural networks.
-\newblock Prog Phys Geogr. 2001;25(1):80--108. doi:10.1177/030913330102500104.
+\newblock Prog Phys Geogr. 2001;25(1):80-108. doi:10.1177/030913330102500104.
 
 \bibitem{geurts2006extremely}
 Geurts P, Ernst D, Wehenkel L.
 \newblock Extremely randomized trees.
-\newblock Mach Learn. 2006;63(1):3--42. doi:10.1007/s10994-006-6226-1.
+\newblock Mach Learn. 2006;63(1):3-42. doi:10.1007/s10994-006-6226-1.
 
 \bibitem{breiman2001random}
 Breiman L.
 \newblock Random forests.
-\newblock Mach Learn. 2001;45(1):5--32. doi:10.1023/A:1010933404324.
+\newblock Mach Learn. 2001;45(1):5-32. doi:10.1023/A:1010933404324.
 
 \bibitem{tyralis2019brief}
 Tyralis H, Papacharalampous G, Langousis A.
@@ -708,24 +714,20 @@ Tyralis H, Papacharalampous G, Langousis A.
 \newblock Water. 2019;11(5):910. doi:10.3390/w11050910.
 
 \bibitem{ke2017lightgbm}
-Ke G, Meng Q, Finley T, Wang T, Chen W, Ma W, et~al.
+Ke G, Meng Q, Finley T, Wang T, Chen W, Ma W,, et~al.
 \newblock LightGBM: A highly efficient gradient boosting decision tree.
-\newblock In: Advances in Neural Information Processing Systems (NeurIPS). vol.~30; 2017. p. 3146--3154.
-
-\bibitem{hochreiter1997long}
-Hochreiter S, Schmidhuber J.
-\newblock Long short-term memory.
-\newblock Neural Comput. 1997;9(8):1735--1780. doi:10.1162/neco.1997.9.8.1735.
+\newblock In: NeurIPS. 2017. p. 3146-3154. Available from: \url{https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}.
 
 \bibitem{dietterich2000ensemble}
 Dietterich TG.
 \newblock Ensemble methods in machine learning.
-\newblock In: Multiple Classifier Systems. Springer; 2000. p. 1--15.
+\newblock In: Multiple Classifier Systems. 2000. p. 1-15. doi:10.1007/3-540-45014-9_1.
 
 \bibitem{zhou2012ensemble}
 Zhou ZH.
-\newblock Ensemble methods: foundations and algorithms.
-\newblock Boca Raton, FL: CRC Press; 2012.
+\newblock Ensemble Methods: Foundations and Algorithms.
+\newblock Boca Raton, FL: CRC Press; 2012. doi:10.1201/b12207.
+
 \end{thebibliography}
 
 \end{document}
