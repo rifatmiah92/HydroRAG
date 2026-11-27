@@ -92,8 +92,8 @@ C_RIDGE  = '#44AA99'   # Teal / Ridge regression
 
 
 def save_publication_figure(fig, stem):
-    """Save high-res PNG and vector PDF per PLOS ONE guidelines."""
-    for ext in ('png', 'pdf'):
+    """Save high-res PNG per guidelines."""
+    for ext in ('png',):
         path = os.path.join(FIG_OUT_DIR, f"{stem}.{ext}")
         if os.path.exists(path):
             os.remove(path)
@@ -108,93 +108,106 @@ def save_publication_figure(fig, stem):
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_1():
     print("\n>>> Generating Figure 1: System Architecture...")
-    fig = plt.figure(figsize=(PLOS_FULL_W, 6.2), facecolor='white')
+    fig = plt.figure(figsize=(7.4, 8.8), facecolor='white', dpi=DPI)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis('off')
 
-    def box(cx, cy, w, h, txt, fc='#EAF4FB', ec=C_BLUE, fs=7, bold=True, zorder=3):
+    def box(cx, cy, w, h, txt, fc='#EAF4FB', ec=C_BLUE, fs=7.2, bold=True, zorder=3, text_color='#1A252C'):
         ax.add_patch(mpatches.FancyBboxPatch(
             (cx - w/2, cy - h/2), w, h,
-            boxstyle='round,pad=0.5', lw=1.1, ec=ec, fc=fc, zorder=zorder))
-        ax.text(cx, cy, txt, ha='center', va='center', fontsize=fs,
-                fontweight='bold' if bold else 'normal', zorder=zorder+1, multialignment='center')
+            boxstyle='round,pad=0.6', lw=1.2, ec=ec, fc=fc, zorder=zorder))
+        ax.text(cx, cy, txt, ha='center', va='center', fontsize=fs, color=text_color,
+                fontweight='bold' if bold else 'normal', zorder=zorder+1, multialignment='center', linespacing=1.35)
 
-    def arrow(x0, y0, x1, y1, lw=1.0, color='#444444'):
+    def arrow(x0, y0, x1, y1, lw=1.2, color='#334155'):
         ax.annotate('', xy=(x1, y1), xytext=(x0, y0),
-                    arrowprops=dict(arrowstyle='->', color=color, lw=lw), zorder=5)
+                    arrowprops=dict(arrowstyle='->', color=color, lw=lw), zorder=6)
 
-    # Title
-    ax.text(50, 97.8, "HydroRAG: Dual-Stream Multimodal Architecture & Early Warning Pipeline",
-            ha='center', va='center', fontsize=9.5, fontweight='bold', color='#1A2F4E')
+    # Main Title Banner
+    ax.fill_between([0, 100], [96, 96], [100, 100], color='#1B365D')
+    ax.text(50, 98, 'HydroRAG: Dual-Stream Multimodal Architecture & Early Warning Pipeline',
+            ha='center', va='center', fontsize=10.5, fontweight='bold', color='white')
 
-    # Row 1: Inputs
-    box(25, 89, 36, 10,
-        "Hydro-Meteorological Telemetry\n36 Scaled Features  ×  T = 30 Days (Lookback)",
-        fc='#DDEEFF', ec=C_BLUE, fs=7.5)
-    box(75, 89, 32, 10,
-        "Disaster Bulletin Text Corpus\n25 Official Agency Advisories (t_pub < t)",
-        fc='#FFF3DC', ec=C_95, fs=7.5)
+    # Tier 1: Input Data Streams (y=88.5)
+    box(26, 88.5, 46, 10,
+        'STREAM 1: Numerical Telemetry Time Series\n36 Domain-Engineered Features  ×  T = 30 Days Lookback\n(Standardized Hydro-Meteorology: Stage Lags, Precip Sums, PET)',
+        fc='#EBF5FB', ec=C_BLUE, fs=7.2)
 
-    # Row 2: Encoders
-    box(25, 74, 34, 10,
-        "Sequential Temporal Encoder (LSTM)\nd_h = 64  |  T = 30 Timesteps\nZ_TS ∈ ℝ^{B × 30 × 64}",
-        fc='#C0DFFA', ec=C_BLUE, fs=7)
-    box(75, 74, 32, 10,
-        "Hybrid BM25 + MiniLM Retriever\nλ_r = 0.40  |  d_e = 384  →  W_txt ∈ ℝ^{384×64}\nZ_RAG ∈ ℝ^{B × 64}",
-        fc='#FFE7B8', ec=C_95, fs=7)
+    box(74, 88.5, 46, 10,
+        'STREAM 2: Disaster Bulletin Text Corpus\n25 Official Disaster Situation Reports & Early Advisories\n(Causal Timestamp Filtering: t_pub < t Prevents Leakage)',
+        fc='#FEF9E7', ec=C_95, fs=7.2)
 
-    # Row 3: CM-TAF Cross-Attention Fusion
-    box(50, 58, 62, 12,
-        "Cross-Modal Temporal Attention Fusion (CM-TAF)\n"
-        "Q = Z_RAG W_Q (d_k=32),  K = Z_TS W_K (d_k=32),  V = Z_TS W_V (d_v=64)\n"
-        "A = softmax(QK^T / √32) ∈ ℝ^{30},   Context C = ∑ A_t V_t\n"
-        "Gated Residual Update:  u = h_T + γ C  (γ learnable scalar gate)",
-        fc='#D6EFE2', ec=C_GREEN, fs=7)
+    # Tier 2: Encoders (y=73.5)
+    box(26, 73.5, 46, 11,
+        'Sequential Temporal Encoder (BiLSTM)\nHidden Dimension d_h = 64  (128 Bidirectional Units)\nTemporal Telemetry Hidden Sequence:\nZ_TS = [h_1, ..., h_30]  ∈ ℝ^{30 × 128}',
+        fc='#D4E6F1', ec=C_BLUE, fs=7.2)
 
-    # Left Container: Training Loss (TRAINING PHASE ONLY)
+    box(74, 73.5, 46, 11,
+        'Causal Hybrid Dense-Sparse Text Retriever\nOkapi BM25 Lexical Score + all-MiniLM-L6-v2 Semantic Embeddings\nHybrid Fusion Weight λ_r = 0.40  |  d_e = 384\nDense Text Context Vector: Z_RAG ∈ ℝ^{384}',
+        fc='#FDEBD0', ec=C_95, fs=7.2)
+
+    # Tier 3: Cross-Modal Temporal Attention Fusion (CM-TAF) (y=56.5)
+    box(50, 56.5, 94, 13,
+        'Cross-Modal Temporal Attention Fusion (CM-TAF)\n'
+        'Projections:   Query Q = Z_RAG W_Q ∈ ℝ^{1 × 32}   |   Key K = Z_TS W_K ∈ ℝ^{30 × 32}   |   Value V = Z_TS W_V ∈ ℝ^{30 × 64}\n'
+        'Cross-Attention Weights:   A = softmax(Q K^T / √32) ∈ ℝ^{1 × 30}   |   Context Vector:   C = ∑_{t=1}^{30} A_t V_t ∈ ℝ^{1 × 64}\n'
+        'Gated Residual Update:   u = LayerNorm(h_T + γ C) ∈ ℝ^{64}   (γ = Learnable Scalar Gating Parameter)',
+        fc='#E8F8F5', ec=C_GREEN, fs=7.3)
+
+    # Tier 4: Parallel Containers (Training Loss vs Operational Inference) (y=32.5)
+    # Left: Training Loss Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (3, 23), 44, 26, boxstyle='round,pad=0.6', lw=1.2, ls='--', ec=C_PERS, fc='#FDF7F4', zorder=2))
-    ax.text(25, 46.5, "[TRAINING PHASE ONLY: Physical Multi-Objective]",
-            ha='center', va='center', fontsize=7.2, fontweight='bold', color=C_PERS, zorder=4)
-    box(25, 34, 40, 18,
-        "Multi-Objective Regularized Loss Function:\n"
-        "ℒ_total = ℒ_Huber(δ=0.25σ_y)\n"
-        "+ λ_p · ℒ_precip (P > 25 mm/d Underprediction Penalty)\n"
-        "+ λ_pk · ℒ_peak (y > y_85% Crest Underprediction Penalty)\n"
-        "Backpropagation via Analytical Autograd Jacobians",
-        fc='#FFFFFF', ec=C_PERS, fs=6.5, bold=False)
+        (3, 16.5), 46, 31, boxstyle='round,pad=0.8', lw=1.3, ls='--', ec=C_PERS, fc='#FDF2E9', zorder=2))
+    ax.text(26, 45.5, '[TRAINING PHASE: Multi-Objective Loss Formulation]',
+        ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_PERS, zorder=4)
 
-    # Right Container: Operational Inference & Warning Pipeline (INFERENCE PHASE ONLY)
+    box(26, 30.5, 43, 23,
+        'Multi-Objective Regularized Loss Function:\n\n'
+        '• Primary Huber Loss (δ = 0.25σ_y):\n'
+        '  ℒ_Huber = 0.5(y - ŷ)^2  for |e| ≤ δ,  δ|e| - 0.5δ^2  for |e| > δ\n\n'
+        '• Rainfall Underprediction Penalty:\n'
+        '  ℒ_precip = (1/B) ∑ 𝕀(P_b > 25 ∧ ŷ < y) (y - ŷ)^2 (P_b / 50)\n\n'
+        '• Extreme Flood Crest Penalty:\n'
+        '  ℒ_peak = (1/B) ∑ 𝕀(y > y_85%) (ŷ - y)^2\n\n'
+        '• Analytical autograd backpropagation across all 11 parameter groups',
+        fc='#FFFFFF', ec=C_PERS, fs=6.8, bold=False)
+
+    # Right: Operational Inference Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (53, 23), 44, 26, boxstyle='round,pad=0.6', lw=1.2, ls='-', ec=C_BLUE, fc='#F2F8FD', zorder=2))
-    ax.text(75, 46.5, "[OPERATIONAL INFERENCE & POST-PROCESSING]",
-            ha='center', va='center', fontsize=7.2, fontweight='bold', color=C_BLUE, zorder=4)
-    box(75, 34, 40, 18,
-        "1. Convex Model Blending:\n"
-        "   ŷ = 0.40 HGB + 0.30 ET + 0.20 HydroRAG + 0.10 MLP\n"
-        "2. Physical Rating Limits:  0 ≤ ŷ ≤ y_max\n"
-        "3. Adaptive Conformal Inference (ACI):\n"
-        "   α_t ← α_{t-1} + γ_ACI(α - err_{t-1})  →  [ŷ - q̂, ŷ + q̂]\n"
-        "4. Risk Tier Logic: y_75 (Yellow), y_85 (Orange), y_95 (Red)",
-        fc='#FFFFFF', ec=C_BLUE, fs=6.5, bold=False)
+        (51, 16.5), 46, 31, boxstyle='round,pad=0.8', lw=1.3, ls='-', ec=C_BLUE, fc='#EBF5FB', zorder=2))
+    ax.text(74, 45.5, '[INFERENCE PHASE: Convex Blending & Conformal ACI]',
+        ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_BLUE, zorder=4)
 
-    # Row 5: Multilingual Warning Bulletin Output
-    box(50, 9, 78, 9,
-        "Automated Multilingual Early Warning Advisory (5 Global Languages)\n"
-        "English (NOAA NWS) | Spanish (CENAPRED) | German (DWD/FOEN) | Bengali (BWDB FFWC) | Portuguese (CEMADEN)\n"
-        "Total Cycle Latency: 0.99 ms (Compute) vs. 250-1,500 ms (USGS/NOAA Telemetry Acquisition)",
-        fc='#FDEDED', ec=C_RED, fs=7, bold=False)
+    box(74, 30.5, 43, 23,
+        'Convex Multi-Model Blending Ensemble:\n'
+        'ŷ_ens = 0.40 ŷ_HGB + 0.30 ŷ_ET + 0.20 ŷ_HydroRAG + 0.10 ŷ_MLP\n'
+        '(Tree models command 70% aggregate weight due to threshold triggers)\n\n'
+        'Operational Hydraulics & Conformal Bounds:\n'
+        '• Physical stage limits: 0 ≤ ŷ ≤ y_max (Gauge datum invariant)\n'
+        '• Online Adaptive Conformal Inference (ACI, γ = 0.005):\n'
+        '  α_{t+1} = α_t + γ(α - err_t)  →  Dynamically tracks flood crests\n'
+        '• Certified Prediction Bounds: [ŷ - q_t,  ŷ + q_t]  (Nominal 90% & 95%)\n'
+        '• Early Warning Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)',
+        fc='#FFFFFF', ec=C_BLUE, fs=6.8, bold=False)
+
+    # Tier 5: Multilingual Warning Bulletin Output (y=7.5)
+    box(50, 7.5, 94, 10.5,
+        'Automated Multilingual Early Warning Advisory Dissemination (5 Global Languages)\n'
+        'English (NOAA NWS)  •  Spanish (CENAPRED)  •  German (DWD / FOEN)  •  Bengali (BWDB FFWC)  •  Portuguese (CEMADEN)\n'
+        'End-to-End Operational Latency: 0.959 ms (Warm Cache) / 0.994 ms (Cold Cache)  |  Bulletin Synthesis: 0.084 ms\n'
+        '(Computational pass executes in sub-millisecond; telemetry acquisition latency is 250 - 1,500 ms)',
+        fc='#FDEDEC', ec=C_RED, fs=7.2, bold=False)
 
     # Connecting Arrows
-    arrow(25, 84, 25, 79)
-    arrow(75, 84, 75, 79)
-    arrow(25, 69, 36, 64)
-    arrow(75, 69, 64, 64)
-    arrow(38, 52, 25, 43.5, lw=1.2, color=C_PERS)
-    arrow(62, 52, 75, 43.5, lw=1.2, color=C_BLUE)
-    arrow(75, 24.5, 65, 13.5, lw=1.2, color=C_RED)
+    arrow(26, 83.5, 26, 79.0)
+    arrow(74, 83.5, 74, 79.0)
+    arrow(26, 68.0, 38, 63.0)
+    arrow(74, 68.0, 62, 63.0)
+    arrow(38, 50.0, 26, 42.0, lw=1.3, color=C_PERS)
+    arrow(62, 50.0, 74, 42.0, lw=1.3, color=C_BLUE)
+    arrow(74, 19.0, 62, 13.0, lw=1.3, color=C_RED)
 
     save_publication_figure(fig, "Figure_1_Architecture")
 
