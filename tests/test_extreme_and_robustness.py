@@ -114,12 +114,10 @@ class TestExtremeAndRobustness(unittest.TestCase):
             self.assertFalse(np.isnan(arr).any(), f"Array {k} contains NaNs")
 
     def test_04_publication_figures_exist_and_valid(self):
-        """Verify Figure 6 and Figure 7 exist in PNG and PDF formats with publication size."""
+        """Verify Figure 6 and Figure 8 exist in PNG format with publication size."""
         fig_files = [
-            'Figure_6_Extreme_Event_Hydrographs.png',
-            'Figure_6_Extreme_Event_Hydrographs.pdf',
-            'Figure_7_Robustness_Stress_Degradation.png',
-            'Figure_7_Robustness_Stress_Degradation.pdf'
+            'Figure_6_Conformal_Bounds.png',
+            'Figure_8_Observational_and_Robustness.png'
         ]
         for f in fig_files:
             f_path = os.path.join(V9_DIR, 'figures', f)

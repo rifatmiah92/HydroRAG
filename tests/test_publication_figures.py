@@ -36,22 +36,26 @@ class TestPublicationFiguresAndData(unittest.TestCase):
             self.assertGreater(size_kb, 50, f"Figure {fig_name} is too small ({size_kb} KB)")
 
     def test_all_8_figure_pdfs_exist_and_non_empty(self):
-        """Verify that all 8 publication figures exist as vector PDFs."""
+        """Verify that all 8 publication figures exist as high-resolution PNGs and no PDF clutter remains."""
         expected_figures = [
-            "Figure_1_Architecture.pdf",
-            "Figure_2_Study_Area_Map.pdf",
-            "Figure_3_Benchmark_Comparison.pdf",
-            "Figure_4_Hydrograph_Predictions.pdf",
-            "Figure_5_Ablation_Study.pdf",
-            "Figure_6_Conformal_Bounds.pdf",
-            "Figure_7_CrossModal_Attention.pdf",
-            "Figure_8_Observational_and_Robustness.pdf"
+            "Figure_1_Architecture.png",
+            "Figure_2_Study_Area_Map.png",
+            "Figure_3_Benchmark_Comparison.png",
+            "Figure_4_Hydrograph_Predictions.png",
+            "Figure_5_Ablation_Study.png",
+            "Figure_6_Conformal_Bounds.png",
+            "Figure_7_CrossModal_Attention.png",
+            "Figure_8_Observational_and_Robustness.png"
         ]
         for fig_name in expected_figures:
             path = os.path.join(self.fig_dir, fig_name)
-            self.assertTrue(os.path.exists(path), f"Figure PDF not found: {fig_name}")
+            self.assertTrue(os.path.exists(path), f"Figure PNG not found: {fig_name}")
             size_kb = os.path.getsize(path) // 1024
-            self.assertGreater(size_kb, 15, f"Figure {fig_name} is too small ({size_kb} KB)")
+            self.assertGreater(size_kb, 50, f"Figure {fig_name} is too small ({size_kb} KB)")
+        
+        # Verify no PDF clutter remains in figures directory
+        pdf_files = [f for f in os.listdir(self.fig_dir) if f.endswith(".pdf")]
+        self.assertEqual(len(pdf_files), 0, f"Unwanted PDF files found in figures/: {pdf_files}")
 
     def test_figure_data_artifacts_integrity(self):
         """Verify all 8 FIGURE_DATA series exist, are non-empty, and have valid schemas."""

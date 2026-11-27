@@ -23,8 +23,7 @@ class TestAttentionDiagnostics(unittest.TestCase):
     def setUpClass(cls):
         cls.npz_path = os.path.join(RESULTS_DIR, 'attention_matrices.npz')
         cls.json_path = os.path.join(RESULTS_DIR, 'attention_diagnostics_summary.json')
-        cls.png_path = os.path.join(FIGURES_DIR, 'Figure_4_CrossModal_Attention.png')
-        cls.pdf_path = os.path.join(FIGURES_DIR, 'Figure_4_CrossModal_Attention.pdf')
+        cls.png_path = os.path.join(FIGURES_DIR, 'Figure_7_CrossModal_Attention.png')
         
         assert os.path.exists(cls.npz_path), f"Missing artifact: {cls.npz_path}"
         assert os.path.exists(cls.json_path), f"Missing artifact: {cls.json_path}"
@@ -34,11 +33,10 @@ class TestAttentionDiagnostics(unittest.TestCase):
             cls.summary = json.load(f)
 
     def test_01_artifacts_exist_and_valid(self):
-        """Verify all 4 required attention diagnostic artifacts exist and are non-empty."""
+        """Verify all required attention diagnostic artifacts exist and are non-empty."""
         self.assertTrue(os.path.exists(self.npz_path) and os.path.getsize(self.npz_path) > 100000, "NPZ file missing or too small")
         self.assertTrue(os.path.exists(self.json_path) and os.path.getsize(self.json_path) > 1000, "JSON summary missing or too small")
-        self.assertTrue(os.path.exists(self.png_path) and os.path.getsize(self.png_path) > 50000, "Figure 4 PNG missing or too small")
-        self.assertTrue(os.path.exists(self.pdf_path) and os.path.getsize(self.pdf_path) > 10000, "Figure 4 PDF missing or too small")
+        self.assertTrue(os.path.exists(self.png_path) and os.path.getsize(self.png_path) > 50000, "Figure 7 PNG missing or too small")
 
     def test_02_attention_weights_sum_to_one(self):
         """Verify attention weights form a valid probability simplex: sum_t A_{i,t} = 1.0."""
