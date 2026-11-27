@@ -483,6 +483,26 @@
   - `scripts/run_statistical_significance_tests.py`
   - `tests/test_statistical_analysis.py` (6 unit tests)
 
+### Entry 2026-11-27 14:35 - Conformal Prediction Correction (Prompt 19)
+- **Action**: Conducted an exhaustive audit and re-execution of split conformal prediction and Adaptive Conformal Inference (ACI) across 5 core models (Persistence, Ridge, Numerical Ensemble, LSTM, HydroRAG), 2 nominal confidence levels (90% and 95%), and 2 conformal modes (Fixed Split Conformal and ACI) across all 7 catchments and 2 regional aggregate strata (180 evaluations total). Audited finite-sample order statistic indexing $k = \lceil (n_{\text{cal}} + 1)(1 - \alpha) \rceil$, eliminating NumPy library quantile off-by-one errors via exact zero-based rank selection $s_{\text{sorted}}[k-1]$. Separated model training ($N_{\text{tr}} = 1,521$), ACI learning rate tuning ($N_{\text{tune}} = 163$), and calibration ($N_{\text{cal}} = 163$) from the holdout test evaluation set ($N_{\text{test}} = 327$). Audited Gibbs & Candès (2021) ACI state equations, probability clipping $[\frac{1}{n_{\text{cal}}+1}, \frac{n_{\text{cal}}}{n_{\text{cal}}+1}]$, and strict causal issuance of intervals prior to observing ground truth targets. Documented non-exchangeability in non-stationary hydrology and evaluated conditional coverage across four dynamic regimes (Baseflow, Rising Limb, Peak Crest, Recession Limb). Generated daily bounds, widths, coverage indicators, and Winkler scores across 45,780 daily prediction intervals.
+- **Key Findings & Discoveries**:
+  1. **International Semi-Synthetic River Basins**:
+     - *HydroRAG*: At 90% nominal coverage, Fixed Conformal covers 94.01% with mean width 0.346 m (Winkler score 0.434); ACI dynamically adjusts intervals to achieve **90.09% empirical coverage** (within 0.09% of target), reducing mean width by 38% ($0.215$\,m) and improving Winkler score by 34% ($0.288$). At 95% nominal coverage, ACI achieves **95.05% coverage** (within 0.05% of target) with mean width 0.283 m and Winkler score 0.378.
+     - *Ridge*: ACI achieves 91.07% coverage at 90% (width 0.180 m, Winkler 0.240) and 96.21% coverage at 95% (width 0.232 m, Winkler 0.292).
+     - *Numerical Ensemble*: ACI achieves 90.34% coverage at 90% (width 0.225 m) and 95.17% coverage at 95% (width 0.308 m).
+     - *Persistence*: Suffers from undercoverage under fixed conformal (80.37% at 90%); ACI restores coverage to 88.32% (width 0.331 m, Winkler 0.507).
+  2. **Authentic USGS Continuous Streamflow Records**:
+     - Real-world non-stationary streamflow volatility causes fixed split conformal to undercover: HydroRAG Fixed 90% achieves 77.83% coverage. ACI dynamically lifts coverage to **80.89%**, reduces mean interval width from $110.92 \to 85.59\,\text{m}^3/\text{s}$, and achieves the lowest Winkler score ($128.71$) among all evaluated models.
+     - Demonstrates the critical importance of Prompt 19 guidance: "Do not claim guaranteed operational coverage without assumptions." Exchangeability is violated in observational hydrology.
+  3. **Unit Verification Suite**:
+     - Created `tests/test_conformal_prediction.py` (5 unit tests, 100% pass in 0.34s). Total repository unit test suite expanded to **88/88 passing unit tests**.
+- **Deliverables**:
+  - `CONFORMAL_AUDIT.md` & `docs/CONFORMAL_AUDIT.md`
+  - `results/CONFORMAL_RESULTS_MASTER.csv` & `CONFORMAL_RESULTS_MASTER.csv` (180 rows)
+  - `results/DAILY_PREDICTION_INTERVALS.csv` & `DAILY_PREDICTION_INTERVALS.csv` (45,780 rows)
+  - `scripts/run_conformal_prediction_benchmarks.py`
+  - `tests/test_conformal_prediction.py` (5 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record
