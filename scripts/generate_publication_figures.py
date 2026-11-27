@@ -108,106 +108,128 @@ def save_publication_figure(fig, stem):
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_1():
     print("\n>>> Generating Figure 1: System Architecture...")
-    fig = plt.figure(figsize=(7.4, 8.8), facecolor='white', dpi=DPI)
+    fig = plt.figure(figsize=(7.5, 9.4), facecolor='white', dpi=DPI)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis('off')
 
-    def box(cx, cy, w, h, txt, fc='#EAF4FB', ec=C_BLUE, fs=7.2, bold=True, zorder=3, text_color='#1A252C'):
+    def box(cx, cy, w, h, txt, fc='#EAF4FB', ec=C_BLUE, fs=7.0, bold=True, zorder=3, text_color='#1A252C', ha='center', linespacing=1.32):
         ax.add_patch(mpatches.FancyBboxPatch(
             (cx - w/2, cy - h/2), w, h,
-            boxstyle='round,pad=0.6', lw=1.2, ec=ec, fc=fc, zorder=zorder))
-        ax.text(cx, cy, txt, ha='center', va='center', fontsize=fs, color=text_color,
-                fontweight='bold' if bold else 'normal', zorder=zorder+1, multialignment='center', linespacing=1.35)
+            boxstyle='round,pad=0.5', lw=1.2, ec=ec, fc=fc, zorder=zorder))
+        tx = cx if ha == 'center' else (cx - w/2 + 2.0)
+        ax.text(tx, cy, txt, ha=ha, va='center', fontsize=fs, color=text_color,
+                fontweight='bold' if bold else 'normal', zorder=zorder+1, multialignment=ha, linespacing=linespacing)
 
     def arrow(x0, y0, x1, y1, lw=1.2, color='#334155'):
         ax.annotate('', xy=(x1, y1), xytext=(x0, y0),
                     arrowprops=dict(arrowstyle='->', color=color, lw=lw), zorder=6)
 
     # Main Title Banner
-    ax.fill_between([0, 100], [96, 96], [100, 100], color='#1B365D')
-    ax.text(50, 98, 'HydroRAG: Dual-Stream Multimodal Architecture & Early Warning Pipeline',
+    ax.fill_between([0, 100], [96.2, 96.2], [100.0, 100.0], color='#1B365D')
+    ax.text(50, 98.1, 'HydroRAG: Dual-Stream Multimodal Architecture & Early Warning Pipeline',
             ha='center', va='center', fontsize=10.5, fontweight='bold', color='white')
 
-    # Tier 1: Input Data Streams (y=88.5)
-    box(26, 88.5, 46, 10,
-        'STREAM 1: Numerical Telemetry Time Series\n36 Domain-Engineered Features  ×  T = 30 Days Lookback\n(Standardized Hydro-Meteorology: Stage Lags, Precip Sums, PET)',
-        fc='#EBF5FB', ec=C_BLUE, fs=7.2)
+    # Tier 1: Input Data Streams (y=90.0)
+    box(26, 90.0, 46, 9.2,
+        'STREAM 1: Numerical Telemetry Time Series\n'
+        '36 Domain Features  ×  T = 30 Days Lookback\n'
+        '(Stage Lags, Precipitation Sums, PET Indices)',
+        fc='#EBF5FB', ec=C_BLUE, fs=7.0)
 
-    box(74, 88.5, 46, 10,
-        'STREAM 2: Disaster Bulletin Text Corpus\n25 Official Disaster Situation Reports & Early Advisories\n(Causal Timestamp Filtering: t_pub < t Prevents Leakage)',
-        fc='#FEF9E7', ec=C_95, fs=7.2)
+    box(74, 90.0, 46, 9.2,
+        'STREAM 2: Disaster Bulletin Text Corpus\n'
+        '25 Official Situation Reports & Advisories\n'
+        '(Causal Filter: t_pub < t Prevents Leakage)',
+        fc='#FEF9E7', ec=C_95, fs=7.0)
 
-    # Tier 2: Encoders (y=73.5)
-    box(26, 73.5, 46, 11,
-        'Sequential Temporal Encoder (BiLSTM)\nHidden Dimension d_h = 64  (128 Bidirectional Units)\nTemporal Telemetry Hidden Sequence:\nZ_TS = [h_1, ..., h_30]  ∈ ℝ^{30 × 128}',
-        fc='#D4E6F1', ec=C_BLUE, fs=7.2)
+    # Tier 2: Encoders (y=75.0)
+    box(26, 75.0, 46, 10.5,
+        'Sequential Temporal Encoder (BiLSTM)\n'
+        'Hidden Dimension: d_h = 64 (128 Bidirectional Units)\n'
+        'Temporal Telemetry Hidden Sequence:\n'
+        'Z_TS = [h_1, ..., h_30]  ∈ ℝ^{30 × 128}',
+        fc='#D4E6F1', ec=C_BLUE, fs=6.9)
 
-    box(74, 73.5, 46, 11,
-        'Causal Hybrid Dense-Sparse Text Retriever\nOkapi BM25 Lexical Score + all-MiniLM-L6-v2 Semantic Embeddings\nHybrid Fusion Weight λ_r = 0.40  |  d_e = 384\nDense Text Context Vector: Z_RAG ∈ ℝ^{384}',
-        fc='#FDEBD0', ec=C_95, fs=7.2)
+    box(74, 75.0, 46, 10.5,
+        'Causal Hybrid Dense-Sparse Text Retriever\n'
+        '40% Okapi BM25 + 60% Dense all-MiniLM-L6-v2\n'
+        'Hybrid Weight λ_r = 0.40  |  d_e = 384\n'
+        'Dense Text Context Vector: Z_RAG ∈ ℝ^{384}',
+        fc='#FDEBD0', ec=C_95, fs=6.9)
 
-    # Tier 3: Cross-Modal Temporal Attention Fusion (CM-TAF) (y=56.5)
-    box(50, 56.5, 94, 13,
-        'Cross-Modal Temporal Attention Fusion (CM-TAF)\n'
-        'Projections:   Query Q = Z_RAG W_Q ∈ ℝ^{1 × 32}   |   Key K = Z_TS W_K ∈ ℝ^{30 × 32}   |   Value V = Z_TS W_V ∈ ℝ^{30 × 64}\n'
-        'Cross-Attention Weights:   A = softmax(Q K^T / √32) ∈ ℝ^{1 × 30}   |   Context Vector:   C = ∑_{t=1}^{30} A_t V_t ∈ ℝ^{1 × 64}\n'
-        'Gated Residual Update:   u = LayerNorm(h_T + γ C) ∈ ℝ^{64}   (γ = Learnable Scalar Gating Parameter)',
-        fc='#E8F8F5', ec=C_GREEN, fs=7.3)
+    # Tier 3: Cross-Modal Temporal Attention Fusion (CM-TAF) (cy=56.5, h=14.0)
+    ax.add_patch(mpatches.FancyBboxPatch(
+        (50 - 94/2, 56.5 - 14.0/2), 94, 14.0,
+        boxstyle='round,pad=0.5', lw=1.2, ec=C_GREEN, fc='#E8F8F5', zorder=3))
+    ax.text(50, 61.2, 'Cross-Modal Temporal Attention Fusion (CM-TAF)',
+            ha='center', va='center', fontsize=7.8, fontweight='bold', color='#004D40', zorder=4)
+    cm_taf_eqs = (
+        'Projections:  Query Q = Z_RAG W_Q ∈ ℝ^{1×32}   |   Key K = Z_TS W_K ∈ ℝ^{30×32}   |   Value V = Z_TS W_V ∈ ℝ^{30×64}\n'
+        'Cross-Attention:  A = softmax(Q K^T / √32) ∈ ℝ^{1×30}   |   Context Vector:  C = ∑_{t=1}^{30} A_t V_t ∈ ℝ^{1×64}\n'
+        'Gated Residual Update:  u = LayerNorm(h_T + γ C) ∈ ℝ^{64}   (γ = Learnable Scalar Gating Parameter)'
+    )
+    ax.text(50, 54.2, cm_taf_eqs, ha='center', va='center', fontsize=6.8, fontweight='normal',
+            color='#1A252C', zorder=4, multialignment='center', linespacing=1.35)
 
-    # Tier 4: Parallel Containers (Training Loss vs Operational Inference) (y=32.5)
+    # Tier 4: Parallel Containers (Training Loss vs Operational Inference)
     # Left: Training Loss Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (3, 16.5), 46, 31, boxstyle='round,pad=0.8', lw=1.3, ls='--', ec=C_PERS, fc='#FDF2E9', zorder=2))
-    ax.text(26, 45.5, '[TRAINING PHASE: Multi-Objective Loss Formulation]',
-        ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_PERS, zorder=4)
+        (3, 15.0), 46, 32.0, boxstyle='round,pad=0.6', lw=1.3, ls='--', ec=C_PERS, fc='#FDF2E9', zorder=2))
+    ax.text(26, 45.2, '[TRAINING PHASE: Multi-Objective Loss Formulation]',
+            ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_PERS, zorder=4)
 
-    box(26, 30.5, 43, 23,
-        'Multi-Objective Regularized Loss Function:\n\n'
-        '• Primary Huber Loss (δ = 0.25σ_y):\n'
-        '  ℒ_Huber = 0.5(y - ŷ)^2  for |e| ≤ δ,  δ|e| - 0.5δ^2  for |e| > δ\n\n'
-        '• Rainfall Underprediction Penalty:\n'
-        '  ℒ_precip = (1/B) ∑ 𝕀(P_b > 25 ∧ ŷ < y) (y - ŷ)^2 (P_b / 50)\n\n'
-        '• Extreme Flood Crest Penalty:\n'
-        '  ℒ_peak = (1/B) ∑ 𝕀(y > y_85%) (ŷ - y)^2\n\n'
-        '• Analytical autograd backpropagation across all 11 parameter groups',
-        fc='#FFFFFF', ec=C_PERS, fs=6.8, bold=False)
+    train_txt = (
+        "Multi-Objective Regularized Loss Function:\n\n"
+        "• Primary Huber Loss (δ = 0.25σ_y):\n"
+        "  ℒ_Huber = 0.5(y - ŷ)²  (|e| ≤ δ)\n"
+        "  ℒ_Huber = δ|e| - 0.5δ²  (|e| > δ)\n\n"
+        "• Rainfall Underprediction Penalty:\n"
+        "  ℒ_precip = (1/B) ∑ 𝕀(P_b > 25 ∧ ŷ < y) (y - ŷ)² (P_b / 50)\n\n"
+        "• Extreme Flood Crest Penalty:\n"
+        "  ℒ_peak = (1/B) ∑ 𝕀(y > y_85%) (ŷ - y)²\n\n"
+        "• Autograd backpropagation across 11 parameter groups"
+    )
+    box(26, 29.5, 43, 25.5, train_txt, fc='#FFFFFF', ec=C_PERS, fs=6.4, bold=False, ha='left', linespacing=1.26)
 
     # Right: Operational Inference Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (51, 16.5), 46, 31, boxstyle='round,pad=0.8', lw=1.3, ls='-', ec=C_BLUE, fc='#EBF5FB', zorder=2))
-    ax.text(74, 45.5, '[INFERENCE PHASE: Convex Blending & Conformal ACI]',
-        ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_BLUE, zorder=4)
+        (51, 15.0), 46, 32.0, boxstyle='round,pad=0.6', lw=1.3, ls='-', ec=C_BLUE, fc='#EBF5FB', zorder=2))
+    ax.text(74, 45.2, '[INFERENCE PHASE: Blending & Conformal ACI]',
+            ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_BLUE, zorder=4)
 
-    box(74, 30.5, 43, 23,
-        'Convex Multi-Model Blending Ensemble:\n'
-        'ŷ_ens = 0.40 ŷ_HGB + 0.30 ŷ_ET + 0.20 ŷ_HydroRAG + 0.10 ŷ_MLP\n'
-        '(Tree models command 70% aggregate weight due to threshold triggers)\n\n'
-        'Operational Hydraulics & Conformal Bounds:\n'
-        '• Physical stage limits: 0 ≤ ŷ ≤ y_max (Gauge datum invariant)\n'
-        '• Online Adaptive Conformal Inference (ACI, γ = 0.005):\n'
-        '  α_{t+1} = α_t + γ(α - err_t)  →  Dynamically tracks flood crests\n'
-        '• Certified Prediction Bounds: [ŷ - q_t,  ŷ + q_t]  (Nominal 90% & 95%)\n'
-        '• Early Warning Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)',
-        fc='#FFFFFF', ec=C_BLUE, fs=6.8, bold=False)
+    infer_txt = (
+        "Convex Multi-Model Blending Ensemble:\n"
+        "• ŷ_ens = 0.40 ŷ_HGB + 0.30 ŷ_ET\n"
+        "         + 0.20 ŷ_HydroRAG + 0.10 ŷ_MLP\n"
+        "  (Tree models command 70% aggregate weight)\n\n"
+        "Operational Hydraulics & Conformal Bounds:\n"
+        "• Physical stage bounds: 0 ≤ ŷ ≤ y_max (Datum invariant)\n"
+        "• Online Adaptive Conformal Inference (ACI, γ = 0.005):\n"
+        "  α_{t+1} = α_t + γ(α - err_t)  →  Dynamically tracks crests\n"
+        "• Certified Prediction Bounds: [ŷ - q_t, ŷ + q_t] (90% & 95%)\n"
+        "• Alert Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)"
+    )
+    box(74, 29.5, 43, 25.5, infer_txt, fc='#FFFFFF', ec=C_BLUE, fs=6.3, bold=False, ha='left', linespacing=1.26)
 
-    # Tier 5: Multilingual Warning Bulletin Output (y=7.5)
-    box(50, 7.5, 94, 10.5,
+    # Tier 5: Multilingual Warning Bulletin Output (y=6.75)
+    t5_txt = (
         'Automated Multilingual Early Warning Advisory Dissemination (5 Global Languages)\n'
         'English (NOAA NWS)  •  Spanish (CENAPRED)  •  German (DWD / FOEN)  •  Bengali (BWDB FFWC)  •  Portuguese (CEMADEN)\n'
         'End-to-End Operational Latency: 0.959 ms (Warm Cache) / 0.994 ms (Cold Cache)  |  Bulletin Synthesis: 0.084 ms\n'
-        '(Computational pass executes in sub-millisecond; telemetry acquisition latency is 250 - 1,500 ms)',
-        fc='#FDEDEC', ec=C_RED, fs=7.2, bold=False)
+        '(Computational pass executes in sub-millisecond; telemetry acquisition latency is 250 - 1,500 ms)'
+    )
+    box(50, 6.75, 94, 10.5, t5_txt, fc='#FDEDEC', ec=C_RED, fs=6.8, bold=False, linespacing=1.32)
 
     # Connecting Arrows
-    arrow(26, 83.5, 26, 79.0)
-    arrow(74, 83.5, 74, 79.0)
-    arrow(26, 68.0, 38, 63.0)
-    arrow(74, 68.0, 62, 63.0)
-    arrow(38, 50.0, 26, 42.0, lw=1.3, color=C_PERS)
-    arrow(62, 50.0, 74, 42.0, lw=1.3, color=C_BLUE)
-    arrow(74, 19.0, 62, 13.0, lw=1.3, color=C_RED)
+    arrow(26, 85.0, 26, 80.5)
+    arrow(74, 85.0, 74, 80.5)
+    arrow(26, 69.5, 36, 63.8)
+    arrow(74, 69.5, 64, 63.8)
+    arrow(26, 49.2, 26, 47.2, lw=1.3, color=C_PERS)
+    arrow(74, 49.2, 74, 47.2, lw=1.3, color=C_BLUE)
+    arrow(74, 14.8, 74, 12.2, lw=1.3, color=C_RED)
 
     save_publication_figure(fig, "Figure_1_Architecture")
 
