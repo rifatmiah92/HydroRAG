@@ -459,6 +459,30 @@
   - `scripts/run_full_benchmark_execution.py`
   - `tests/test_full_benchmark_execution.py` (6 unit tests)
 
+### Entry 2026-11-27 14:15 - Statistical Analysis & Significance Testing (Prompt 18)
+- **Action**: Conducted an exhaustive statistical analysis and significance testing suite across all 14 models, 7 catchments, and 5 random seeds, directly evaluating the 160,230 daily predictions from `results/DAILY_PREDICTIONS/daily_predictions_master.csv`. Audited metric formulations, formally distinguishing KGE-2009 (Gupta et al.) from KGE'-2012 (Kling et al.), and proved gauge datum sensitivity on river stage vs discharge. Audited the Diebold-Mariano test under quadratic loss with Newey-West HAC spectral variance, Harvey-Leybourne-Newbold (HLN) small-sample correction, and Student's $t$ reference distribution (df = $T-1$). Identified that positive serial autocorrelation in hydrological errors ($\rho_1 \approx 0.60 - 0.85$) invalidates the i.i.d. assumption of standard Wilcoxon signed-rank tests; implemented Moving-Block Bootstrap (MBB, $B=2,000$ iterations, block length $b = \lceil T^{1/3} \rceil = 7$ days) for paired differences ($\Delta\text{RMSE}$, $\Delta\text{MAE}$, $\Delta\text{NSE}$) with 95% Percentile Confidence Intervals and empirical bootstrap $p$-values. Eliminated multi-seed pseudo-replication via a two-level hierarchical seed-averaging protocol. Structured hypothesis tests into closed comparison families and applied Holm-Bonferroni step-down FWER adjustment. Computed standardized effect sizes (Cohen's $d_z$, Cliff's $\delta$, % Relative RMSE Reduction) and Two One-Sided Tests (TOST) with a Region of Practical Equivalence (ROPE) on $\Delta\text{NSE}$ ($[-0.010, +0.010]$).
+- **Key Findings & Discoveries**:
+  1. **Authentic USGS River Streamflow Benchmark ($T=654$)**:
+     - Global HydroRAG achieves statistically and practically significant superiority over Persistence ($\Delta\text{NSE} = +0.0833, \text{DM} = 4.30, p_{\text{Holm}} = 0.000235, p_{\text{MBB}} < 0.001, d_z = 0.350$), Seasonal-Naive ($\Delta\text{NSE} = +1.2861, p_{\text{Holm}} = 0.0104$), ElasticNet ($\Delta\text{NSE} = +0.0242, p_{\text{Holm}} = 0.00023$), KNN ($\Delta\text{NSE} = +0.0477, p_{\text{Holm}} = 0.00048$), and Kratzert LSTM ($\Delta\text{NSE} = +0.0273, \Delta\text{RMSE} = +21.51\,\text{m}^3/\text{s}, p_{\text{Holm}} = 0.0386, d_z = 0.254$).
+     - Deep MLP ($\Delta\text{NSE} = +0.0007, p = 0.668$) and Extra Trees ($\Delta\text{NSE} = +0.0035, p = 0.275$) fall strictly within the ROPE boundary and are classified as **Practically Equivalent**.
+     - HydroRAG significantly reduces RMSE compared to Linear OLS ($\Delta\text{RMSE} = +13.45\,\text{m}^3/\text{s}, p_{\text{Holm}} = 0.0057$) and Ridge ($\Delta\text{RMSE} = +13.54\,\text{m}^3/\text{s}, p_{\text{Holm}} = 0.0058$).
+  2. **International Semi-Synthetic River Basins ($T=1,635$)**:
+     - Global HydroRAG achieves significant superiority over Seasonal-Naive ($\Delta\text{NSE} = +0.4208, p_{\text{Holm}} = 4.8 \times 10^{-8}$) and KNN ($\Delta\text{NSE} = +0.0228, p_{\text{Holm}} = 3.1 \times 10^{-5}$).
+     - Extra Trees, Random Forest, and HistGradientBoosting achieve small differences ($|\Delta\text{NSE}| \le 0.0035$), classified as **Practically Equivalent**.
+     - Linear models (Ridge Regression and OLS) maintain lower point error ($\Delta\text{NSE} = -0.0063$, $\Delta\text{RMSE} = -0.0407$\,m) due to the linear state-space rating proxy, though the difference is not statistically significant under Holm-corrected DM ($p_{\text{Holm}} = 0.647$).
+  3. **Gauge Datum Sensitivity**:
+     - Empirically demonstrated that adding stage offsets $c \in \{0, 2, 5, 10, 20, 50\}$ meters preserves NSE, RMSE, MAE, $r$, and $\alpha$ exactly ($\Delta = 0.000000$), while artificially driving KGE's $\beta \to 1.0$, modifying KGE scores.
+  4. **Unit Verification Suite**:
+     - Created `tests/test_statistical_analysis.py` (6 unit tests, 100% pass in 0.09s). Total repository unit test suite expanded to **83/83 passing unit tests**.
+- **Deliverables**:
+  - `STATISTICAL_ANALYSIS_PLAN.md` & `docs/STATISTICAL_ANALYSIS_PLAN.md`
+  - `results/STATISTICAL_RESULTS_MASTER.csv` & `STATISTICAL_RESULTS_MASTER.csv` (117 rows)
+  - `results/EFFECT_SIZE_RESULTS.csv` & `EFFECT_SIZE_RESULTS.csv` (117 rows)
+  - `results/DATUM_SENSITIVITY_ANALYSIS.csv` & `DATUM_SENSITIVITY_ANALYSIS.csv` (6 rows)
+  - `STATISTICAL_VERIFICATION.md` & `docs/STATISTICAL_VERIFICATION.md`
+  - `scripts/run_statistical_significance_tests.py`
+  - `tests/test_statistical_analysis.py` (6 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record
