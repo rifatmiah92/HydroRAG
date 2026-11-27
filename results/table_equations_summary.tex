@@ -1,34 +1,43 @@
 \begin{table*}[t]
 \centering
-\small
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{4pt}
-\caption{Systematic Summary of Mathematical Equations (1)–(20) in the HydroRAG Framework.}
-\label{tab:equations_summary}
+\scriptsize
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{3pt}
+\caption{Systematic Summary of All Mathematical Equations (1)–(29) in the HydroRAG Framework.}
+\label{tab:equations_summary_all}
 \begin{tabular}{clll}
 \hline
-\textbf{Eq.} & \textbf{Component / Name} & \textbf{Mathematical Formulation} & \textbf{Hydrological \& Operational Function} \\
+\textbf{Eq.} & \textbf{Component Name} & \textbf{Mathematical Formulation} & \textbf{Hydrological \& Operational Function} \\
 \hline
-(1) & Dense-Sparse Hybrid Retrieval & $\text{Score}_{\text{hybrid}} = \lambda_r \text{Score}_{\text{BM25}} + (1-\lambda_r) \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}$ & Balances keyword precision with semantic text similarity. \\
-(2) & Causal Timestamp Filter & $\mathcal{D}_t^{\text{valid}} = \{ d_j \in \mathcal{D} \mid \text{timestamp}(d_j) < t \}$ & Strictly prevents look-ahead data leakage in situational text. \\
-(3) & Latent Context Projection & $\mathbf{Z}_{RAG} = \text{ReLU}\left( \mathbf{W}_{proj} [\frac{1}{k}\sum \mathbf{e}_{d_{(i)}}] + \mathbf{b}_{proj} \right)$ & Projects retrieved text into latent embedding space ($d_h=128$). \\
-(4) & LSTM Forget Gate & $\mathbf{f}_\tau = \sigma(\mathbf{W}_f \mathbf{x}_\tau + \mathbf{U}_f \mathbf{h}_{\tau-1} + \mathbf{b}_f)$ & Regulates retention of past hydrological catchment memory. \\
-(5) & LSTM Input Gate & $\mathbf{i}_\tau = \sigma(\mathbf{W}_i \mathbf{x}_\tau + \mathbf{U}_i \mathbf{h}_{\tau-1} + \mathbf{b}_i)$ & Determines assimilation of new hydro-meteorological forcings. \\
-(6) & LSTM Candidate State & $\tilde{\mathbf{c}}_\tau = \tanh(\mathbf{W}_c \mathbf{x}_\tau + \mathbf{U}_c \mathbf{h}_{\tau-1} + \mathbf{b}_c)$ & Generates candidate catchment storage state update. \\
-(7) & LSTM Cell State Update & $\mathbf{c}_\tau = \mathbf{f}_\tau \odot \mathbf{c}_{\tau-1} + \mathbf{i}_\tau \odot \tilde{\mathbf{c}}_\tau$ & Tracks internal dynamic catchment moisture and storage state. \\
-(8) & LSTM Output Gate & $\mathbf{o}_\tau = \sigma(\mathbf{W}_o \mathbf{x}_\tau + \mathbf{U}_o \mathbf{h}_{\tau-1} + \mathbf{b}_o)$ & Modulates the extraction of stage discharge latent dynamics. \\
-(9) & LSTM Hidden State & $\mathbf{h}_\tau = \mathbf{o}_\tau \odot \tanh(\mathbf{c}_\tau)$ & Emits recurrent latent representation vector at step $\tau$. \\
-(10) & Attention Projections & $\mathbf{Q} = \mathbf{Z}_{RAG}\mathbf{W}_Q, \; \mathbf{K} = \mathbf{Z}_{TS}\mathbf{W}_K, \; \mathbf{V} = \mathbf{Z}_{TS}\mathbf{W}_V$ & Maps text query and temporal keys/values into attention space. \\
-(11) & Scaled Dot-Product Attention & $\mathbf{A} = \text{softmax}(\mathbf{Q}\mathbf{K}^T / \sqrt{d_k}) \in \mathbb{R}^{1 \times T}$ & Dynamically weighs antecedent lag importance via textual cues. \\
-(12) & Gated Residual Fusion & $\mathbf{Z}_{\text{fused}} = \text{LayerNorm}(\mathbf{h}_T + \gamma \cdot (\mathbf{A}\mathbf{V}))$ & Fuses numerical telemetry state with text-attended context. \\
-(13) & Composite Objective Loss & $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Huber}} + \lambda_{\text{precip}}\mathcal{L}_{\text{precip}} + \lambda_{\text{peak}}\mathcal{L}_{\text{peak}}$ & Multi-objective loss balancing accuracy, rainfall penalty, and peaks. \\
-(14) & Robust Huber Regression Loss & $\mathcal{L}_{\text{Huber}} = \frac{1}{2}e^2 \text{ if } |e| \le \delta \text{ else } \delta|e| - \frac{1}{2}\delta^2$ & Quadratic accuracy ($\delta=0.25\sigma_y$) with linear robustness to sensor outliers. \\
-(15) & Rainfall Underprediction Penalty & $\mathcal{L}_{\text{precip}} = \frac{1}{B}\sum \mathbb{I}(P_b > 25 \land \hat{y} < y) (y - \hat{y})^2 \left(\frac{P_b}{50}\right)$ & Penalizes target underpredictions during storm events ($P>25$\,mm/d). \\
-(16) & Peak Crest-Weighted Loss & $\mathcal{L}_{\text{peak}} = \frac{1}{B}\sum \mathbb{I}(y > y_{85\%}) (\hat{y} - y)^2$ & Intensifies quadratic gradient penalization on extreme flood stages ($y>y_{85\%}$). \\
-(17) & Multi-Model Ensemble & $\hat{y}_{t+1}^{\text{ens}} = 0.40 \hat{y}^{\text{HGB}} + 0.30 \hat{y}^{\text{ET}} + 0.20 \hat{y}^{\text{HydroRAG}} + 0.10 \hat{y}^{\text{MLP}}$ & Convex model blending ($\sum w_i = 1, w_i \ge 0$) combining tree-based and neural predictions. \\
-(18) & Post-Hoc Rate-of-Change Damper & $\hat{y}_{t+1} = \hat{y}_t \times 0.98 \text{ if } P_{\text{eff}} > 25 \text{ and } \hat{y}_{t+1} < 0.95 \hat{y}_t$ & Heuristic dampening of sudden inter-step prediction drops; 0 test activations. \\
-(19) & Finite-Sample Conformal Level & $p_{\text{level}} = \min(1.0, \, \frac{\lceil(n_{\text{cal}}+1)(1-\alpha)\rceil}{n_{\text{cal}}})$ & Computes exact quantile rank ensuring valid finite coverage. \\
-(20) & Conformal Uncertainty Band & $\mathcal{C}_{1-\alpha}(\mathbf{x}) = [\hat{y}_{t+1} - \hat{q}, \; \hat{y}_{t+1} + \hat{q}]$ & Delivers certified distribution-free prediction bounds. \\
+(1) & Hybrid Dense-Sparse Retrieval & $\text{Score}_{\text{hybrid}}(q, d) = \lambda_r \text{Score}_{\text{BM25}}(q, d) + (1-\lambda_r) \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}$ & Audited in Prompt 06. \\
+(2) & Point-in-Time BM25 Inverse Document Frequency & $\text{IDF}_t(w) = \ln\left(\frac{N_t - n_t(w) + 0.5}{n_t(w) + 0.5} + 1\right), \quad \mathcal{D}_t = \{d_j \in \mathcal{D} \mid t_{\text{pub}}(d_j) < t\}$ & Strict causal timestamp indexing. \\
+(3) & Context Semantic Projection & $\mathbf{Z}_{\text{RAG}} = \text{ReLU}\left(\mathbf{W}_{\text{txt}} \left[\frac{1}{k}\sum_{i=1}^k \mathbf{e}_{d_{(i)}}\right] + \mathbf{b}_{\text{txt}}\right) \in \mathbb{R}^{B \times d_h}$ & Audited in Prompt 09. \\
+(4) & LSTM Forget Gate & $\mathbf{f}_\tau = \sigma(\mathbf{W}_f \mathbf{x}_\tau + \mathbf{U}_f \mathbf{h}_{\tau-1} + \mathbf{b}_f)$ & Standard Hochreiter & Schmidhuber (1997) formulation. \\
+(5) & LSTM Input Gate & $\mathbf{i}_\tau = \sigma(\mathbf{W}_i \mathbf{x}_\tau + \mathbf{U}_i \mathbf{h}_{\tau-1} + \mathbf{b}_i)$ & Verified gating activation. \\
+(6) & LSTM Candidate Cell State & $\tilde{\mathbf{c}}_\tau = \tanh(\mathbf{W}_c \mathbf{x}_\tau + \mathbf{U}_c \mathbf{h}_{\tau-1} + \mathbf{b}_c)$ & Candidate state updates memory cell. \\
+(7) & LSTM Cell State Recurrence & $\mathbf{c}_\tau = \mathbf{f}_\tau \odot \mathbf{c}_{\tau-1} + \mathbf{i}_\tau \odot \tilde{\mathbf{c}}_\tau$ & Hadamard elementwise product tracking internal catchment state across 30 lookback days. \\
+(8) & LSTM Output Gate & $\mathbf{o}_\tau = \sigma(\mathbf{W}_o \mathbf{x}_\tau + \mathbf{U}_o \mathbf{h}_{\tau-1} + \mathbf{b}_o)$ & Modulates hidden state emission at each timestep. \\
+(9) & LSTM Emitted Hidden State & $\mathbf{h}_\tau = \mathbf{o}_\tau \odot \tanh(\mathbf{c}_\tau) \in \mathbb{R}^{64}, \quad \tau = 1, \dots, T$ & Collects full sequence Z_TS in R^{B x 30 x 64} used as keys and values in CM-TAF. \\
+(10) & Layer Normalization & $\text{LayerNorm}(\mathbf{u}) = \mathbf{g} \odot \frac{\mathbf{u} - \mu}{\sqrt{\sigma^2 + \epsilon}} + \mathbf{b}, \quad \mu = \frac{1}{d}\sum_{j=1}^d u_j, \; \sigma^2 = \frac{1}{d}\sum_{j=1}^d (u_j - \mu)^2$ & Audited in Prompt 09. \\
+(11) & CM-TAF Query, Key, Value Projections & $\mathbf{Q} = \mathbf{Z}_{\text{RAG}}\mathbf{W}_Q \in \mathbb{R}^{B \times d_k}, \quad \mathbf{K} = \mathbf{Z}_{\text{TS}}\mathbf{W}_K \in \mathbb{R}^{B \times T \times d_k}, \quad \mathbf{V} = \mathbf{Z}_{\text{TS}}\mathbf{W}_V \in \mathbb{R}^{B \times T \times d_v}$ & Audited in Prompt 09. \\
+(12) & Scaled Dot-Product Attention Weights & $\mathbf{A} = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}\right) \in \mathbb{R}^{B \times T}, \quad A_\tau = \frac{\exp\left(\mathbf{Q}\mathbf{K}_\tau^T / \sqrt{32}\right)}{\sum_{j=1}^T \exp\left(\mathbf{Q}\mathbf{K}_j^T / \sqrt{32}\right)}$ & Audited in Prompt 14. \\
+(13) & Gated Residual Context Fusion & $\mathbf{C} = \sum_{\tau=1}^T A_\tau \mathbf{V}_\tau \in \mathbb{R}^{B \times 64}, \quad \mathbf{u} = \mathbf{h}_T + \gamma \mathbf{C}, \quad \mathbf{Z}_{\text{fused}} = \text{LayerNorm}(\mathbf{u})$ & Verified gated residual connection. \\
+(14) & Robust Huber Regression Loss & $\mathcal{L}_{\text{Huber}}(e) = \begin{cases} \frac{1}{2}e^2 & \text{if } |e| \le \delta \\ \delta|e| - \frac{1}{2}\delta^2 & \text{if } |e| > \delta \end{cases}, \quad e = y_{t+1} - \hat{y}_{t+1}$ & Audited in Prompt 10. \\
+(15) & Rainfall-Conditioned Underprediction Penalty & $\mathcal{L}_{\text{precip}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(P_b > 25\text{ mm/d} \land \hat{y}_{t+1} < y_{t+1}) (y_{t+1} - \hat{y}_{t+1})^2 \left(\frac{P_b}{50}\right)$ & Audited in Prompt 10. \\
+(16) & Peak Crest Underprediction Loss & $\mathcal{L}_{\text{peak}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(y_{t+1} > y_{85\%}) (\hat{y}_{t+1} - y_{t+1})^2$ & Audited in Prompt 10. \\
+(17) & Composite Multi-Objective Training Loss & $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Huber}} + \lambda_{\text{precip}}\mathcal{L}_{\text{precip}} + \lambda_{\text{peak}}\mathcal{L}_{\text{peak}}$ & Audited in Prompt 10. \\
+(18) & Post-Hoc Hydraulic Rate-of-Change Damper & $\hat{y}_{t+1}^{\text{filt}} = \begin{cases} 0.98 \hat{y}_t & \text{if } P_{\text{eff}} > 25\text{ mm/d} \land \hat{y}_{t+1} < 0.95 \hat{y}_t \\ \hat{y}_{t+1} & \text{otherwise} \end{cases}$ & Audited in Prompt 10. \\
+(19) & Convex Model Blending Ensemble & $\hat{y}_{t+1}^{\text{ens}} = \sum_{m=1}^M w_m \hat{y}_{t+1}^{(m)} = 0.40 \hat{y}^{\text{HGB}} + 0.30 \hat{y}^{\text{ET}} + 0.20 \hat{y}^{\text{HydroRAG}} + 0.10 \hat{y}^{\text{MLP}}$ & Audited in Prompt 11. \\
+(20) & Split Conformal Prediction Order Statistic & $k = \lceil(n_{\text{cal}} + 1)(1 - \alpha)\rceil, \quad \hat{q}_{1-\alpha} = s_{(k)}, \quad \mathcal{C}_{1-\alpha}(\mathbf{x}) = [\hat{y}_{t+1} - \hat{q}_{1-\alpha}, \; \hat{y}_{t+1} + \hat{q}_{1-\alpha}]$ & Audited in Prompt 19. \\
+(21) & Adaptive Conformal Inference (ACI) Update Rule & $\alpha_{t+1} = \text{clip}\left(\alpha_t + \gamma_{\text{ACI}}(\alpha - \text{err}_t), \; \frac{1}{n_{\text{cal}}+1}, \; \frac{n_{\text{cal}}}{n_{\text{cal}}+1}\right), \quad \text{err}_t = \mathbb{I}(y_t \notin \mathcal{C}_{\alpha_t}(\mathbf{x}_t))$ & Audited in Prompt 19. \\
+(22) & Nash-Sutcliffe Efficiency (NSE) & $\text{NSE} = 1 - \frac{\sum_{t=1}^N (y_t - \hat{y}_t)^2}{\sum_{t=1}^N (y_t - \bar{y})^2}$ & Audited in Prompt 18. \\
+(23) & Modified Kling-Gupta Efficiency (KGE'-2012) & $\text{KGE}' = 1 - \sqrt{(r - 1)^2 + (\beta - 1)^2 + (\gamma - 1)^2}, \quad r = \frac{\text{Cov}(y, \hat{y})}{\sigma_y \sigma_{\hat{y}}}, \; \beta = \frac{\mu_{\hat{y}}}{\mu_y}, \; \gamma = \frac{\sigma_{\hat{y}}/\mu_{\hat{y}}}{\sigma_y/\mu_y}$ & Audited in Prompt 18. \\
+(24) & Root Mean Square Error (RMSE) and NRMSE & $\text{RMSE} = \sqrt{\frac{1}{N}\sum_{t=1}^N (y_t - \hat{y}_t)^2}, \quad \text{NRMSE} = \frac{\text{RMSE}}{\sigma_y} = \sqrt{1 - \text{NSE}}$ & Standard continuous forecast error. \\
+(25) & Mean Absolute Error (MAE) & $\text{MAE} = \frac{1}{N}\sum_{t=1}^N |y_t - \hat{y}_t|$ & Standard linear error metric robust to extreme outliers. \\
+(26) & Peak Flow Absolute Percentage Error (|PE|%) & $|\text{PE}| = \left|\frac{\hat{y}_{\text{peak}} - y_{\text{peak}}}{y_{\text{peak}}}\right| \times 100\%$ & Discrete flood crest magnitude error on the maximum observed peak. \\
+(27) & Diebold-Mariano Test with HLN Small-Sample Factor & $DM^* = \sqrt{\frac{N + 1 - 2h + h(h-1)/N}{N}} \cdot \frac{\bar{d}}{\sqrt{\hat{V}(\bar{d})/N}}, \quad \hat{V}(\bar{d}) = \hat{\gamma}_0 + 2\sum_{k=1}^K \left(1 - \frac{k}{K+1}\right) \hat{\gamma}_k$ & Audited in Prompt 18. \\
+(28) & Wilcoxon Signed-Rank Test & Moving-Block Bootstrap & $W^+ = \sum_{t=1}^{N_r} \mathbb{I}(d_t > 0) \cdot R_t, \quad z = \frac{W^+ - \frac{N_r(N_r+1)}{4} - 0.5 \cdot \text{sgn}\left(W^+ - \frac{N_r(N_r+1)}{4}\right)}{\sqrt{\frac{N_r(N_r+1)(2N_r+1) - \frac{1}{2}\sum_j t_j(t_j^2 - 1)}{24}}}$ & REPAIRED IN PROMPT 22: Fixed malformed delimiters, added exact continuity correction (0. \\
+(29) & Holm-Bonferroni FWER Step-Down Correction & $p_{(i)}^{\text{adj}} = \min\left(1, \, \max_{j \le i} \left( (M - j + 1) p_{(j)} \right)\right), \quad p_{(1)} \le p_{(2)} \le \dots \le p_{(M)}$ & Audited in Prompt 18. \\
 \hline
 \end{tabular}
 \end{table*}

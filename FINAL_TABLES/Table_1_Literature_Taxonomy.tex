@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{4pt}
+\caption{Comparative Synthesis of State-of-the-Art Hydrological Modeling Paradigms and the HydroRAG Framework (PINN and Temporal Transformer References Reconciled).}
+\label{tab:literature_taxonomy}
+\begin{tabular}{p{2.5cm}p{3.0cm}p{2.3cm}p{3.8cm}p{4.2cm}}
+\hline
+\textbf{Modeling Paradigm} & \textbf{Representative Studies} & \textbf{Spatial Scale} & \textbf{Key Operational Limitations} & \textbf{Advancement in HydroRAG} \\
+\hline
+\textbf{Process-Based Hydrodynamics} & Beven (2012) [HEC-RAS]; Lees et al. (2021) [LISFLOOD]; Bates (2022) & Single river reach / catchment (10^2 - 10^4 km^2) & High computational latency (minutes to hours); equifinality; prohibitive calibration in data-sparse international basins & Sub-millisecond data-driven inference (< 1.0 ms); zero bathymetric calibration; automated adaptation to regional telemetry \\
+\hline
+\textbf{Recurrent Deep Learning (Standard & EA-LSTM)} & Kratzert et al. (2018, 2019); Gauch et al. (2021); Klotz et al. (2022) & Continental (CAMELS 531-671 catchments) & Vulnerable to contiguous telemetry dropouts; cannot ingest unstructured qualitative text; unconstrained physically & Multimodal ingestion of disaster bulletins via hybrid RAG; CM-TAF cross-attention; physical rainfall penalty \\
+\hline
+\textbf{Continental AI Foundation Models} & Nearing et al. (2024); Nevo et al. (2022) [Google Flood Hub] & Global ungauged basins (thousands of river gauges) & Purely numerical inputs; lacks local qualitative emergency context; black-box scalar predictions without formal coverage guarantees & Pairs quantitative telemetry with qualitative disaster advisories; distribution-free Adaptive Conformal Inference (ACI) \\
+\hline
+\textbf{Physics-Informed Neural Networks (PINN / PGNN)} & Daw et al. (2017, 2020) [Lake temperature]; Fang et al. (2020) [Streamflow PINN]; Raissi et al. (2019) & Idealized 1D/2D channels, lakes, synthetic catchments & Enforces strict mass conservation often violated in real rivers by unmonitored dams, diversions, and rating curve drift & Hydrology-inspired soft underprediction penalty during heavy storms (P > 25 mm/d) with zero forced non-physical rigidity \\
+\hline
+\textbf{Temporal Transformers & Patch Models} & Zhou et al. (2021) [Informer]; Nie et al. (2023) [PatchTST]; Wu et al. (2021) [Autoformer] & Multi-domain long-sequence time series benchmarks & Prone to severe degradation on volatile hydrological peaks; quadratic self-attention overhead; lack text fusion & Targeted Cross-Modal Temporal Attention Fusion (CM-TAF) focusing directly across antecedent hydrological memory lags \\
+\hline
+\textbf{Multimodal Time-Series Foundation Models} & Lin et al. (2023) [LLM4TS]; Hu et al. (2024); Rasul et al. (2024) & Cross-domain general time series & General-purpose LLM architectures not adapted to open-channel dynamics, gauge datums, or early warning protocols & Hydrology-specific dense-sparse retrieval with causal timestamp validation (t_pub < t) and automated multilingual bulletins \\
+\hline
+\textbf{Conformal Prediction in Hydrology} & Feng et al. (2023); Gibbs & Candes (2021, 2024); Vovk et al. (2005) & Single-basin streamflow, synthetic benchmarks & Vanilla split conformal assumes exchangeability, causing undercoverage during dynamic non-stationary flood crests & Online Adaptive Conformal Inference (ACI) dynamically tracking non-stationary flow regimes, restoring 90% and 95% coverage \\
+\hline
+\textbf{Global HydroRAG (This Study)} & Proposed HydroRAG Framework (2026) & 5 Macro-Scale Basins (4 Continents) + 2 Real USGS Gauges & Relies on curated agency advisories; single-station operational scope; 24-h lead horizon & Unified framework coupling telemetry, text RAG, physical loss, convex tree-neural blending, and calibrated ACI bounds \\
+\hline
+\end{tabular}
+\end{table*}

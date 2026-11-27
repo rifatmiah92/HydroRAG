@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Extreme Flood Crest Accuracy and Event Detection Benchmark (POD, FAR, CSI, F1) across River Gauging Stations.}
+\label{tab:extreme_flood_benchmark}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Model Architecture} & \textbf{Timing Lag (Days)} & \textbf{|PE|\%} $\downarrow$ & \textbf{POD (Hit Rate)} $\uparrow$ & \textbf{FAR} $\downarrow$ & \textbf{CSI} $\uparrow$ & \textbf{F1 Score\%} $\uparrow$ \\
+\hline
+Extra Trees & -0.76 & 6.42\% & 0.978 & 0.055 & 0.932 & 95.9\% \\
+Full HydroRAG Pipeline & +0.81 & 5.13\% & 0.962 & 0.035 & 0.934 & 96.3\% \\
+HistGradientBoosting & +0.14 & 8.74\% & 0.965 & 0.041 & 0.931 & 96.2\% \\
+Kratzert LSTM & +2.40 & 7.54\% & 0.927 & 0.014 & 0.913 & 95.1\% \\
+Numerical-Only Ensemble & +0.76 & 5.26\% & 0.948 & 0.035 & 0.919 & 95.5\% \\
+Persistence & +1.71 & 0.71\% & 0.751 & 0.253 & 0.669 & 74.9\% \\
+Ridge Regression & -0.12 & 2.01\% & 0.930 & 0.069 & 0.880 & 93.0\% \\
+\hline
+\end{tabular}
+\end{table*}

@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Comprehensive 15-Configuration Ablation Study: Paired Metric Differences Relative to Full HydroRAG Pipeline Across 375 Runs (5 Basins $\times$ 5 Random Seeds).}
+\label{tab:ablation_study_results}
+\begin{tabular}{p{4.5cm}cccccl}
+\hline
+\textbf{Ablated Variant} & \textbf{$\Delta$NSE} & \textbf{$\Delta$KGE} & \textbf{$\Delta$RMSE (m)} & \textbf{95\% Bootstrap CI} & \textbf{Wilcoxon $p$} & \textbf{Scientific Interpretation} \\
+\hline
+02. Numerical-Only Ensemble & -0.0001 & +0.0004 & -0.0001 & [-0.0004, +0.0002] & 0.4108 & Statistically Indistinguishable from Full Pipeline (p >= 0.05) \\
+03. Core Without Ensemble & +0.0175 & +0.0374 & -0.0315 & [-0.0444, -0.0185] & 5.96e-08 & Essential Component \\
+04. No Text (Zero Fallback) & +0.0174 & +0.0377 & -0.0315 & [-0.0444, -0.0184] & 5.96e-08 & Essential Component \\
+05. No Cross-Attention & +0.0186 & +0.0383 & -0.0347 & [-0.0498, -0.0199] & 8.34e-07 & Essential Component \\
+06. Linear Concatenation & +0.0255 & +0.0408 & -0.0365 & [-0.0507, -0.0221] & 5.96e-08 & Essential Component \\
+07. Self-Attention (w/o RAG) & +0.0192 & +0.0422 & -0.0321 & [-0.0450, -0.0193] & 5.96e-08 & Essential Component \\
+08. Random Gaussian Text & +0.0174 & +0.0377 & -0.0315 & [-0.0444, -0.0184] & 5.96e-08 & Essential Component \\
+09. Temporally Shuffled Text & +0.0175 & +0.0374 & -0.0315 & [-0.0444, -0.0185] & 5.96e-08 & Essential Component \\
+10. No Precipitation Loss & +0.0175 & +0.0339 & -0.0342 & [-0.0487, -0.0191] & 8.34e-07 & Essential Component \\
+11. No Peak Loss & +0.0199 & +0.0365 & -0.0361 & [-0.0508, -0.0206] & 1.13e-06 & Essential Component \\
+12. No Continuity Filter & +0.0032 & +0.0074 & -0.0043 & [-0.0077, -0.0017] & 0.0431 & Statistically Detectable but Practically Negligible Contribution \\
+13. No Deterministic Discharge Predictors & +0.0001 & +0.0012 & -0.0008 & [-0.0023, +0.0005] & 0.1073 & Statistically Indistinguishable from Full Pipeline (p >= 0.05) \\
+14. Pure LSTM Sequence Baseline & +0.0180 & +0.0344 & -0.0337 & [-0.0476, -0.0196] & 4.17e-07 & Essential Component \\
+15. Ridge Regression Baseline & -0.0103 & -0.0414 & +0.0262 & [+0.0110, +0.0451] & 0.0028 & Detrimental Component \\
+\hline
+\end{tabular}
+\end{table*}

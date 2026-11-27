@@ -77,15 +77,15 @@ HydroRAG operates as a dual-stream multimodal framework. Stream 1 extracts causa
 \subsection*{Dual-Stream Mathematical Formulation}
 The dense-sparse hybrid retrieval score is formulated as:
 \begin{equation}
-\text{Score}_{\text{hybrid}} = \lambda_r \text{Score}_{\text{BM25}} + (1-\lambda_r) \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}
+\text{Score}_{\text{hybrid}}(q, d) = \lambda_r \text{Score}_{\text{BM25}}(q, d) + (1-\lambda_r) \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}
 \end{equation}
-Subject to strict causal publication timestamp verification:
+Subject to strict causal publication timestamp verification and point-in-time Robertson-Spärck Jones IDF:
 \begin{equation}
-\mathcal{D}_t^{\text{valid}} = \{ d_j \in \mathcal{D} \mid \text{timestamp}(d_j) < t \}
+\text{IDF}_t(w) = \ln\left(\frac{N_t - n_t(w) + 0.5}{n_t(w) + 0.5} + 1\right), \quad \mathcal{D}_t = \{ d_j \in \mathcal{D} \mid t_{\text{pub}}(d_j) < t \}
 \end{equation}
 The latent situational text embedding is projected via:
 \begin{equation}
-\mathbf{Z}_{RAG} = \text{ReLU}\left( \mathbf{W}_{\text{txt}} \left[\frac{1}{k}\sum_{i=1}^k \mathbf{e}_{d_{(i)}}\right] + \mathbf{b}_{\text{txt}} \right) \in \mathbb{R}^{B \times d_h}
+\mathbf{Z}_{\text{RAG}} = \text{ReLU}\left( \mathbf{W}_{\text{txt}} \left[\frac{1}{k}\sum_{i=1}^k \mathbf{e}_{d_{(i)}}\right] + \mathbf{b}_{\text{txt}} \right) \in \mathbb{R}^{B \times d_h}
 \end{equation}
 The temporal LSTM updates hidden states $\mathbf{h}_\tau$ and cell memory $\mathbf{c}_\tau$ through standard recurrent transformations:
 \begin{align}
@@ -94,17 +94,21 @@ The temporal LSTM updates hidden states $\mathbf{h}_\tau$ and cell memory $\math
 \tilde{\mathbf{c}}_\tau &= \tanh(\mathbf{W}_c \mathbf{x}_\tau + \mathbf{U}_c \mathbf{h}_{\tau-1} + \mathbf{b}_c) \\
 \mathbf{c}_\tau &= \mathbf{f}_\tau \odot \mathbf{c}_{\tau-1} + \mathbf{i}_\tau \odot \tilde{\mathbf{c}}_\tau \\
 \mathbf{o}_\tau &= \sigma(\mathbf{W}_o \mathbf{x}_\tau + \mathbf{U}_o \mathbf{h}_{\tau-1} + \mathbf{b}_o) \\
-\mathbf{h}_\tau &= \mathbf{o}_\tau \odot \tanh(\mathbf{c}_\tau)
+\mathbf{h}_\tau &= \mathbf{o}_\tau \odot \tanh(\mathbf{c}_\tau) \in \mathbb{R}^{64}, \quad \tau = 1, \dots, T
 \end{align}
+Layer normalization stabilizes recurrent and multi-modal hidden states:
+\begin{equation}
+\text{LayerNorm}(\mathbf{u}) = \mathbf{g} \odot \frac{\mathbf{u} - \mu}{\sqrt{\sigma^2 + \epsilon}} + \mathbf{b}, \quad \mu = \frac{1}{d}\sum_{j=1}^d u_j, \; \sigma^2 = \frac{1}{d}\sum_{j=1}^d (u_j - \mu)^2
+\end{equation}
 In the CM-TAF cross-attention module, query, key, and value representations are projected across the 30-day antecedent window:
 \begin{equation}
-\mathbf{Q} = \mathbf{Z}_{RAG}\mathbf{W}_Q, \quad \mathbf{K} = \mathbf{Z}_{TS}\mathbf{W}_K, \quad \mathbf{V} = \mathbf{Z}_{TS}\mathbf{W}_V
+\mathbf{Q} = \mathbf{Z}_{\text{RAG}}\mathbf{W}_Q \in \mathbb{R}^{B \times d_k}, \quad \mathbf{K} = \mathbf{Z}_{\text{TS}}\mathbf{W}_K \in \mathbb{R}^{B \times T \times d_k}, \quad \mathbf{V} = \mathbf{Z}_{\text{TS}}\mathbf{W}_V \in \mathbb{R}^{B \times T \times d_v}
 \end{equation}
 \begin{equation}
-\mathbf{A} = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}\right) \in \mathbb{R}^{B \times T}
+\mathbf{A} = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}\right) \in \mathbb{R}^{B \times T}, \quad A_\tau = \frac{\exp\left(\mathbf{Q}\mathbf{K}_\tau^T / \sqrt{d_k}\right)}{\sum_{j=1}^T \exp\left(\mathbf{Q}\mathbf{K}_j^T / \sqrt{d_k}\right)}
 \end{equation}
 \begin{equation}
-\mathbf{Z}_{\text{fused}} = \text{LayerNorm}(\mathbf{h}_T + \gamma \cdot (\mathbf{A}\mathbf{V}))
+\mathbf{C} = \sum_{\tau=1}^T A_\tau \mathbf{V}_\tau \in \mathbb{R}^{B \times 64}, \quad \mathbf{Z}_{\text{fused}} = \text{LayerNorm}(\mathbf{h}_T + \gamma \mathbf{C})
 \end{equation}
 
 \subsection*{Training Objective \& Hydrology-Inspired Constraints}
@@ -112,9 +116,9 @@ The composite multi-objective loss function balances accuracy, rainfall-conditio
 \begin{equation}
 \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Huber}} + \lambda_{\text{precip}}\mathcal{L}_{\text{precip}} + \lambda_{\text{peak}}\mathcal{L}_{\text{peak}}
 \end{equation}
-where Huber regression is parameterized by $\delta = 0.25$ in standardized target units ($\approx 0.04$ to $0.42$\,m across catchments):
+where Huber regression is parameterized by $\delta = 0.25\sigma_y$ in standardized target units ($\approx 0.04$ to $0.42$\,m across catchments):
 \begin{equation}
-\mathcal{L}_{\text{Huber}}(e) = \begin{cases} \frac{1}{2}e^2 & \text{if } |e| \le \delta \\ \delta|e| - \frac{1}{2}\delta^2 & \text{otherwise} \end{cases}
+\mathcal{L}_{\text{Huber}}(e) = \begin{cases} \frac{1}{2}e^2 & \text{if } |e| \le \delta \\ \delta|e| - \frac{1}{2}\delta^2 & \text{if } |e| > \delta \end{cases}, \quad e = y_{t+1} - \hat{y}_{t+1}
 \end{equation}
 The auxiliary precipitation penalty enforces an asymmetric loss on target underpredictions during storm events ($P_b > 25$\,mm/d):
 \begin{equation}
@@ -128,21 +132,60 @@ Multi-model ensembling aggregates tree-based and neural predictions via convex m
 \begin{equation}
 \hat{y}_{t+1}^{\text{ens}} = 0.40 \hat{y}^{\text{HGB}} + 0.30 \hat{y}^{\text{ET}} + 0.20 \hat{y}^{\text{HydroRAG}} + 0.10 \hat{y}^{\text{MLP}}
 \end{equation}
-Empirical ablation across all five catchments demonstrates that the two tree models command 70\% of the ensemble weight, while substituting HydroRAGNet with a purely numerical Kratzert LSTM baseline yields equivalent predictive skill ($\text{NSE} = 0.9436$ vs $0.9408$). Furthermore, simple L2-regularized Ridge regression ($\text{NSE} = 0.9586$) and lag-1 persistence ($\text{NSE} = 0.9355$) attain competitive or superior performance due to strong hydro-meteorological autocorrelation. Optimization of convex weights strictly on validation partitions yields $\text{NSE} = 0.9552$ while shrinking neural weights, with validation error displaying strong negative correlations ($-0.54$ to $-0.77$) with tree weighting.
 accompanied by an optional post-hoc prediction rate-of-change damper:
 \begin{equation}
 \hat{y}_{t+1} = \hat{y}_t \times 0.98 \quad \text{if } P_{\text{eff}} > 25\text{ mm/d} \land \hat{y}_{t+1} < 0.95 \hat{y}_t
 \end{equation}
 Crucially, universal rainfall-stage monotonicity ($\hat{y}_{t+1} \ge y_t$ whenever $P > 0$) is not imposed because catchment routing delays, reservoir storage, and antecedent moisture deficits cause downstream river stages to continue receding during initial storm arrivals. For example, on authentic USGS observational records at Natrona (Allegheny River, 29,600\,km$^2$), river discharge dropped relative to the preceding day on 26.7\% of heavy rainfall days ($P > 25$\,mm/d) due to 24--48\,h tributary travel times. Furthermore, percentage drop thresholds ($\Delta\hat{y} < -0.05 y_t$) are non-invariant to arbitrary gauge datum elevations. On the semi-synthetic benchmark, the rate-of-change damper was activated on exactly 0 out of 1,635 test samples, and component ablations confirm that auxiliary regularizers had negligible impact on final predictive skill ($\Delta\text{NSE} = 0.000$).
 
-\subsection*{Conformal Uncertainty Calibration}
+\subsection*{Conformal Uncertainty Calibration \& Adaptive Conformal Inference}
 Finite-sample split conformal calibration yields distribution-free coverage bounds:
 \begin{equation}
-p_{\text{level}} = \min\left(1.0, \, \frac{\lceil(n_{\text{cal}}+1)(1-\alpha)\rceil}{n_{\text{cal}}}\right)
+p_{\text{level}} = \min\left(1.0, \, \frac{\lceil(n_{\text{cal}}+1)(1-\alpha)\rceil}{n_{\text{cal}}}\right), \quad \mathcal{C}_{1-\alpha}(\mathbf{x}) = [\hat{y}_{t+1} - \hat{q}, \; \hat{y}_{t+1} + \hat{q}]
+\end{equation}
+To accommodate non-stationary distribution shifts during extreme hydrologic crests, Adaptive Conformal Inference (ACI) updates the effective non-coverage level online:
+\begin{equation}
+\alpha_{t+1} = \text{clip}\left(\alpha_t + \gamma_{\text{ACI}} (\alpha - \text{err}_t), \, 0.001, \, 0.50\right), \quad \text{err}_t = \mathbb{I}(y_t \notin \mathcal{C}_{\alpha_t}(\mathbf{x}_t))
+\end{equation}
+
+\subsection*{Hydrological Evaluation Metrics}
+Model performance is evaluated using standard hydrologic metrics across baseflow, rising limbs, crests, and recessions:
+\begin{equation}
+\text{NSE} = 1 - \frac{\sum_{t=1}^N (y_t - \hat{y}_t)^2}{\sum_{t=1}^N (y_t - \bar{y})^2}
 \end{equation}
 \begin{equation}
-\mathcal{C}_{1-\alpha}(\mathbf{x}) = [\hat{y}_{t+1} - \hat{q}, \; \hat{y}_{t+1} + \hat{q}]
+\text{KGE}'-2012 = 1 - \sqrt{(r - 1)^2 + (\beta - 1)^2 + (\gamma - 1)^2}, \quad r = \frac{\text{Cov}(y, \hat{y})}{\sigma_y \sigma_{\hat{y}}}, \; \beta = \frac{\mu_{\hat{y}}}{\mu_y}, \; \gamma = \frac{\sigma_{\hat{y}}/\mu_{\hat{y}}}{\sigma_y/\mu_y}
 \end{equation}
+where $\gamma = \text{CV}_{\text{sim}}/\text{CV}_{\text{obs}}$ distinguishes Kling-Gupta 2012 from the 2009 formulation ($\alpha = \sigma_{\hat{y}}/\sigma_y$), ensuring independence between bias and variability ratios. Absolute and relative dimensional error metrics include:
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{N}\sum_{t=1}^N (y_t - \hat{y}_t)^2}, \quad \text{NRMSE} = \frac{\text{RMSE}}{\sigma_y}
+\end{equation}
+\begin{equation}
+\text{MAE} = \frac{1}{N}\sum_{t=1}^N |y_t - \hat{y}_t|
+\end{equation}
+\begin{equation}
+|\text{PE}|\% = \frac{|\max(y) - \max(\hat{y})|}{\max(y)} \times 100\%
+\end{equation}
+
+\subsection*{Statistical Significance Testing \& Multiple Comparison Corrections}
+To assess whether forecast accuracy differences reflect genuine structural improvements or sample noise, we employ serial-correlation-robust hypothesis tests. The Diebold-Mariano test with Harvey-Leybourne-Newbold (HLN) small-sample correction and Newey-West HAC variance is formulated as:
+\begin{equation}
+DM^* = \sqrt{\frac{N + 1 - 2h + h(h-1)/N}{N}} \cdot \frac{\bar{d}}{\sqrt{\hat{V}(\bar{d})/N}}, \quad \hat{V}(\bar{d}) = \hat{\gamma}_0 + 2\sum_{k=1}^K \left(1 - \frac{k}{K+1}\right) \hat{\gamma}_k
+\end{equation}
+Non-parametric paired error distributions are evaluated via the Wilcoxon signed-rank test with continuity correction, tie adjustments, and Moving-Block Bootstrap (MBB, $B=2,000$, block length $b=7$ days) empirical sampling:
+\begin{equation}
+W^+ = \sum_{t=1}^{N_r} \mathbb{I}(d_t > 0) \cdot R_t, \quad z = \frac{W^+ - \frac{N_r(N_r+1)}{4} - 0.5 \cdot \text{sgn}\left(W^+ - \frac{N_r(N_r+1)}{4}\right)}{\sqrt{\frac{N_r(N_r+1)(2N_r+1) - \frac{1}{2}\sum_j t_j(t_j^2 - 1)}{24}}}
+\end{equation}
+\begin{equation}
+p_{\text{MBB}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(\bar{d}^{*(b)} \le 0)
+\end{equation}
+To control the family-wise error rate (FWER) across all $M$ model comparisons, raw p-values are adjusted using the Holm-Bonferroni step-down protocol:
+\begin{equation}
+p_{(i)}^{\text{adj}} = \min\left(1, \, \max_{j \le i} \left( (M - j + 1) p_{(j)} \right)\right), \quad p_{(1)} \le p_{(2)} \le \dots \le p_{(M)}
+\end{equation}
+A complete systematic inventory of Equations (1)--(29), parameter domains, units, and source code implementations is summarized in Table~\ref{tab:equations_summary_all}.
+
+\input{../results/table_equations_summary.tex}
 
 \section*{Results}
 Multi-model benchmark evaluations across 5 international basins and 5 random seeds ($N=25$ evaluations per model) are detailed in Table 6. Autoregressive linear and Ridge baselines attain high point NSE during baseflow ($0.959 \pm 0.040$), while HydroRAG achieves cross-basin mean $\text{NSE} = 0.943 \pm 0.039$, $\text{KGE} = 0.917 \pm 0.077$, $\text{RMSE} = 0.096 \pm 0.073$\,m, and competitive flood classification ($F_1 = 87.22\% \pm 18.72\%$). Wilcoxon signed-rank tests confirm significant error reductions over standard non-linear baselines across 3 to 5 catchments ($p_{\text{Holm}} < 0.05$).

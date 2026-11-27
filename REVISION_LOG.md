@@ -555,6 +555,17 @@
   - `scripts/generate_publication_figures.py`
   - `tests/test_publication_figures.py` (4 unit tests)
 
+### Entry 2026-11-27 15:45 - Mathematical Equations Audit & Publication Tables Suite (Prompt 22)
+- **Action**: Conducted an exhaustive, line-by-line mathematical audit of all Equations (1) through (29) in the HydroRAG manuscript and codebase. Formally replaced obsolete retrieval equations with Okapi BM25 and dense semantic fusion ($\lambda_r=0.40$), verified LayerNorm, LSTM hidden state dimensions ($d_h=64$), CM-TAF cross-attention ($d_k=32$), Huber loss ($\delta=0.25\sigma_y$), precipitation penalty, and peak crest loss. Repaired malformed delimiters and incomplete formulation in Equation 28 (Wilcoxon signed-rank test), integrating exact continuity correction ($0.5$), tie-handling adjustments, and the Moving-Block Bootstrap ($B=2,000, b=7\text{d}$) empirical formulation. Explicitly distinguished Modified KGE'-2012 (using CV ratio $\gamma = \text{CV}_{\text{sim}}/\text{CV}_{\text{obs}}$) from KGE-2009. Resolved swapped PINN and Temporal Transformer references in Table 1. Generated all 10 numerical tables directly from final output CSVs across LaTeX (`.tex`), Markdown (`.md`), and CSV (`.csv`) in `FINAL_TABLES/` (30 total files). Synchronized main manuscript LaTeX file with all 29 equations and table inputs. Expanded unit test suite from 97 to **103/103 passing tests**.
+- **Deliverables**:
+  - `EQUATION_VERIFICATION_MATRIX.csv` & `results/EQUATION_VERIFICATION_MATRIX.csv` (29 equations audited, 100% PASS)
+  - `FINAL_TABLES/` (30 files: Tables 1-10 in `.csv`, `.tex`, and `.md`)
+  - `results/table_equations_summary.tex` (Synchronized LaTeX table of all 29 equations)
+  - `manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex` (Updated with complete equations 1-29 and Table 4)
+  - `MATHEMATICAL_AUDIT.md` & `docs/MATHEMATICAL_AUDIT.md`
+  - `scripts/generate_equations_and_tables.py`
+  - `tests/test_mathematical_equations_and_tables.py` (6 unit tests, 100% pass)
+
 ---
 
 ## 3. Data Provenance & Integrity Record

@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.5pt}
+\caption{Operational Latency Benchmark Across 20 Pipeline Components ($N=1,000$ Timed Evaluations Following 100 Warmup Cycles on AMD Ryzen 7 PRO 5850U CPU).}
+\label{tab:operational_latency_table}
+\begin{tabular}{clcccccc}
+\hline
+\textbf{ID} & \textbf{Pipeline Component} & \textbf{Mean (ms)} & \textbf{Std (ms)} & \textbf{Median (ms)} & \textbf{P95 (ms)} & \textbf{Min (ms)} & \textbf{Max (ms)} \\
+\hline
+1 & Feature Preparation & 0.0441 & 0.0087 & 0.0421 & 0.0571 & 0.0311 & 0.1816 \\
+2 & Text Retrieval Cold Cache & 0.0362 & 0.0071 & 0.0348 & 0.0448 & 0.0231 & 0.1707 \\
+3 & Text Retrieval Warm Cache & 0.0010 & 0.0007 & 0.0009 & 0.0013 & 0.0006 & 0.0167 \\
+4 & Baseline OLS Linear & 0.0163 & 0.0045 & 0.0154 & 0.0220 & 0.0112 & 0.0793 \\
+5 & Baseline Ridge Regression & 0.4260 & 0.0608 & 0.4164 & 0.5331 & 0.3047 & 0.8969 \\
+6 & Baseline HistGradientBoosting & 2.1012 & 0.8457 & 1.7047 & 3.7608 & 1.1523 & 10.3054 \\
+7 & Baseline ExtraTrees & 10.4750 & 0.9235 & 10.3418 & 11.8344 & 7.2029 & 24.1942 \\
+8 & Baseline DeepMLP PyTorch & 0.3314 & 0.2615 & 0.3224 & 0.4113 & 0.1956 & 8.4215 \\
+9 & Baseline Kratzert LSTM & 0.8537 & 0.5665 & 0.7878 & 1.0761 & 0.5418 & 16.7209 \\
+10 & HydroRAG Core Neural Model & 0.8420 & 0.2251 & 0.7749 & 1.1569 & 0.5793 & 4.2861 \\
+11 & MultiModel Ensemble Weighting & 0.0015 & 0.0009 & 0.0014 & 0.0017 & 0.0010 & 0.0211 \\
+12 & Conformal Interval Fixed & 0.0012 & 0.0011 & 0.0011 & 0.0014 & 0.0006 & 0.0218 \\
+13 & Conformal Adaptive ACI Update & 0.0486 & 0.0112 & 0.0466 & 0.0620 & 0.0362 & 0.2775 \\
+14 & Postprocessing Physical & 0.0030 & 0.0013 & 0.0028 & 0.0035 & 0.0021 & 0.0241 \\
+15 & Alert Tier Classification & 0.0018 & 0.0007 & 0.0017 & 0.0021 & 0.0011 & 0.0228 \\
+16 & Bulletin Synthesis English & 0.0159 & 0.0029 & 0.0155 & 0.0181 & 0.0117 & 0.0506 \\
+17 & Bulletin Synthesis Multilingual 5Lang & 0.0326 & 0.0052 & 0.0316 & 0.0380 & 0.0218 & 0.0948 \\
+18 & End to End Warning Cycle WarmCache & 0.9589 & 0.2345 & 0.8895 & 1.2921 & 0.6752 & 4.4523 \\
+19 & End to End Warning Cycle ColdCache & 0.9941 & 0.2353 & 0.9241 & 1.3322 & 0.7084 & 4.4875 \\
+20 & Full Multilingual Disaster Cycle & 0.9916 & 0.2356 & 0.9213 & 1.3268 & 0.6970 & 4.4858 \\
+\hline
+\end{tabular}
+\end{table*}

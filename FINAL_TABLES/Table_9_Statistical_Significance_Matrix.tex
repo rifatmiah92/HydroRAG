@@ -1,0 +1,40 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Formal Hypothesis Testing Matrix: Diebold-Mariano ($DM^*$), Moving-Block Bootstrap Wilcoxon ($p_{\text{MBB}}$), Holm-Bonferroni FWER Correction, and Effect Sizes.}
+\label{tab:statistical_significance_matrix}
+\begin{tabular}{lcccccccl}
+\hline
+\textbf{Pairwise Comparison} & \textbf{Stratum} & \textbf{$DM^*$ Stat} & \textbf{DM $p_{\text{Holm}}$} & \textbf{MBB $p_{\text{Holm}}$} & \textbf{Wilcoxon $p_{\text{Holm}}$} & \textbf{Cohen's $d_z$} & \textbf{Cliff's $\delta$} & \textbf{ROPE Class} \\
+\hline
+HydroRAG vs 00-A. Persistence (Lag-1) & Primary Observational Streamflow Family (03049500 & 09114500) & +4.30 & 2.35e-04 & 0.00e+00 & 3.32e-20 & +0.35 & +0.10 & Practically \\
+HydroRAG vs 00-B. Seasonal-Naive (365d) & Primary Observational Streamflow Family (03049500 & 09114500) & +3.23 & 0.0104 & 0.00e+00 & 1.87e-87 & +0.49 & +0.42 & Practically \\
+HydroRAG vs 00-C. Autoregressive Hydrometry (AR-Stage / AR-Q) & Primary Observational Streamflow Family (03049500 & 09114500) & +2.27 & 0.0934 & 0.0120 & 1.04e-04 & +0.13 & +0.04 & Indeterminate \\
+HydroRAG vs 01. Linear Regression (OLS) & Primary Observational Streamflow Family (03049500 & 09114500) & +3.46 & 0.0057 & 0.0070 & 1.04e-04 & +0.21 & +0.05 & Indeterminate \\
+HydroRAG vs 02. ElasticNet Regularized (EN) & Primary Observational Streamflow Family (03049500 & 09114500) & +4.32 & 2.33e-04 & 0.00e+00 & 2.27e-22 & +0.32 & +0.15 & Practically \\
+HydroRAG vs 03. Ridge Regression (L2) & Primary Observational Streamflow Family (03049500 & 09114500) & +3.43 & 0.0058 & 0.0070 & 1.04e-04 & +0.22 & +0.06 & Indeterminate \\
+HydroRAG vs 04. Support Vector Regression (SVR-RBF) & Primary Observational Streamflow Family (03049500 & 09114500) & +2.60 & 0.0481 & 0.0150 & 3.08e-14 & +0.20 & +0.12 & Indeterminate \\
+HydroRAG vs 05. K-Nearest Neighbors (KNN) & Primary Observational Streamflow Family (03049500 & 09114500) & +4.11 & 4.81e-04 & 0.00e+00 & 7.29e-45 & +0.40 & +0.27 & Practically \\
+HydroRAG vs 06. Multi-Layer Perceptron (Deep MLP) & Primary Observational Streamflow Family (03049500 & 09114500) & +0.43 & 0.6679 & 0.6650 & 0.0442 & +0.00 & +0.06 & Practically \\
+HydroRAG vs 07. Extra Trees Ensemble (ET) & Primary Observational Streamflow Family (03049500 & 09114500) & +1.49 & 0.2749 & 0.2700 & 2.49e-10 & +0.14 & +0.07 & Practically \\
+HydroRAG vs 08. Random Forest Regressor (RF) & Primary Observational Streamflow Family (03049500 & 09114500) & +2.83 & 0.0333 & 0.00e+00 & 2.49e-10 & +0.14 & +0.05 & Indeterminate \\
+HydroRAG vs 09. Histogram Gradient Boosting (HGB) & Primary Observational Streamflow Family (03049500 & 09114500) & +2.19 & 0.0934 & 0.0070 & 0.0013 & +0.15 & +0.02 & Indeterminate \\
+HydroRAG vs 10. Kratzert-style Hydrological LSTM & Primary Observational Streamflow Family (03049500 & 09114500) & +2.73 & 0.0386 & 0.00e+00 & 4.51e-22 & +0.25 & +0.14 & Practically \\
+HydroRAG vs 00-A. Persistence (Lag-1) & International Catchment River Stage Family (5 Catchments) & +2.10 & 0.3573 & 0.2640 & 2.39e-76 & +0.32 & +0.31 & Indeterminate \\
+HydroRAG vs 00-B. Seasonal-Naive (365d) & International Catchment River Stage Family (5 Catchments) & +5.93 & 4.82e-08 & 0.00e+00 & 4.03e-245 & +0.76 & +0.77 & Practically \\
+HydroRAG vs 00-C. Autoregressive Hydrometry (AR-Stage / AR-Q) & International Catchment River Stage Family (5 Catchments) & -1.55 & 0.6471 & 0.4590 & 0.0065 & -0.07 & +0.02 & Indeterminate \\
+HydroRAG vs 01. Linear Regression (OLS) & International Catchment River Stage Family (5 Catchments) & -1.67 & 0.6471 & 0.0480 & 0.5227 & -0.11 & -0.01 & Indeterminate \\
+HydroRAG vs 02. ElasticNet Regularized (EN) & International Catchment River Stage Family (5 Catchments) & -0.83 & 0.6471 & 0.7360 & 4.62e-12 & +0.06 & +0.09 & Indeterminate \\
+HydroRAG vs 03. Ridge Regression (L2) & International Catchment River Stage Family (5 Catchments) & -1.67 & 0.6471 & 0.0280 & 0.5227 & -0.11 & -0.02 & Indeterminate \\
+HydroRAG vs 04. Support Vector Regression (SVR-RBF) & International Catchment River Stage Family (5 Catchments) & +2.03 & 0.3833 & 0.00e+00 & 1.52e-46 & +0.24 & +0.17 & Indeterminate \\
+HydroRAG vs 05. K-Nearest Neighbors (KNN) & International Catchment River Stage Family (5 Catchments) & +4.72 & 3.14e-05 & 0.00e+00 & 1.18e-99 & +0.48 & +0.30 & Practically \\
+HydroRAG vs 06. Multi-Layer Perceptron (Deep MLP) & International Catchment River Stage Family (5 Catchments) & -1.07 & 0.6471 & 0.7360 & 3.68e-13 & +0.03 & +0.08 & Indeterminate \\
+HydroRAG vs 07. Extra Trees Ensemble (ET) & International Catchment River Stage Family (5 Catchments) & +1.61 & 0.6471 & 0.0650 & 0.0033 & +0.07 & +0.01 & Practically \\
+HydroRAG vs 08. Random Forest Regressor (RF) & International Catchment River Stage Family (5 Catchments) & +1.77 & 0.6135 & 0.00e+00 & 8.76e-08 & +0.11 & +0.03 & Practically \\
+HydroRAG vs 09. Histogram Gradient Boosting (HGB) & International Catchment River Stage Family (5 Catchments) & +1.68 & 0.6471 & 0.0080 & 4.11e-09 & +0.10 & +0.03 & Practically \\
+HydroRAG vs 10. Kratzert-style Hydrological LSTM & International Catchment River Stage Family (5 Catchments) & +2.78 & 0.0612 & 0.00e+00 & 2.78e-18 & +0.25 & +0.09 & Indeterminate \\
+\hline
+\end{tabular}
+\end{table*}

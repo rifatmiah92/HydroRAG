@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4.0pt}
+\caption{Conformal Prediction Uncertainty Evaluation: Empirical Coverage, Efficiency, and Conditional Regime Coverage across Fixed Split Conformal and Adaptive Conformal Inference (ACI).}
+\label{tab:conformal_coverage_results}
+\begin{tabular}{llcccccc}
+\hline
+\textbf{Model} & \textbf{Mode} & \textbf{Nominal} & \textbf{Empirical Cov\%} & \textbf{Width (m)} & \textbf{Winkler Score} & \textbf{Baseflow Cov\%} & \textbf{Peak Flow Cov\%} \\
+\hline
+HydroRAG & Adaptive & 90% & 90.09\% & 0.215 & 0.288 & 90.0\% & 89.2\% \\
+HydroRAG & Fixed & 90% & 94.01\% & 0.346 & 0.434 & 95.2\% & 85.4\% \\
+HydroRAG & Adaptive & 95% & 95.05\% & 0.283 & 0.378 & 95.2\% & 92.7\% \\
+HydroRAG & Fixed & 95% & 97.31\% & 0.428 & 0.535 & 98.4\% & 89.1\% \\
+LSTM & Adaptive & 90% & 88.99\% & 0.228 & 0.405 & 89.7\% & 82.0\% \\
+LSTM & Fixed & 90% & 86.61\% & 0.203 & 0.558 & 89.3\% & 68.0\% \\
+LSTM & Adaptive & 95% & 94.07\% & 0.302 & 0.555 & 95.2\% & 85.1\% \\
+LSTM & Fixed & 95% & 93.33\% & 0.293 & 0.784 & 95.4\% & 77.0\% \\
+Numerical_Ensemble & Adaptive & 90% & 90.34\% & 0.225 & 0.310 & 90.1\% & 91.0\% \\
+Numerical_Ensemble & Fixed & 90% & 94.56\% & 0.425 & 0.505 & 95.9\% & 84.9\% \\
+Numerical_Ensemble & Adaptive & 95% & 95.17\% & 0.308 & 0.399 & 95.2\% & 93.5\% \\
+Numerical_Ensemble & Fixed & 95% & 97.49\% & 0.530 & 0.608 & 98.5\% & 90.3\% \\
+Persistence & Adaptive & 90% & 88.32\% & 0.331 & 0.507 & 89.1\% & 87.2\% \\
+Persistence & Fixed & 90% & 80.37\% & 0.246 & 0.641 & 84.3\% & 71.6\% \\
+Persistence & Adaptive & 95% & 92.60\% & 0.370 & 0.628 & 93.7\% & 89.3\% \\
+Persistence & Fixed & 95% & 88.38\% & 0.317 & 0.866 & 91.5\% & 80.3\% \\
+Ridge & Adaptive & 90% & 91.07\% & 0.180 & 0.240 & 91.3\% & 92.3\% \\
+Ridge & Fixed & 90% & 94.31\% & 0.203 & 0.242 & 94.7\% & 93.6\% \\
+Ridge & Adaptive & 95% & 96.21\% & 0.232 & 0.292 & 96.2\% & 96.6\% \\
+Ridge & Fixed & 95% & 98.59\% & 0.293 & 0.320 & 98.7\% & 97.7\% \\
+\hline
+\end{tabular}
+\end{table*}
