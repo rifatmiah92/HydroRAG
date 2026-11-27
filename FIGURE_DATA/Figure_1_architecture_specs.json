@@ -1,0 +1,44 @@
+{
+  "figure": "Figure 1",
+  "title": "Dual-Stream Multimodal Architecture & Early Warning Pipeline",
+  "telemetry_features": 36,
+  "lookback_timesteps": 30,
+  "lstm_hidden_dim": 64,
+  "text_corpus_documents": 25,
+  "text_embedding_model": "all-MiniLM-L6-v2 (d_e=384)",
+  "bm25_dense_fusion_weight_lambda_r": 0.4,
+  "text_projection_dim": 64,
+  "attention_key_dim": 32,
+  "attention_query_dim": 32,
+  "attention_value_dim": 64,
+  "attention_heads": 1,
+  "gating_mechanism": "scalar_gamma",
+  "training_loss": {
+    "primary": "Huber (delta=0.25 dimensionless std)",
+    "regularizer_1": "Rainfall-conditioned underprediction penalty (P > 25 mm/d)",
+    "regularizer_2": "Peak crest underprediction penalty (y > 85th percentile)"
+  },
+  "operational_inference": {
+    "convex_ensemble_weights": {
+      "HGB": 0.4,
+      "ET": 0.3,
+      "HydroRAG": 0.2,
+      "MLP": 0.1
+    },
+    "hydraulic_guardrails": "Non-negativity clamp and maximum historical rating limit",
+    "conformal_calibration": "Adaptive Conformal Inference (ACI) at 90% and 95% nominal confidence",
+    "alert_tiers": {
+      "Green": "<= y75",
+      "Yellow": "y75 to y85",
+      "Orange": "y85 to y95",
+      "Red": "> y95"
+    },
+    "bulletin_languages": [
+      "English",
+      "Spanish",
+      "German",
+      "Bengali",
+      "Portuguese"
+    ]
+  }
+}

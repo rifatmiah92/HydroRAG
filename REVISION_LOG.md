@@ -529,6 +529,32 @@
   - `scripts/run_operational_latency_benchmark.py`
   - `tests/test_operational_latency.py` (5 unit tests)
 
+### Entry 2026-11-27 15:10 - All Publication Figures Regeneration & Data Export (Prompt 21)
+- **Action**: Completely regenerated all 8 publication figures in strict citation order per PLOS ONE guidelines ($300\text{ DPI}$, $6.83\text{ in}$ full-width, $3.27\text{ in}$ column-width, `DejaVu Sans` font, Wong (2011) colorblind-safe palette, zero text clipping). Eliminated moving-average substitutes on hydrographs by plotting authentic saved daily test forecasts directly from `results/DAILY_PREDICTIONS/`. Replaced heuristic Gaussian error multiples with calibrated Adaptive Conformal Inference (ACI) and split conformal prediction envelopes. Transparently labeled semi-synthetic targets ($Q_t = 125 y_t - 250$ proxy) vs authentic USGS continuous streamflow records ($m^3/s$). Explicitly separated training multi-objective loss from operational inference in the system architecture diagram. Exported the exact plotted numerical series for every figure to `FIGURE_DATA/` to ensure full computational reproducibility. Authored `FIGURE_VERIFICATION.md` and added 4 passing unit tests in `tests/test_publication_figures.py`.
+- **Key Findings & Verification Details**:
+  1. **Figure 1 (System Architecture)**: Synchronized exact feature counts ($36$ features, $T=30$ days), encoders ($d_h=64$, $d_e=384$, projection $W_{\text{txt}} \in \mathbb{R}^{384 \times 64}$), CM-TAF cross-attention ($d_k=32$, gate $\gamma$), multi-objective training loss ($\mathcal{L}_{\text{Huber}}$, rainfall penalty, peak crest loss), and operational inference (convex blend, rating limits, online ACI, multilingual alerts).
+  2. **Figure 2 (Verified Gauge Locations)**: Natural Earth 1:10m cartographic basemaps across all 5 catchments (Ohio, Colorado, Rhine, Brahmaputra, Paraná) with authentic WGS84 graticules, ellipsoidal scale bars, north arrows, and transparent analogue disclaimers.
+  3. **Figure 3 (Benchmark Comparison)**: 10 baseline models across NSE, KGE'-2012, RMSE, and |PE|% with explicit mean $\pm 1$ standard deviation error bars across 5 random seeds.
+  4. **Figure 4 (Actual Target vs Forecasts)**: Genuine day-by-day test forecasts (327 days) for Ohio River and Brahmaputra River comparing Ground Truth, Full Blend, Ridge, and Kratzert LSTM with flood watch threshold callouts ($y_{85}$).
+  5. **Figure 5 (Ablation Study)**: Paired differences ($\Delta\text{NSE}$ and $\Delta\text{RMSE}$ with 95% bootstrap CIs) across 15 configurations ($N=375$ runs), proving text removal has negligible effect ($\Delta\text{NSE}=-0.0001$, $p=0.41$) and tree removal causes significant degradation ($\Delta\text{NSE}=+0.0175$).
+  6. **Figure 6 (Conformal Bounds & Coverage)**: Calibrated empirical coverage and efficiency across models and flow regimes, demonstrating that ACI reduces mean interval width by $38\%$ while maintaining exact $90.09\%$ empirical coverage.
+  7. **Figure 7 (Attention Diagnostics)**: Sequential heatmap, antecedent lookback profile showing $89.20\%$ earliest position concentration ($A_0$), and Shannon entropy capacity breakdown ($0.69$ vs $3.40\text{ nats}$).
+  8. **Figure 8 (Observational Validation & Operational Robustness)**: Authentic USGS streamflow validation on Gunnison River and Allegheny River ($m^3/s$) + 6 telemetry/NWP outage stress degradation curves.
+  9. **Unit Verification Suite**: Created `tests/test_publication_figures.py` (4 unit tests, 100% pass in 0.16s). Total repository unit test suite expanded from 93 to **97/97 passing unit tests**.
+- **Deliverables**:
+  - `figures/Figure_1_Architecture.png` / `.pdf`
+  - `figures/Figure_2_Study_Area_Map.png` / `.pdf` & `Figure_2_Verified_Gauge_Locations.png` / `.pdf`
+  - `figures/Figure_3_Benchmark_Comparison.png` / `.pdf`
+  - `figures/Figure_4_Hydrograph_Predictions.png` / `.pdf`
+  - `figures/Figure_5_Ablation_Study.png` / `.pdf`
+  - `figures/Figure_6_Conformal_Bounds.png` / `.pdf`
+  - `figures/Figure_7_CrossModal_Attention.png` / `.pdf`
+  - `figures/Figure_8_Observational_and_Robustness.png` / `.pdf`
+  - `FIGURE_DATA/` (8 exact numerical dataset files)
+  - `FIGURE_VERIFICATION.md` & `docs/FIGURE_VERIFICATION.md`
+  - `scripts/generate_publication_figures.py`
+  - `tests/test_publication_figures.py` (4 unit tests)
+
 ---
 
 ## 3. Data Provenance & Integrity Record

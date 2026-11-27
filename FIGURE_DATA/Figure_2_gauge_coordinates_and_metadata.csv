@@ -1,0 +1,6 @@
+Panel,Basin,Station_ID,Location,Latitude,Longitude,Elevation_m,Drainage_Area_km2,Source_Agency,Analogue_Role
+(a),Ohio River Basin,USGS 03049500,"Allegheny River at Natrona/Franklin, PA, USA",40.6148,-79.7159,228.6,29630,USGS NWIS,Temperate mixed forest / snowmelt-rain crest analogue
+(b),Colorado River Basin,USGS 09114500,"Gunnison River near Gunnison/Grand Jct, CO, USA",38.5447,-106.9406,2347.0,10160,USGS NWIS,Semi-arid alpine / snowpack runoff analogue
+(c),Upper Rhine Basin,FOEN 2289,"Rhine at Basel Rheinhalle, Switzerland / Germany",47.5596,7.6186,247.0,35900,FOEN / BAFU,Central European pluvial-nival transition analogue
+(d),Brahmaputra River Basin,BWDB SW46.9,"Bahadurabad Transit Point, Bangladesh",25.1049,89.7011,19.5,580000,BWDB FFWC,Subtropical high-discharge monsoon inflow analogue
+(e),Upper Paraná River Basin,ANA 64843000,"Paraná at Guaíra (upstream Itaipu), Brazil / Paraguay",-24.0667,-54.25,220.0,820000,ANA / CEMADEN,Tropical cratonic South American basin analogue

@@ -1,0 +1,43 @@
+Scenario_ID,Model,Delta_NSE_vs_Clean
+SCEN_01_Clean_Baseline,Extra Trees,0.0
+SCEN_01_Clean_Baseline,Full HydroRAG Pipeline,0.0
+SCEN_01_Clean_Baseline,HistGradientBoosting,0.0
+SCEN_01_Clean_Baseline,Kratzert LSTM,0.0
+SCEN_01_Clean_Baseline,Numerical-Only Ensemble,0.0
+SCEN_01_Clean_Baseline,Persistence,0.0
+SCEN_01_Clean_Baseline,Ridge Regression,0.0
+SCEN_02_Telemetry_Gap_3d,Extra Trees,-0.00135537074689667
+SCEN_02_Telemetry_Gap_3d,Full HydroRAG Pipeline,-0.0005897099300821955
+SCEN_02_Telemetry_Gap_3d,HistGradientBoosting,-3.33102433996186e-05
+SCEN_02_Telemetry_Gap_3d,Kratzert LSTM,-0.0008427291310686869
+SCEN_02_Telemetry_Gap_3d,Numerical-Only Ensemble,-0.0001953208689770225
+SCEN_02_Telemetry_Gap_3d,Persistence,-0.0004056235459278357
+SCEN_02_Telemetry_Gap_3d,Ridge Regression,-0.0005839402641208492
+SCEN_03_Telemetry_Gap_7d,Extra Trees,-0.003640755653269553
+SCEN_03_Telemetry_Gap_7d,Full HydroRAG Pipeline,-0.001690221559156784
+SCEN_03_Telemetry_Gap_7d,HistGradientBoosting,-0.00036658175012711195
+SCEN_03_Telemetry_Gap_7d,Kratzert LSTM,-0.0024048429425008954
+SCEN_03_Telemetry_Gap_7d,Numerical-Only Ensemble,-0.001337299573270312
+SCEN_03_Telemetry_Gap_7d,Persistence,-0.002528968814384802
+SCEN_03_Telemetry_Gap_7d,Ridge Regression,-0.0020092322088844767
+SCEN_04_NWP_Met_Dropout,Extra Trees,-0.003706621535581624
+SCEN_04_NWP_Met_Dropout,Full HydroRAG Pipeline,-0.011585972745835551
+SCEN_04_NWP_Met_Dropout,HistGradientBoosting,-0.006169120285769151
+SCEN_04_NWP_Met_Dropout,Kratzert LSTM,-0.06649430956045446
+SCEN_04_NWP_Met_Dropout,Numerical-Only Ensemble,-0.01296160852104471
+SCEN_04_NWP_Met_Dropout,Persistence,0.0
+SCEN_04_NWP_Met_Dropout,Ridge Regression,-0.030657385329432043
+SCEN_05_Text_Advisory_Loss,Extra Trees,0.0
+SCEN_05_Text_Advisory_Loss,Full HydroRAG Pipeline,-8.247609984657344e-06
+SCEN_05_Text_Advisory_Loss,HistGradientBoosting,0.0
+SCEN_05_Text_Advisory_Loss,Kratzert LSTM,0.0
+SCEN_05_Text_Advisory_Loss,Numerical-Only Ensemble,0.0
+SCEN_05_Text_Advisory_Loss,Persistence,0.0
+SCEN_05_Text_Advisory_Loss,Ridge Regression,0.0
+SCEN_06_Compound_Telemetry_Text,Extra Trees,-0.00022320879428014973
+SCEN_06_Compound_Telemetry_Text,Full HydroRAG Pipeline,-0.00017154046081766517
+SCEN_06_Compound_Telemetry_Text,HistGradientBoosting,-0.00022131060089956023
+SCEN_06_Compound_Telemetry_Text,Kratzert LSTM,-0.0008427291310686869
+SCEN_06_Compound_Telemetry_Text,Numerical-Only Ensemble,-0.0001953208689770225
+SCEN_06_Compound_Telemetry_Text,Persistence,-0.0004056235459278357
+SCEN_06_Compound_Telemetry_Text,Ridge Regression,-0.00011449128401788133
