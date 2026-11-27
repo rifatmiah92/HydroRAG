@@ -613,6 +613,14 @@
   10. `tests/test_reproducibility_and_repository.py` (8 unit tests, 100% passing).
   11. Total repository unit test suite: **129/129 passing tests** across 21 test suites.
 
+### Entry 2026-11-27 20:25 - Strict Independent Reviewer Audit (Prompt 27)
+- **Action**: Conducted an exhaustive, adversarial forensic audit acting as an independent critical Q1 reviewer in hydrology, machine learning, applied mathematics, time-series forecasting, and statistics. Evaluated the complete codebase and manuscript across 16 core peer-review dimensions: novelty & gap, data provenance & rating curves, physical assumptions & monotonicity, mathematical rigor across Equations 1–29, gradient bounds and numerical stability, temporal leakage and look-ahead bias, baseline fairness and autoregressive dominance, hyperparameter tuning and split isolation, ablation dynamics and attention collapse, statistical testing with autocorrelation control, conformal prediction validity and ACI dynamics, real-world observational streamflow validation on USGS gauges, numerical float consistency across all 8 publication tables, citation integrity and DOI verification, reproducibility and repository packaging, and PLOS ONE editorial submission compliance. Recalculated representative metrics from 160,230 operational daily predictions (HydroRAG mean NSE = 0.9616 $\pm$ 0.0238, KGE' = 0.9329, Ridge NSE = 0.9671 $\pm$ 0.0310, persistence NSE = 0.9176 $\pm$ 0.0452; static conformal flood crest coverage 74.8% vs ACI 90.09% $\pm$ 0.88%). Verified all 6 foundational negative findings. Cataloged 16 audited issues in `FINAL_UNRESOLVED_ISSUES.csv` (15 resolved in v9, 1 pending human author action). Issued final simulated peer review recommendation: **READY FOR PROFESSOR REVIEW (Subject to Author Portal Declarations)**. Delivered `INDEPENDENT_REVIEW_REPORT.md`, `FINAL_UNRESOLVED_ISSUES.csv`, and 7 unit tests in `tests/test_independent_reviewer_audit.py`. Total repository unit test suite expanded from 129 to **136/136 passing tests** across 22 test modules.
+- **Deliverables & Artifacts**:
+  1. `INDEPENDENT_REVIEW_REPORT.md` (comprehensive 8-section Q1 peer review report, synchronized to root, `HydroRAG_v9/`, and `HydroRAG_v9/docs/`).
+  2. `FINAL_UNRESOLVED_ISSUES.csv` (16-dimension forensic audit issue matrix with severity, location, code line, evidence, scientific consequence, correction, and verification, synchronized across 3 locations).
+  3. `tests/test_independent_reviewer_audit.py` (7 unit tests, 100% passing).
+  4. Total repository unit test suite: **136/136 passing tests** across 22 test suites.
+
 ---
 
 ## 3. Data Provenance & Integrity Record
