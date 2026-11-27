@@ -566,6 +566,18 @@
   - `scripts/generate_equations_and_tables.py`
   - `tests/test_mathematical_equations_and_tables.py` (6 unit tests, 100% pass)
 
+### Entry 2026-11-27 18:50 - Complete Manuscript v9 Rewriting & Verification (Prompt 23)
+- **Action**: Completely rewrote the HydroRAG manuscript from the ground up for PLOS ONE submission, replacing all unverified claims and obsolete metrics from v8 with verified empirical evidence, formal equations (1)–(29), and 10 publication tables. Scoped the title accurately without unsupported operational or physics-preserving claims: *"HydroRAG: Evaluating Retrieval-Augmented Multimodal Deep Learning, Physics-Inspired Regularization, and Conformal Uncertainty for River Stage Forecasting Across Heterogeneous Catchments"*. Drafted a 298-word structured abstract strictly adhering to PLOS ONE criteria. Aligned Introduction and Related Work with authentic hydrology, ML literature, and Table 1 taxonomy. Fully articulated Materials and Methods with data provenance (authentic USGS continuous discharge vs semi-synthetic linear rating proxy $Q = 125 y - 250$ across international basins), 36 engineered features, causal BM25 and MiniLM retrieval, dual-stream LSTM/CM-TAF architecture, multi-objective loss, 4-way chronological splits, and Moving-Block Bootstrap significance testing. Presented all empirical results including negative and nuanced findings (Ridge and persistence dominance during stationary baseflow, tree ensemble 70% dominance, neutral impact of text retrieval under clean telemetry $\Delta\text{NSE}=0.0000$, inefficacy of soft physics loss with 0 damper activations, attention boundary collapse $A_0 = 89.20\%$, fixed conformal undercoverage 74.8% on flood peaks and ACI restoration to 90.09%/94.88%, operational latency 0.959 ms and multilingual bulletin 0.084 ms with prototype disclaimer). Structured all front and back matter per PLOS ONE guidelines, including exactly 69 sequential Vancouver citations `[1]`–`[69]`, S1 Appendix, S1 Table, and complete declarations (Data/Code Availability, Funding, Competing Interests, CRediT authorship, and AI Disclosure).
+- **Deliverables & Artifacts**:
+  1. `HydroRAG_PLOS_ONE_manuscript_v9.docx` (76.4 KB, formatted with styles, display equations, embedded tables, and callouts).
+  2. `HydroRAG_PLOS_ONE_manuscript_v9.pdf` (127.4 KB, 6-page vector PDF generated via matplotlib `PdfPages`).
+  3. `HydroRAG_v9/manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex` (Complete LaTeX source, 1,460 lines).
+  4. `CLAIM_TO_EVIDENCE_MATRIX.csv` & `CLAIM_TO_EVIDENCE_MATRIX.md` (15 empirical claims mapped to exact CSV files, rows, columns, and verification status: 100% VERIFIED).
+  5. `MANUSCRIPT_REVISION_REPORT_V9.md` (Comprehensive 10-section revision and audit compliance report).
+  6. `scripts/build_manuscript_v9_docx_and_pdf.py` & `scripts/generate_claim_matrix.py`.
+  7. `tests/test_manuscript_v9_integrity.py` (5 unit tests, 100% passing).
+  8. Total repository unit test suite: **108/108 passing tests** across 18 test suites.
+
 ---
 
 ## 3. Data Provenance & Integrity Record

@@ -58,7 +58,7 @@
 ---
 
 ## Phase 5: Manuscript v9 Delivery (PLOS ONE Ready)
-- [ ] **5.1 PLOS ONE Structure Compliance**: Ensure Title, Abstract, Introduction, Materials and Methods, Results, Discussion, Conclusion, Supporting Information, References.
-- [ ] **5.2 Bibliography & Citation Integrity**: Verify 69 sequential Vancouver bracketed citations `[1]`-`[69]` with zero gaps, missing numbers, or uncited references.
-- [ ] **5.3 Word DOCX & LaTeX Synchronization**: Build synchronized `HydroRAG_PLOS_ONE_manuscript_v9.docx` and `HydroRAG_PLOS_ONE_manuscript_v9.tex`.
-- [ ] **5.4 Final Independent Verification Report**: Run automated verification suite to generate final pass report.
+- [x] **5.1 PLOS ONE Structure Compliance**: Ensure Title, Abstract, Introduction, Materials and Methods, Results, Discussion, Conclusion, Supporting Information, References.
+- [x] **5.2 Bibliography & Citation Integrity**: Verify 69 sequential Vancouver bracketed citations `[1]`-`[69]` with zero gaps, missing numbers, or uncited references.
+- [x] **5.3 Word DOCX & LaTeX Synchronization**: Build synchronized `HydroRAG_PLOS_ONE_manuscript_v9.docx`, `HydroRAG_PLOS_ONE_manuscript_v9.pdf`, and `HydroRAG_PLOS_ONE_manuscript_v9.tex`.
+- [x] **5.4 Final Independent Verification Report & Claim-to-Evidence Matrix (Prompt 23)**: Mapped 15 core empirical claims to exact CSV rows in `CLAIM_TO_EVIDENCE_MATRIX.csv`, produced `MANUSCRIPT_REVISION_REPORT_V9.md`, verified 108/108 passing unit tests across 18 test suites.
