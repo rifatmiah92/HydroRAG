@@ -187,7 +187,7 @@ def build_docx_manuscript(docx_path):
 
     p_aff = doc.add_paragraph()
     p_aff.paragraph_format.space_after = Pt(4)
-    r_aff = p_aff.add_run("1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n* Corresponding author: corresponding.author@domain.edu")
+    r_aff = p_aff.add_run("1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n* Corresponding author: corresponding.author@domain.edu [Author Confirmation Required: Verify institutional email and authenticate ORCID iD upon portal submission]")
     r_aff.font.name = "Arial"
     r_aff.font.size = Pt(9)
     r_aff.font.italic = True
@@ -205,31 +205,25 @@ def build_docx_manuscript(docx_path):
         "Operational river stage forecasting across data-sparse and transboundary basins requires balancing "
         "predictive accuracy, physical plausibility, and certified uncertainty quantification. While deep neural "
         "networks capture non-linear hydrological dynamics, conventional sequence models omit qualitative disaster "
-        "intelligence produced by emergency agencies and can produce uncalibrated forecasts during extreme crests. "
-        "Here, we present HydroRAG, a retrieval-augmented multimodal deep learning framework that couples 36 "
-        "domain-engineered hydro-meteorological telemetry features with causal disaster bulletins via hybrid Okapi "
-        "BM25 and dense semantic fusion (λ_r = 0.40). Multimodal representations are integrated through Cross-Modal "
-        "Temporal Attention Fusion (CM-TAF) alongside an auxiliary rainfall-conditioned loss penalty and split conformal "
-        "prediction. Multi-basin evaluation across five international river basins (Ohio, Colorado, Upper Rhine, "
-        "Brahmaputra, and Paraná) under a strict 4-way chronological zero-leakage partition (60.95% train, 13.94% "
-        "tuning, 12.60% calibration, 12.51% test across 5 random seeds; N=25 runs per model) reveals critical operational "
-        "trade-offs. Simple L2-regularized Ridge regression (NSE = 0.959 ± 0.040, RMSE = 0.067 ± 0.024 m) and lag-1 "
-        "persistence (NSE = 0.935 ± 0.064) achieve competitive or superior point skill during stationary baseflow regimes "
-        "due to dominant hydro-meteorological autocorrelation. In the convex multi-model ensemble, gradient-boosted trees "
-        "and randomized forests command 70% of the aggregate blending weight (HistGradientBoosting 40%, Extra Trees 30%, "
-        "HydroRAG 20%, Deep MLP 10%), with a matched purely numerical Kratzert LSTM baseline achieving equivalent skill "
-        "(NSE = 0.9436 vs 0.9408). Component ablations confirm that auxiliary precipitation loss and post-hoc continuity "
-        "damping provide zero measurable improvement on historical test skill (ΔNSE = 0.0000), with 0 test damper "
-        "activations because tributary routing delays naturally cause downstream stages to fall on 26.7% of heavy "
-        "rainfall days. Cross-modal attention exhibits structural boundary collapse to the earliest lookback position "
-        "(A_0 = 89.20% ± 22.90%) driven by static text embeddings and initial zero hidden states. Crucially, while "
-        "vanilla split conformal prediction undercovers extreme flood crests (74.8% coverage), online Adaptive Conformal "
-        "Inference (ACI) dynamically tracks non-stationary regimes, restoring exact nominal coverage (90.09% ± 0.88% at "
-        "90%; 94.88% ± 0.52% at 95%). On an AMD Ryzen 7 PRO 5850U CPU, the neural core executes in 0.842 ± 0.225 ms and "
-        "the complete warning cycle executes in 0.959 ms, generating multilingual bulletins in 5 languages in 0.084 ms. "
-        "HydroRAG provides a transparent, calibrated operational architecture pairing quantitative telemetry with "
-        "qualitative disaster situational context and certified distribution-free uncertainty intervals for disaster "
-        "management."
+        "intelligence and produce uncalibrated forecasts during extreme crests. Here, we present HydroRAG, a "
+        "retrieval-augmented multimodal deep learning framework that couples 36 engineered hydro-meteorological "
+        "telemetry features with causal disaster bulletins via hybrid Okapi BM25 and dense semantic fusion "
+        "(λ_r = 0.40), fused through Cross-Modal Temporal Attention Fusion (CM-TAF) alongside split conformal prediction. "
+        "Multi-basin evaluation across five international river basins (Ohio, Colorado, Upper Rhine, Brahmaputra, "
+        "Paraná) under a 4-way chronological zero-leakage partition (N=25 runs per model) reveals critical operational "
+        "trade-offs. L2-regularized Ridge regression achieves superior point skill during stationary baseflow "
+        "(NSE = 0.959 ± 0.040, RMSE = 0.067 ± 0.024 m) due to dominant lag-1 persistence (NSE = 0.935). In the convex "
+        "multi-model ensemble, tree-based models command 70% of aggregate blending weight, with a matched purely "
+        "numerical Kratzert LSTM baseline achieving equivalent skill (NSE = 0.9436 vs 0.9408). Component ablations "
+        "confirm that auxiliary precipitation loss and post-hoc continuity damping provide zero measurable accuracy "
+        "improvement (ΔNSE = 0.0000), with 0 test damper activations because tributary routing delays naturally cause "
+        "downstream stages to recede on 26.7% of heavy storm days. Cross-modal attention exhibits structural boundary "
+        "collapse to the earliest lookback position (A_0 = 89.20%). Crucially, while fixed split conformal prediction "
+        "undercovers extreme flood crests (74.8% coverage), online Adaptive Conformal Inference (ACI) dynamically tracks "
+        "non-stationary regimes, restoring exact nominal coverage (90.09% ± 0.88% at 90%; 94.88% ± 0.52% at 95%). On an "
+        "AMD Ryzen 7 PRO 5850U CPU, the neural core executes in 0.842 ms and the complete warning cycle executes in "
+        "0.959 ms, generating 5-language bulletins in 0.084 ms. HydroRAG establishes a transparent, calibrated operational "
+        "architecture for multi-basin disaster warning."
     )
     add_body_p(doc, abstract_text, space_after=10)
 
@@ -362,6 +356,8 @@ def build_docx_manuscript(docx_path):
     ))
 
     t2_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_2_Catchments_Attributes.csv"))
+    add_body_p(doc, "The geographic study area and hydrometric stations are illustrated in Fig 2.")
+    add_body_p(doc, "Fig 2. Geographic study area map and regional hydrometric analogue gauge locations. Five study catchments across four continents evaluated in the benchmark: Ohio River Basin (USGS 03049500), Upper Colorado Basin (USGS 09114500), Upper Rhine Basin (FOEN 2289), Brahmaputra Basin (BWDB SW46.9), and Upper Paraná Basin (ANA 64843000). Cartography generated from Natural Earth 1:10m vectors with calibrated scale bars and North arrows. Stations serve as regional hydro-climatic analogues.")
     insert_dataframe_as_table(doc, t2_df, "2. Physical Catchment Attributes, Hydrometric Telemetry Stations, and Hydroclimatic Analogue Classifications")
 
     add_heading_2(doc, "3.2 Daily Hydrological Feature Space")
@@ -402,6 +398,8 @@ def build_docx_manuscript(docx_path):
     add_equation_box(doc, "(12)", "A = softmax( Q K^T / sqrt(32) ) in R^{B x 30}")
     add_equation_box(doc, "(13)", "C = ∑ A_τ V_τ in R^{B x 64},    Z_fused = LayerNorm( h_T + γ C )")
     add_body_p(doc, "where γ = 0.50 modulates cross-modal residual contribution.")
+    add_body_p(doc, "The complete forecasting architecture is illustrated in Fig 1.")
+    add_body_p(doc, "Fig 1. HydroRAG dual-stream retrieval-augmented architecture overview. Schematic of the HydroRAG operational forecasting pipeline showing the 36-feature numerical telemetry processing stream, causal Okapi BM25 and dense semantic text retrieval from emergency disaster bulletins (λ_r = 0.40), Cross-Modal Temporal Attention Fusion (CM-TAF), physics-inspired multi-objective loss formulation, multi-model convex blending ensemble, and distribution-free conformal uncertainty intervals.")
 
     add_heading_2(doc, "3.5 Training Objective, Regularization, and Ensembling")
     add_body_p(doc, "The composite multi-objective loss balances accuracy, storm penalties, and extreme crest errors:")
@@ -470,6 +468,9 @@ def build_docx_manuscript(docx_path):
         "regressors (SVR NSE = 0.771, KNN NSE = 0.854)."
     ))
 
+    add_body_p(doc, "Comparative benchmark performance across architectures is illustrated in Fig 3, and representative out-of-sample forecast trajectories and observed hydrographs are compared in Fig 4.")
+    add_body_p(doc, "Fig 3. Multi-model empirical benchmark performance comparison across 10 models. Comparative evaluation across Nash-Sutcliffe Efficiency (NSE), Kling-Gupta Efficiency (KGE'-2012), Root Mean Squared Error (RMSE), and absolute Peak Percentage Error (|PE|%). Bars represent empirical mean across 5 river basins and 5 random seeds (N=25 runs per model); error bars denote ± 1 standard deviation.")
+    add_body_p(doc, "Fig 4. Actual river stage target versus HydroRAG and baseline model forecasts. Out-of-sample 327-day test hydrographs comparing observed stage targets, Full Ensemble predictions, Ridge regression, and Kratzert numerical LSTM across (A) Ohio River and (B) Brahmaputra River. Dashed horizontal line indicates the 85th percentile flood watch threshold (y_85). Plotted values represent genuine daily forecasts without moving-average smoothing; discharge targets reflect semi-synthetic linear rating proxies.")
     t5_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_5_Benchmark_Master_Results.csv"))
     insert_dataframe_as_table(doc, t5_df, "5. Global Benchmark Master Results Across Five International Basins and Five Random Seeds")
 
@@ -482,6 +483,9 @@ def build_docx_manuscript(docx_path):
         "p < 0.0001), establishing ensemble integration as the primary driver of accuracy gains over single-model deep networks."
     ))
 
+    add_body_p(doc, "Paired within-sample performance differences across the 15 ablation variants are visualized in Fig 5, and the diagnostic cross-modal attention concentration profile is depicted in Fig 7.")
+    add_body_p(doc, "Fig 5. Comprehensive ablation study across 15 architectural configurations. Paired within-sample performance differences (ΔNSE = NSE_Full - NSE_Variant and ΔRMSE) across 375 experimental runs (15 configurations × 5 basins × 5 seeds). Error bars indicate 95% non-parametric bootstrap confidence intervals. Removing text retrieval yields negligible change (ΔNSE = -0.0001), while removing tree-based models causes substantial skill degradation (ΔNSE = +0.0175).")
+    add_body_p(doc, "Fig 7. Cross-modal temporal attention weight distributions and diagnostic collapse profiles. (A) Cross-modal temporal attention heatmap over a 60-day window showing persistent column concentration at earliest sequence index t-29. (B) Mean attention weight profile across the 30-day lookback window with ± 1 SD envelope compared to the uniform baseline (1/30 = 3.33%). (C) Shannon entropy distribution confirming structural boundary collapse (0.69 nats vs 3.40 nats uniform capacity).")
     t6_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_6_Ablation_Study_Results.csv"))
     insert_dataframe_as_table(doc, t6_df, "6. Comprehensive Ablation Study Results Relative to Full HydroRAG Pipeline")
 
@@ -493,6 +497,8 @@ def build_docx_manuscript(docx_path):
         "interval width by 38%."
     ))
 
+    add_body_p(doc, "Prediction interval trajectories, coverage metrics, and interval widths are visualized in Fig 6.")
+    add_body_p(doc, "Fig 6. Conformal uncertainty interval coverage, width efficiency, and temporal trajectory. (A) Empirical coverage at nominal 90% and 95% levels for split conformal prediction and online Adaptive Conformal Inference (ACI). (B) Prediction interval width distributions across hydrological regimes. (C) 60-day out-of-sample temporal hydrograph showing dynamic interval adaptation during rising, peak, and receding flow regimes.")
     t7_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_7_Conformal_Prediction_Coverage.csv"))
     insert_dataframe_as_table(doc, t7_df, "7. Conformal Prediction Coverage and Interval Efficiency Across Hydrological Regimes")
 
@@ -533,6 +539,8 @@ def build_docx_manuscript(docx_path):
         "River (03049500), while Ridge regression dominated on the snowmelt-driven Gunnison River (09114500) with NSE = 0.9941 "
         "and peak error 0.72%, corroborating semi-synthetic benchmark findings."
     ))
+    add_body_p(doc, "Authentic USGS streamflow validation hydrographs and operational outage stress curves are shown in Fig 8.")
+    add_body_p(doc, "Fig 8. Authentic USGS streamflow validation and operational outage stress degradation. (A) Continuous streamflow hydrographs (m^3/s) for authentic USGS gauging stations 09114500 (Gunnison River, CO) and 03049500 (Allegheny River, PA) demonstrating Ridge and Full Ensemble generalization. (B) Operational stress degradation trajectories across 6 sensor and NWP outage scenarios, quantifying tree-model robustness relative to recurrent deep architectures.")
 
     # ═══════════════════════════════════════════════════════════════════════════
     # SECTION 5: DISCUSSION
@@ -597,8 +605,8 @@ def build_docx_manuscript(docx_path):
     add_heading_1(doc, "Declarations")
     add_body_p(doc, "Data Availability Statement: All primary datasets supporting the findings of this study are publicly available from their respective government and scientific repositories: U.S. Geological Survey NWIS (https://waterdata.usgs.gov/nwis), NASA POWER Project (https://power.larc.nasa.gov), Swiss Federal Office for the Environment (FOEN), Bangladesh Water Development Board (BWDB), National Water Agency of Brazil (ANA), and UN OCHA ReliefWeb (https://reliefweb.int). Processed feature datasets, benchmark splits, and trained model weights are deposited in the study repository.")
     add_body_p(doc, "Code Availability Statement: All underlying source code, baseline implementations, evaluation scripts, and verification suites are implemented in Python 3.12 (using PyTorch, Scikit-Learn, and SciPy) and are available in the project repository under an open-source MIT license.")
-    add_body_p(doc, "Funding Statement: This research was conducted independently with institutional compute resources. The author received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.")
-    add_body_p(doc, "Competing Interests: The author declares that no competing financial or non-financial interests exist that could have influenced the work reported in this paper.")
+    add_body_p(doc, "Funding Statement: This research was conducted independently with institutional compute resources. The author received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors. [Author Confirmation Required: Confirm absence of external grants or insert institutional funding numbers upon submission].")
+    add_body_p(doc, "Competing Interests: The author declares that no competing financial or non-financial interests exist that could have influenced the work reported in this paper. [Author Confirmation Required: Confirm absence of commercial patents/partnerships].")
     add_body_p(doc, "CRediT Author Contributions: Md. Rifat Hossain: Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Data Curation, Writing - Original Draft, Writing - Review & Editing, Visualization.")
     add_body_p(doc, "Acknowledgments: The author acknowledges the open-data initiatives of USGS, NASA, FOEN, BWDB, ANA, and UN OCHA ReliefWeb, which made this cross-continental hydrological research possible.")
     add_body_p(doc, "Generative AI Disclosure: The author utilized generative AI tools (Google DeepMind Antigravity agentic assistant) exclusively for code verification, unit testing orchestration, and manuscript formatting assistance. All empirical results, mathematical proofs, and scientific analyses were derived from executed code and audited outputs.")
