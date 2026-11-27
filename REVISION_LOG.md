@@ -589,6 +589,15 @@
   6. `tests/test_reference_and_doi_verification.py` (6 unit tests, 100% pass in 0.195s).
   7. Total repository unit test suite: **114/114 passing tests** across 19 test suites.
 
+### Entry 2026-11-27 19:40 - Official PLOS ONE Submission Guidelines Compliance Audit (Prompt 25)
+- **Action**: Performed an exhaustive, item-by-item verification against the latest official PLOS ONE guidelines across 18 primary editorial, publication, figure, data, statistical, software, ethics, competing-interest, authorship/CRediT, and artificial intelligence policy areas. Validated title length (187 chars < 250), running head (47 chars < 50), tightened abstract (273 words <= 300 target), continuous line numbers (`\linenumbers`), 29 editable equations, 10 cell-based tables, 8 publication figures (300+ DPI, Wong 2011 colorblind-safe) with captions placed within the manuscript text body immediately following first mention, 69 sequential Vancouver bracketed citations `[1]`–`[69]`, exact statistical reporting (p-values, test statistics, effect sizes, 95% CIs via Moving-Block Bootstrap), data availability, open-source MIT software sharing, competing interests, funding, CRediT taxonomy roles, and generative AI disclosure. Clearly delineated the three-stage submission lifecycle (Initial Mandatory Rules, Editorial Recommendations, Post-Acceptance Requirements) and isolated 7 author declarations requiring direct human confirmation (ORCID SSO, academic email update, competing interest checkbox, funding affirmation, Zenodo permanent DOI minting, PFA fee waiver application, final galley proof sign-off). Produced `PLOS_ONE_COMPLIANCE_REPORT.md` (synced across repository root, `HydroRAG_v9/`, and `HydroRAG_v9/docs/`), updated LaTeX and DOCX manuscripts with in-text figure captions, and authored 7 unit tests in `tests/test_plos_one_compliance.py`.
+- **Deliverables & Artifacts**:
+  1. `PLOS_ONE_COMPLIANCE_REPORT.md` (24.8 KB, comprehensive 18-policy audit matrix with live URLs, 2026-11-27 verification date, PASS/FAIL status, lifecycle roadmap, and author human declaration checklist).
+  2. Updated `HydroRAG_PLOS_ONE_manuscript_v9.docx` and `HydroRAG_v9/manuscript/HydroRAG_PLOS_ONE_manuscript_v9.tex` with in-text figure captions and tightened 273-word abstract.
+  3. `scripts/generate_plos_one_compliance_report.py` and `scripts/insert_figure_captions_in_manuscripts.py`.
+  4. `tests/test_plos_one_compliance.py` (7 unit tests, 100% passing in 0.174s).
+  5. Total repository unit test suite expanded from 114 to **121/121 passing tests** across 20 test modules.
+
 ---
 
 ## 3. Data Provenance & Integrity Record
