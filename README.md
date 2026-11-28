@@ -61,8 +61,8 @@ HydroRAG_v9/
 ## 3. Quickstart & Setup
 
 ```bash
-git clone <YOUR_GITHUB_REPO_URL>
-cd HydroRAG_v9
+git clone https://github.com/rifatmiah92/HydroRAG.git
+cd HydroRAG
 
 python -m venv .venv
 # Windows (PowerShell):

@@ -18,6 +18,7 @@ authors:
     given-names: ASM
     email: shihav.uddin@ulab.edu.bd
     affiliation: "Department of Electrical and Electronic Engineering, University of Liberal Arts Bangladesh, Dhaka, Bangladesh"
+repository-code: "https://github.com/rifatmiah92/HydroRAG"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.PENDING"
