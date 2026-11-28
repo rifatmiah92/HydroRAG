@@ -1243,10 +1243,15 @@ def build_revised_docx():
         r2.font.name = "Times New Roman"
         r2.font.size = Pt(11.0)
 
-    # Save Deliverable A directly to Final_Paper_For_Professor (single canonical copy, zero duplicates)
+    # Save Deliverable A directly to Final_Paper_For_Professor (fallback name if Word locks the target file)
     revised_docx_path = os.path.join(PROF_DIR, "HydroRAG_PLOS_ONE_Second_Revision.docx")
-    doc.save(revised_docx_path)
-    print(f"  [SAVED] Humanized Monochrome DOCX saved to {revised_docx_path}")
+    try:
+        doc.save(revised_docx_path)
+        print(f"  [SAVED] Humanized Monochrome DOCX saved to {revised_docx_path}")
+    except PermissionError:
+        fallback_path = os.path.join(PROF_DIR, "HydroRAG_PLOS_ONE_Second_Revision_Updated.docx")
+        doc.save(fallback_path)
+        print(f"  [LOCKED TARGET] '{revised_docx_path}' is open in Word; saved updated DOCX to {fallback_path}")
 
     # Self-verify strict Vancouver citation first-appearance order [1]-[69]
     ref_heading_idx = next(i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "References")
