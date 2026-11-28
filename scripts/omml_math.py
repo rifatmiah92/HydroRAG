@@ -473,6 +473,7 @@ def build_equation_omml(eq_num):
 _INLINE_TOKEN_RE = re.compile(
     r"(?<!\w)(?:"
     r"ℝ\^\{[^}]+\}|ℝ³⁶|10⁻⁴|m³/s|σ²|ȳ|d̄|"
+    r"10\^(?:\{[^}]+\}|[0-9+-]+)|"
     r"[A-Za-zα-ωΑ-ΩΔŷ][A-Za-z0-9α-ωΑ-Ω]*(?:_\{[^}]+\}|_[A-Za-z0-9,−+-]+|\^\{[^}]+\}|\^[A-Za-z0-9*]+)+"
     r")(?!\w)"
 )
@@ -532,7 +533,7 @@ def _render_math_token(p, token, font_name, font_size, bold, italic, color_rgb):
         return
 
     base, mods = m.group(1), m.group(2)
-    base_is_upright = base in {"ℝ", "NSE", "RMSE", "MAE", "KGE", "DM", "S"} or base.startswith("Δ") and len(base) > 2
+    base_is_upright = base.isdigit() or base in {"ℝ", "NSE", "RMSE", "MAE", "KGE", "DM", "S"} or (base.startswith("Δ") and len(base) > 2)
     _emit_run(
         p,
         _normalize_hat_char(base),
