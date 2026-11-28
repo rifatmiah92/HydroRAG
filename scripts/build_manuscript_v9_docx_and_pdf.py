@@ -10,6 +10,11 @@ Strictly grounded in verified code, data, and Prompt 22 audited tables/equations
 
 import os
 import sys
+
+# Set writable MPLCONFIGDIR to prevent Windows permission warnings
+os.environ["MPLCONFIGDIR"] = os.path.join(os.path.dirname(__file__), "..", "scratch", "matplotlib_cache")
+os.makedirs(os.environ["MPLCONFIGDIR"], exist_ok=True)
+
 import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -187,7 +192,7 @@ def build_docx_manuscript(docx_path):
 
     p_aff = doc.add_paragraph()
     p_aff.paragraph_format.space_after = Pt(4)
-    r_aff = p_aff.add_run("1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n* Corresponding author: corresponding.author@domain.edu [Author Confirmation Required: Verify institutional email and authenticate ORCID iD upon portal submission]")
+    r_aff = p_aff.add_run("1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n* Corresponding Author: E-mail: hrrifat92@gmail.com (MRH) [Author Confirmation Required: Verify institutional email and authenticate ORCID iD upon portal submission]")
     r_aff.font.name = "Arial"
     r_aff.font.size = Pt(9)
     r_aff.font.italic = True
@@ -332,6 +337,9 @@ def build_docx_manuscript(docx_path):
         "providing certified dynamic coverage during extreme flood surges. "
         "A systematic synthesis of these hydrological modeling paradigms alongside HydroRAG is presented in Table 1."
     ))
+
+    t1_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_1_Literature_Taxonomy.csv"))
+    insert_dataframe_as_table(doc, t1_df, "1. Systematic Literature Taxonomy of Hydrological Forecasting Paradigms")
 
     # ═══════════════════════════════════════════════════════════════════════════
     # SECTION 3: MATERIALS AND METHODS
@@ -727,7 +735,7 @@ def build_pdf_manuscript(pdf_path):
 
         # Author & Affiliation
         ax.text(0.06, 0.73, "Md. Rifat Hossain 1,*", transform=ax.transAxes, color="#2C3E50", fontsize=11, fontweight="bold", fontfamily="sans-serif")
-        ax.text(0.06, 0.70, "1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n* Corresponding author: corresponding.author@domain.edu", transform=ax.transAxes, color="#555555", fontsize=9, fontfamily="sans-serif", linespacing=1.2)
+        ax.text(0.06, 0.70, "1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n* Corresponding Author: E-mail: hrrifat92@gmail.com (MRH)", transform=ax.transAxes, color="#555555", fontsize=9, fontfamily="sans-serif", linespacing=1.2)
 
         # Abstract Box
         ax.fill_between([0.05, 0.95], [0.18, 0.18], [0.66, 0.66], color="#F4F6F9", transform=ax.transAxes)
@@ -1091,17 +1099,29 @@ def main():
     pdf_manuscript = os.path.join(MANUSCRIPT_DIR, "HydroRAG_PLOS_ONE_manuscript_v9.pdf")
     build_pdf_manuscript(pdf_manuscript)
 
-    # 3. Copy to Root Directory & v9_workspace
+    # 3. Copy to Root Directory, Final_Paper_For_Professor, and FINAL targets
     root_docx = os.path.join(ROOT_DIR, "..", "HydroRAG_PLOS_ONE_manuscript_v9.docx")
     root_pdf = os.path.join(ROOT_DIR, "..", "HydroRAG_PLOS_ONE_manuscript_v9.pdf")
     v9_docx = os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_manuscript_v9.docx")
     v9_pdf = os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_manuscript_v9.pdf")
 
+    final_docx = os.path.join(MANUSCRIPT_DIR, "HydroRAG_PLOS_ONE_FINAL.docx")
+    final_pdf = os.path.join(MANUSCRIPT_DIR, "HydroRAG_PLOS_ONE_FINAL.pdf")
+    root_final_docx = os.path.join(ROOT_DIR, "..", "HydroRAG_PLOS_ONE_FINAL.docx")
+    root_final_pdf = os.path.join(ROOT_DIR, "..", "HydroRAG_PLOS_ONE_FINAL.pdf")
+    v9_final_docx = os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_FINAL.docx")
+    v9_final_pdf = os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_FINAL.pdf")
+
+    prof_dir = os.path.join(ROOT_DIR, "..", "Final_Paper_For_Professor")
+    os.makedirs(prof_dir, exist_ok=True)
+    prof_final_docx = os.path.join(prof_dir, "HydroRAG_PLOS_ONE_FINAL.docx")
+    prof_final_pdf = os.path.join(prof_dir, "HydroRAG_PLOS_ONE_FINAL.pdf")
+
     import shutil
-    shutil.copyfile(docx_manuscript, root_docx)
-    shutil.copyfile(pdf_manuscript, root_pdf)
-    shutil.copyfile(docx_manuscript, v9_docx)
-    shutil.copyfile(pdf_manuscript, v9_pdf)
+    for d in [root_docx, v9_docx, final_docx, root_final_docx, v9_final_docx, prof_final_docx]:
+        shutil.copyfile(docx_manuscript, d)
+    for p in [root_pdf, v9_pdf, final_pdf, root_final_pdf, v9_final_pdf, prof_final_pdf]:
+        shutil.copyfile(pdf_manuscript, p)
 
     # Also sync with v9_workspace if present
     v9_ws = os.path.join(ROOT_DIR, "..", "v9_workspace")

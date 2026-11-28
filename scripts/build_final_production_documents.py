@@ -19,6 +19,11 @@ Ensures:
 """
 
 import os
+
+# Set writable MPLCONFIGDIR to prevent Windows permission warnings
+os.environ["MPLCONFIGDIR"] = os.path.join(os.path.dirname(__file__), "..", "scratch", "matplotlib_cache")
+os.makedirs(os.environ["MPLCONFIGDIR"], exist_ok=True)
+
 import shutil
 import re
 import docx
@@ -33,10 +38,6 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import pandas as pd
 import numpy as np
-
-# Set writable MPLCONFIGDIR to prevent Windows permission warnings
-os.environ["MPLCONFIGDIR"] = os.path.join(os.path.dirname(__file__), "..", "scratch", "matplotlib_cache")
-os.makedirs(os.environ["MPLCONFIGDIR"], exist_ok=True)
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MANUSCRIPT_DIR = os.path.join(ROOT_DIR, "manuscript")
@@ -128,7 +129,8 @@ def build_final_docx(src_path, dst_path):
     for p in doc.paragraphs[:10]:
         if "corresponding author" in p.text.lower():
             p.text = (
-                "* Corresponding author: corresponding.author@domain.edu "
+                "1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n"
+                "* Corresponding Author: E-mail: hrrifat92@gmail.com (MRH) "
                 "[Author Confirmation Required: Verify institutional email and authenticate ORCID iD upon portal submission]"
             )
             for r in p.runs:
@@ -219,7 +221,7 @@ def build_final_pdf(pdf_path):
         ax1.text(0.06, 0.74, "Md. Rifat Hossain 1,*", transform=ax1.transAxes, color="#2C3E50", fontsize=10.5, fontweight="bold", fontfamily="sans-serif")
         affil_text = (
             "1 Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology, Dhaka, Bangladesh\n"
-            "* Corresponding author: corresponding.author@domain.edu  [Author Confirmation Required: Verify institutional email and ORCID login]"
+            "* Corresponding Author: E-mail: hrrifat92@gmail.com (MRH)  [Author Confirmation Required: Verify institutional email and ORCID login]"
         )
         ax1.text(0.06, 0.71, affil_text, transform=ax1.transAxes, color="#555555", fontsize=8.5, fontfamily="sans-serif", linespacing=1.2)
 
@@ -749,6 +751,10 @@ def main():
     shutil.copyfile(final_docx, os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_FINAL.docx"))
     shutil.copyfile(final_docx, os.path.join(PARENT_DIR, "HydroRAG_PLOS_ONE_FINAL.docx"))
 
+    prof_dir = os.path.join(PARENT_DIR, "Final_Paper_For_Professor")
+    if os.path.exists(prof_dir):
+        shutil.copyfile(final_docx, os.path.join(prof_dir, "HydroRAG_PLOS_ONE_FINAL.docx"))
+
     # Also sync to manuscript_v9.docx for test compatibility
     shutil.copyfile(final_docx, base_docx)
     shutil.copyfile(final_docx, os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_manuscript_v9.docx"))
@@ -758,6 +764,8 @@ def main():
     build_final_pdf(final_pdf)
     shutil.copyfile(final_pdf, os.path.join(ROOT_DIR, "HydroRAG_PLOS_ONE_FINAL.pdf"))
     shutil.copyfile(final_pdf, os.path.join(PARENT_DIR, "HydroRAG_PLOS_ONE_FINAL.pdf"))
+    if os.path.exists(prof_dir):
+        shutil.copyfile(final_pdf, os.path.join(prof_dir, "HydroRAG_PLOS_ONE_FINAL.pdf"))
 
     # Also sync to manuscript_v9.pdf for test compatibility
     base_pdf = os.path.join(MANUSCRIPT_DIR, "HydroRAG_PLOS_ONE_manuscript_v9.pdf")
