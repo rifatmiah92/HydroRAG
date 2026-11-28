@@ -33,15 +33,19 @@ Strictly follows PLOS ONE official manuscript formatting and reporting guideline
 
 import os
 import re
+import sys
 import shutil
 import tempfile
 import docx
 from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from omml_math import build_equation_omml, add_rich_math_runs
 
 os.environ["MPLCONFIGDIR"] = os.path.join(tempfile.gettempdir(), "matplotlib_cache")
 os.makedirs(os.environ["MPLCONFIGDIR"], exist_ok=True)
@@ -113,11 +117,10 @@ def add_body_p(doc, text, space_after=6, italic=False, double_space=True):
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.line_spacing = 2.0 if double_space else 1.15
-    r = p.add_run(text)
-    r.font.name = "Times New Roman"
-    r.font.size = Pt(12.0)
-    r.font.italic = italic
-    r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    add_rich_math_runs(
+        p, text, font_name="Times New Roman", font_size=12.0,
+        italic=italic, color_rgb=RGBColor(0x00, 0x00, 0x00),
+    )
     return p
 
 
@@ -127,17 +130,14 @@ def add_figure_caption_p(doc, fig_title, fig_legend):
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 2.0
-    r_title = p.add_run(fig_title.strip() + " ")
-    r_title.font.name = "Times New Roman"
-    r_title.font.size = Pt(12.0)
-    r_title.font.bold = True
-    r_title.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-
-    r_leg = p.add_run(fig_legend.strip())
-    r_leg.font.name = "Times New Roman"
-    r_leg.font.size = Pt(12.0)
-    r_leg.font.bold = False
-    r_leg.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    add_rich_math_runs(
+        p, fig_title.strip() + " ", font_name="Times New Roman", font_size=12.0,
+        bold=True, color_rgb=RGBColor(0x00, 0x00, 0x00),
+    )
+    add_rich_math_runs(
+        p, fig_legend.strip(), font_name="Times New Roman", font_size=12.0,
+        bold=False, color_rgb=RGBColor(0x00, 0x00, 0x00),
+    )
     return p
 
 
@@ -147,36 +147,33 @@ def add_bullet_p(doc, text, bold_prefix=None):
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.line_spacing = 2.0
     if bold_prefix:
-        r_pre = p.add_run(bold_prefix)
-        r_pre.font.name = "Times New Roman"
-        r_pre.font.size = Pt(12.0)
-        r_pre.font.bold = True
-        r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    r = p.add_run(text)
-    r.font.name = "Times New Roman"
-    r.font.size = Pt(12.0)
-    r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        add_rich_math_runs(
+            p, bold_prefix, font_name="Times New Roman", font_size=12.0,
+            bold=True, color_rgb=RGBColor(0x00, 0x00, 0x00),
+        )
+    add_rich_math_runs(
+        p, text, font_name="Times New Roman", font_size=12.0,
+        color_rgb=RGBColor(0x00, 0x00, 0x00),
+    )
     return p
 
 
 def add_equation_p(doc, eq_label, eq_math):
+    """Insert a genuine Microsoft Word OMML (<m:oMath>) display equation centered with right-aligned number."""
+    eq_num = int(re.search(r"(\d+)", eq_label).group(1))
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(4)
-    p.paragraph_format.space_after = Pt(4)
-    p.paragraph_format.left_indent = Inches(0.4)
-    p.paragraph_format.line_spacing = 2.0
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(3.25), WD_TAB_ALIGNMENT.CENTER)
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(6.50), WD_TAB_ALIGNMENT.RIGHT)
 
-    r_lbl = p.add_run(f"{eq_label}\t")
-    r_lbl.font.name = "Times New Roman"
-    r_lbl.font.size = Pt(11.0)
-    r_lbl.font.bold = True
-    r_lbl.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-
-    r_eq = p.add_run(eq_math)
-    r_eq.font.name = "Cambria Math"
-    r_eq.font.size = Pt(11.0)
-    r_eq.font.italic = True
-    r_eq.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    p.add_run("\t")
+    p._element.append(build_equation_omml(eq_num))
+    r_num = p.add_run(f"\t({eq_num})")
+    r_num.font.name = "Times New Roman"
+    r_num.font.size = Pt(11.5)
+    r_num.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     return p
 
 
@@ -217,11 +214,10 @@ def insert_styled_table(doc, table_num, title, headers, rows_data, col_widths=No
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.line_spacing = 1.1
-        r = p.add_run(str(h_text))
-        r.font.name = "Arial"
-        r.font.size = Pt(8.5)
-        r.font.bold = True
-        r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        add_rich_math_runs(
+            p, str(h_text), font_name="Arial", font_size=8.5,
+            bold=True, color_rgb=RGBColor(0xFF, 0xFF, 0xFF),
+        )
 
     for r_idx, row_vals in enumerate(rows_data):
         row = table.rows[r_idx + 1]
@@ -241,9 +237,7 @@ def insert_styled_table(doc, table_num, title, headers, rows_data, col_widths=No
                 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
             else:
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            r = p.add_run(val_str)
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(8.5)
+            add_rich_math_runs(p, val_str, font_name="Times New Roman", font_size=8.5)
 
     if col_widths and len(col_widths) == len(headers):
         for row in table.rows:
@@ -255,11 +249,10 @@ def insert_styled_table(doc, table_num, title, headers, rows_data, col_widths=No
         p_fn.paragraph_format.space_before = Pt(3)
         p_fn.paragraph_format.space_after = Pt(10)
         p_fn.paragraph_format.line_spacing = 1.35
-        r_fn = p_fn.add_run(footnote)
-        r_fn.font.name = "Times New Roman"
-        r_fn.font.size = Pt(10.0)
-        r_fn.font.italic = True
-        r_fn.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
+        add_rich_math_runs(
+            p_fn, footnote, font_name="Times New Roman", font_size=10.0,
+            italic=True, color_rgb=RGBColor(0x33, 0x41, 0x55),
+        )
     else:
         p_sp = doc.add_paragraph()
         p_sp.paragraph_format.space_before = Pt(2)
@@ -638,12 +631,24 @@ def build_revised_docx():
     ))
 
     t3_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_3_Hyperparameters_and_Loss_Weights.csv"))
+    def _clean_t3_text(s):
+        return (
+            str(s)
+            .replace("lambda_precip", "λ_precip")
+            .replace("lambda_peak", "λ_peak")
+            .replace("sigma_y", "σ_y")
+            .replace("gamma * C", "γ C")
+            .replace("gamma", "γ")
+            .replace("delta", "δ")
+            .replace("t-29", "t−29")
+        )
+    t3_rows = [[_clean_t3_text(v) for v in row] for row in t3_df.values.tolist()]
     insert_styled_table(
         doc,
         table_num=3,
         title="Hyperparameter configurations, model dimensions, and optimization weights.",
         headers=["Symbol", "Parameter", "Value", "Units / Domain", "Description"],
-        rows_data=t3_df.values.tolist(),
+        rows_data=t3_rows,
         col_widths=[0.85, 1.35, 0.70, 1.15, 2.45],
         footnote="Hyperparameters were frozen prior to holdout test evaluation using Partition 2 (Tuning)."
     )
@@ -1287,6 +1292,11 @@ def build_revised_docx():
             fig_order.append(n)
     assert fig_order == list(range(1, 9)), f"Figure first-appearance order mismatch: {fig_order}"
     print(f"  [VERIFIED] Consecutive figure callouts {fig_order} passed!")
+
+    # Self-verify all 29 native OMML <m:oMath> equations exist
+    omath_nodes = doc._element.xpath(".//*[local-name()='oMath']")
+    assert len(omath_nodes) == 29, f"Expected 29 OMML equations, found {len(omath_nodes)}"
+    print(f"  [VERIFIED] All 29 native Word OMML (<m:oMath>) equations verified!")
 
 
 if __name__ == "__main__":
