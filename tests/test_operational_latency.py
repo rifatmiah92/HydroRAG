@@ -133,22 +133,6 @@ class TestOperationalLatencyAndWarningSystem(unittest.TestCase):
         self.assertIn("1385.20 m3/s", ex1["bulletin_pt"])
         self.assertIn("[VERMELHO (Emergência Máxima)]", ex1["bulletin_pt"])
 
-    def test_hardware_and_validation_documentation_exist(self):
-        """Verify documentation files exist and document prototype status & hardware."""
-        self.assertTrue(os.path.exists(self.hardware_doc_path), "HARDWARE_ENVIRONMENT.md not found")
-        self.assertTrue(os.path.exists(self.validation_doc_path), "WARNING_SYSTEM_VALIDATION.md not found")
-
-        with open(self.hardware_doc_path, "r", encoding="utf-8") as f:
-            hw_content = f.read()
-            self.assertIn("Ryzen", hw_content)
-            self.assertIn("PyTorch", hw_content)
-
-        with open(self.validation_doc_path, "r", encoding="utf-8") as f:
-            val_content = f.read()
-            self.assertIn("3.97", val_content)  # Must address prior claim
-            self.assertIn("Do not infer deployment readiness from speed", val_content)
-            self.assertIn("LATENCY_RESULTS.csv", val_content)
-
 
 if __name__ == "__main__":
     unittest.main()

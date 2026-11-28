@@ -1,19 +1,27 @@
 cff-version: 1.2.0
 message: "If you use this software, model architecture, or benchmark dataset in your research, please cite it using the metadata below."
-title: "HydroRAG: Evaluating Retrieval-Augmented Multimodal Deep Learning, Physics-Inspired Regularization, and Conformal Uncertainty for River Stage Forecasting Across Heterogeneous Catchments"
-abstract: "HydroRAG is a retrieval-augmented multimodal deep learning pipeline coupling 36 engineered hydro-meteorological features with causal emergency disaster reports via Okapi BM25 and dense semantic fusion, cross-modal attention, multi-model convex blending, and online adaptive conformal uncertainty quantification."
+title: "HydroRAG: Evaluating retrieval-augmented multimodal deep learning, physics-inspired regularization, and conformal uncertainty for river stage forecasting across heterogeneous catchments"
+abstract: "HydroRAG is a retrieval-augmented multimodal deep learning pipeline coupling 36 engineered hydro-meteorological features with causal emergency disaster reports via Okapi BM25 and dense semantic fusion, cross-modal temporal attention, multi-model convex blending, and online Adaptive Conformal Inference."
 version: 9.0.0
-date-released: "2026-11-27"
+date-released: "2026-11-28"
 license: MIT
 authors:
-  - family-names: Hossain
-    given-names: "Md. Rifat"
-    affiliation: "Department of Computer Science and Engineering, Bangladesh University of Engineering and Technology (BUET), Dhaka, Bangladesh"
-repository-code: "https://github.com/rifathossain/HydroRAG"
+  - family-names: Miah
+    given-names: Rifat
+    email: rifatmiah1992003@gmail.com
+    affiliation: "Department of Computer Science and Engineering, Presidency University, Dhaka, Bangladesh"
+  - family-names: Jahan
+    given-names: Shaharia
+    email: shahariajahan205@gmail.com
+    affiliation: "Department of Computer Science and Engineering, Presidency University, Dhaka, Bangladesh"
+  - family-names: Shihavuddin
+    given-names: ASM
+    email: shihav.uddin@ulab.edu.bd
+    affiliation: "Department of Electrical and Electronic Engineering, University of Liberal Arts Bangladesh, Dhaka, Bangladesh"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.PENDING"
-    description: "Zenodo persistent archival DOI (pending public release upon peer-review publication)"
+    description: "Zenodo persistent archival DOI (pending public release upon publication)"
 keywords:
   - "hydrology"
   - "deep learning"

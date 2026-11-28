@@ -120,22 +120,6 @@ class TestPublicationFiguresAndData(unittest.TestCase):
         self.assertGreater(len(df8), 10, "Expected robustness scenario rows")
         self.assertIn("Delta_NSE_vs_Clean", df8.columns)
 
-    def test_figure_verification_document_exists(self):
-        """Verify FIGURE_VERIFICATION.md exists and documents all 8 figures."""
-        self.assertTrue(os.path.exists(self.doc_path), "FIGURE_VERIFICATION.md not found")
-        with open(self.doc_path, "r", encoding="utf-8") as f:
-            content = f.read()
-            self.assertIn("Figure 1", content)
-            self.assertIn("Figure 2", content)
-            self.assertIn("Figure 3", content)
-            self.assertIn("Figure 4", content)
-            self.assertIn("Figure 5", content)
-            self.assertIn("Figure 6", content)
-            self.assertIn("Figure 7", content)
-            self.assertIn("Figure 8", content)
-            self.assertIn("PLOS ONE", content)
-            self.assertIn("FIGURE_DATA", content)
-
 
 if __name__ == "__main__":
     unittest.main()

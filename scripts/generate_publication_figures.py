@@ -166,19 +166,19 @@ def generate_figure_1():
     ax.text(50, 61.2, 'Cross-Modal Temporal Attention Fusion (CM-TAF)',
             ha='center', va='center', fontsize=7.8, fontweight='bold', color='#004D40', zorder=4)
     cm_taf_eqs = (
-        'Projections:  Query Q = Z_RAG W_Q ∈ ℝ^{1×32}   |   Key K = Z_TS W_K ∈ ℝ^{30×32}   |   Value V = Z_TS W_V ∈ ℝ^{30×64}\n'
+        'Linear Projections:  Q = Z_RAG W_Q ∈ ℝ^{1×32}   |   K = Z_TS W_K ∈ ℝ^{30×32}   |   V = Z_TS W_V ∈ ℝ^{30×64}\n'
         'Cross-Attention:  A = softmax(Q K^T / √32) ∈ ℝ^{1×30}   |   Context Vector:  C = ∑_{t=1}^{30} A_t V_t ∈ ℝ^{1×64}\n'
         'Gated Residual Update:  u = LayerNorm(h_T + γ C) ∈ ℝ^{64}   (γ = Learnable Scalar Gating Parameter)'
     )
-    ax.text(50, 54.2, cm_taf_eqs, ha='center', va='center', fontsize=6.8, fontweight='normal',
+    ax.text(50, 54.2, cm_taf_eqs, ha='center', va='center', fontsize=6.2, fontweight='normal',
             color='#1A252C', zorder=4, multialignment='center', linespacing=1.35)
 
     # Tier 4: Parallel Containers (Training Loss vs Operational Inference)
     # Left: Training Loss Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (3, 15.0), 46, 32.0, boxstyle='round,pad=0.6', lw=1.3, ls='--', ec=C_PERS, fc='#FDF2E9', zorder=2))
-    ax.text(26, 45.2, '[TRAINING PHASE: Multi-Objective Loss Formulation]',
-            ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_PERS, zorder=4)
+        (3, 14.8), 46, 32.8, boxstyle='round,pad=0.6', lw=1.3, ls='--', ec=C_PERS, fc='#FDF2E9', zorder=2))
+    ax.text(26, 45.4, '[TRAINING PHASE: Multi-Objective Loss Formulation]',
+            ha='center', va='center', fontsize=7.6, fontweight='bold', color=C_PERS, zorder=4)
 
     train_txt = (
         "Multi-Objective Regularized Loss Function:\n\n"
@@ -188,48 +188,48 @@ def generate_figure_1():
         "• Rainfall Underprediction Penalty:\n"
         "  ℒ_precip = (1/B) ∑ 𝕀(P_b > 25 ∧ ŷ < y) (y - ŷ)² (P_b / 50)\n\n"
         "• Extreme Flood Crest Penalty:\n"
-        "  ℒ_peak = (1/B) ∑ 𝕀(y > y_85%) (ŷ - y)²\n\n"
+        "  ℒ_peak = (1/B) ∑ 𝕀(y > y_85th) (ŷ - y)²\n\n"
         "• Autograd backpropagation across 11 parameter groups"
     )
-    box(26, 29.5, 43, 25.5, train_txt, fc='#FFFFFF', ec=C_PERS, fs=6.4, bold=False, ha='left', linespacing=1.26)
+    box(26, 29.8, 43, 27.2, train_txt, fc='#FFFFFF', ec=C_PERS, fs=6.1, bold=False, ha='left', linespacing=1.22)
 
     # Right: Operational Inference Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (51, 15.0), 46, 32.0, boxstyle='round,pad=0.6', lw=1.3, ls='-', ec=C_BLUE, fc='#EBF5FB', zorder=2))
-    ax.text(74, 45.2, '[INFERENCE PHASE: Blending & Conformal ACI]',
-            ha='center', va='center', fontsize=7.8, fontweight='bold', color=C_BLUE, zorder=4)
+        (51, 14.8), 46, 32.8, boxstyle='round,pad=0.6', lw=1.3, ls='-', ec=C_BLUE, fc='#EBF5FB', zorder=2))
+    ax.text(74, 45.4, '[INFERENCE PHASE: Blending & Conformal ACI]',
+            ha='center', va='center', fontsize=7.6, fontweight='bold', color=C_BLUE, zorder=4)
 
     infer_txt = (
-        "Convex Multi-Model Blending Ensemble:\n"
+        "Convex Multi-Model Blending Ensemble:\n\n"
         "• ŷ_ens = 0.40 ŷ_HGB + 0.30 ŷ_ET\n"
         "         + 0.20 ŷ_HydroRAG + 0.10 ŷ_MLP\n"
         "  (Tree models command 70% aggregate weight)\n\n"
-        "Operational Hydraulics & Conformal Bounds:\n"
+        "Operational Hydraulics & Conformal Bounds:\n\n"
         "• Physical stage bounds: 0 ≤ ŷ ≤ y_max (Datum invariant)\n"
         "• Online Adaptive Conformal Inference (ACI, γ = 0.005):\n"
         "  α_{t+1} = α_t + γ(α - err_t)  →  Dynamically tracks crests\n"
         "• Certified Prediction Bounds: [ŷ - q_t, ŷ + q_t] (90% & 95%)\n"
-        "• Alert Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)"
+        "• Early Warning Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)"
     )
-    box(74, 29.5, 43, 25.5, infer_txt, fc='#FFFFFF', ec=C_BLUE, fs=6.3, bold=False, ha='left', linespacing=1.26)
+    box(74, 29.8, 43, 27.2, infer_txt, fc='#FFFFFF', ec=C_BLUE, fs=6.1, bold=False, ha='left', linespacing=1.20)
 
     # Tier 5: Multilingual Warning Bulletin Output (y=6.75)
     t5_txt = (
         'Automated Multilingual Early Warning Advisory Dissemination (5 Global Languages)\n'
         'English (NOAA NWS)  •  Spanish (CENAPRED)  •  German (DWD / FOEN)  •  Bengali (BWDB FFWC)  •  Portuguese (CEMADEN)\n'
-        'End-to-End Operational Latency: 0.959 ms (Warm Cache) / 0.994 ms (Cold Cache)  |  Bulletin Synthesis: 0.084 ms\n'
+        'End-to-End Latency: 0.959 ms (Warm Cache) / 0.994 ms (Cold Cache)   |   Bulletin Synthesis: 0.084 ms\n'
         '(Computational pass executes in sub-millisecond; telemetry acquisition latency is 250 - 1,500 ms)'
     )
-    box(50, 6.75, 94, 10.5, t5_txt, fc='#FDEDEC', ec=C_RED, fs=6.8, bold=False, linespacing=1.32)
+    box(50, 6.75, 94, 10.5, t5_txt, fc='#FDEDEC', ec=C_RED, fs=6.3, bold=False, linespacing=1.30)
 
     # Connecting Arrows
     arrow(26, 85.0, 26, 80.5)
     arrow(74, 85.0, 74, 80.5)
     arrow(26, 69.5, 36, 63.8)
     arrow(74, 69.5, 64, 63.8)
-    arrow(26, 49.2, 26, 47.2, lw=1.3, color=C_PERS)
-    arrow(74, 49.2, 74, 47.2, lw=1.3, color=C_BLUE)
-    arrow(74, 14.8, 74, 12.2, lw=1.3, color=C_RED)
+    arrow(26, 49.2, 26, 47.6, lw=1.3, color=C_PERS)
+    arrow(74, 49.2, 74, 47.6, lw=1.3, color=C_BLUE)
+    arrow(74, 14.6, 74, 12.2, lw=1.3, color=C_RED)
 
     save_publication_figure(fig, "Figure_1_Architecture")
 

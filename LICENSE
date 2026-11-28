@@ -1,9 +1,9 @@
 HydroRAG Software and Data Licensing Framework
 =================================================
 
-Copyright (c) 2026 Md. Rifat Hossain
-Department of Computer Science and Engineering
-Bangladesh University of Engineering and Technology (BUET), Dhaka, Bangladesh
+Copyright (c) 2026 Rifat Miah, Shaharia Jahan, and ASM Shihavuddin
+Department of Computer Science and Engineering, Presidency University, Dhaka, Bangladesh
+Department of Electrical and Electronic Engineering, University of Liberal Arts Bangladesh, Dhaka, Bangladesh
 
 This research repository employs dual open-access licensing to distinguish software components from research data and manuscript assets:
 
@@ -14,5 +14,5 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-2. Data, Documentation, Figures, and Manuscript License:
-All processed benchmark datasets, feature matrices, statistical results, documentation files, and publication figures are released under the Creative Commons Attribution 4.0 International (CC-BY 4.0) License. Under this license, users are free to share and adapt the material for any purpose, provided appropriate credit is given to the original author and research source.
+2. Data, Documentation, and Figure Assets License (CC-BY 4.0):
+All curated benchmark datasets, statistical tables, and publication figures are released under the Creative Commons Attribution 4.0 International (CC-BY 4.0) License. Users are free to share and adapt the material with appropriate attribution.
