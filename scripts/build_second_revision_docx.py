@@ -290,7 +290,7 @@ def build_revised_docx():
         (", ", None),
         ("Shaharia Jahan", "1"),
         (", ", None),
-        ("ASM Shihavuddin", "2"),
+        ("Dr. ASM Shihavuddin", "2"),
     ]:
         rn = p_auth.add_run(name_part)
         rn.font.name = "Times New Roman"
@@ -346,24 +346,23 @@ def build_revised_docx():
         "often produce uncalibrated intervals during flood crests. We present HydroRAG, a retrieval-augmented "
         "multimodal forecasting framework that couples 36 engineered hydro-meteorological features with causal "
         "disaster situation reports via hybrid Okapi BM25 and dense semantic retrieval (λ_r=0.40), fused through "
-        "Cross-Modal Temporal Attention Fusion (CM-TAF) alongside split conformal prediction. Benchmarking across "
-        "five semi-synthetic international stage series (Ohio, Colorado, Upper Rhine, Brahmaputra, and Paraná; "
-        "N=25 runs per model) under a four-way zero-leakage chronological partition, paired with authentic "
-        "United States Geological Survey (USGS) streamflow validation, highlights practical trade-offs. In the "
-        "master benchmark, L2-regularized Ridge regression attains stronger baseflow point skill (Nash–Sutcliffe "
-        "Efficiency [NSE]=0.967±0.031; Root Mean Squared Error [RMSE]=0.054±0.011 m) than HydroRAG "
-        "(NSE=0.957±0.027; RMSE=0.080±0.056 m) and lag-1 persistence (NSE=0.918±0.058). Tree-based models "
-        "account for 70% of blending weight, and replacing HydroRAG with a numerical Long Short-Term Memory "
-        "(LSTM) network yields comparable ensemble skill (NSE=0.9436 vs. 0.9408). Ablation experiments show "
-        "that auxiliary precipitation penalties and continuity damping do not measurably alter historical accuracy "
-        "(unrounded ΔNSE=−0.0001), with zero test damper activations because tributary routing delays cause "
-        "downstream stages to recede on 26.7% of heavy-rain days. Cross-modal attention also collapses onto the "
-        "earliest lookback step t−29 (A_0=89.20%). While fixed split conformal prediction undercovers flood "
-        "peaks (71.43% in Paraná; 67.98% for pure LSTM), online Adaptive Conformal Inference (ACI) tracks "
-        "regime shifts and restores overall nominal coverage (90.09%±0.10% at 90%; 95.05%±0.15% at 95%) with "
-        "38.0% narrower intervals. On an AMD Ryzen 7 PRO 5850U central processing unit, the computational cycle "
-        "runs in 0.959 ms (excluding 250–1,500 ms telemetry delay) and formats five-language advisories in "
-        "0.084 ms."
+        "Cross-Modal Temporal Attention Fusion (CM-TAF) alongside online conformal prediction. Benchmarking across "
+        "five semi-synthetic international river-stage series (meters; Ohio, Colorado, Upper Rhine, Brahmaputra, "
+        "and Paraná; 327 holdout test days, N=25 runs per model) and independent per-station models trained on "
+        "two authentic United States Geological Survey (USGS) discharge gauges (m³/s; Allegheny 03049500 and "
+        "Gunnison 09114500) under a chronological partition highlights practical trade-offs. "
+        "L2-regularized Ridge regression attains stronger baseflow point skill (Nash–Sutcliffe Efficiency "
+        "[NSE]=0.967±0.031; Root Mean Squared Error [RMSE]=0.054±0.011 m) than HydroRAG (NSE=0.957±0.027; "
+        "RMSE=0.080±0.056 m) and lag-1 persistence (NSE=0.918±0.058). Tree-based models command 70% of blending "
+        "weight, and replacing HydroRAG with a numerical Long Short-Term Memory (LSTM) network yields comparable "
+        "ensemble skill (NSE=0.9436 vs. 0.9408). Removing text retrieval leaves ensemble accuracy unchanged "
+        "(ΔNSE=−0.000115, p=0.411), and post-hoc continuity damping yields ΔNSE=+0.00317 (active only in Paraná) "
+        "where downstream stages recede on 26.7% of heavy-rain days. Cross-modal attention concentrates on "
+        "earliest step t−29 (A_0=89.20%). On the five stage benchmarks, fixed split conformal bounds undercover "
+        "flood peaks (85.35%; 71.43% in Paraná), whereas Adaptive Conformal Inference (ACI) yields 90.09%±0.31% "
+        "overall (89.19% peak) at 90% and 95.05%±0.30% overall (92.66% peak) at 95% with 38.0% narrower "
+        "intervals. On CPU, the neural core and conformal/bulletin pass runs in 0.959 ms (13.87 ms including "
+        "sequential tree/MLP inference) and formats five-language advisories in 0.033 ms."
     )
     abs_wc = len(revised_abstract.split())
     print(f"  Abstract word count: {abs_wc} words")
@@ -446,14 +445,15 @@ def build_revised_docx():
         "To examine how these ideas interact under realistic operational constraints, we developed HydroRAG, "
         "a dual-stream retrieval-augmented neural and ensemble framework for 24-hour-ahead river stage forecasting "
         "(Fig 1). Rather than assuming deep multimodal fusion outperforms simpler methods by default, we audit "
-        "every module critically against 14 linear, kernel, tree-based, and recurrent baselines across five "
-        "international catchments and two authentic USGS gauging stations (Table 1)."
+        "every module critically against 13 linear, kernel, tree-based, and recurrent baselines (14 total "
+        "evaluated architectures including HydroRAG) across five international catchments and two authentic USGS "
+        "gauging stations (Table 1)."
     ))
 
     add_figure_caption_p(
         doc,
         "Fig 1. HydroRAG dual-stream retrieval-augmented architecture overview.",
-        "Schematic of the operational pipeline combining a 36-feature numerical BiLSTM encoder with a causal "
+        "Schematic of the operational pipeline combining a 36-feature numerical forward LSTM encoder (hidden dimension d_h = 64) with a causal "
         "Okapi BM25 and dense semantic text retriever (λ_r = 0.40), fused via Cross-Modal Temporal Attention "
         "Fusion (CM-TAF), multi-objective training loss, convex model blending, online Adaptive Conformal "
         "Inference (ACI), and five-language warning bulletin dissemination."
@@ -464,7 +464,8 @@ def build_revised_docx():
         doc,
         table_num=1,
         title="Comparative synthesis of hydrological forecasting paradigms and HydroRAG.",
-        headers=t1_df.columns.tolist(),
+        headers=["Paradigm", "Representative Studies", "Spatial Scale",
+                 "Data Inputs", "Key Operational Limitations", "Advancement in HydroRAG"],
         rows_data=t1_df.values.tolist(),
         col_widths=[1.05, 1.05, 0.85, 1.15, 1.20, 1.20],
         footnote="Abbreviations: CM-TAF, Cross-Modal Temporal Attention Fusion; ACI, Adaptive Conformal Inference; RAG, Retrieval-Augmented Generation; LSTM, Long Short-Term Memory."
@@ -550,15 +551,14 @@ def build_revised_docx():
     add_body_p(doc, (
         "Qualitative context comes from a curated corpus of 25 disaster situation reports and flood warnings "
         "sourced from UN OCHA ReliefWeb, BWDB, FOEN, ANA, and USGS (5 advisories per catchment). For a query "
-        "at day t, Okapi BM25 lexical scores (Eq 1–2) and cosine similarities from 384-dimensional "
-        "all-MiniLM-L6-v2 embeddings (Eq 3) are merged through convex hybrid weighting (Eq 4) before pooling "
-        "the top retrieved passages into x_text(t) (Eq 5)."
+        "at day t, Okapi BM25 lexical scores and cosine similarities from 384-dimensional all-MiniLM-L6-v2 "
+        "embeddings are merged via convex hybrid weighting (Eq 1; λ_r = 0.40) using dynamic point-in-time "
+        "Inverse Document Frequency (Eq 2), before projecting the mean top-k retrieved passage embeddings into "
+        "latent dimension d_h = 64 (Eq 3)."
     ))
     add_equation_p(doc, "Eq (1)", "")
     add_equation_p(doc, "Eq (2)", "")
     add_equation_p(doc, "Eq (3)", "")
-    add_equation_p(doc, "Eq (4)", "")
-    add_equation_p(doc, "Eq (5)", "")
     add_body_p(doc, (
         "Enforcing the publication timestamp constraint t_pub < t inside Eq 2 ensures that neither future "
         "situational bulletins nor future term-frequency statistics ever leak into past predictions."
@@ -566,12 +566,16 @@ def build_revised_docx():
 
     add_heading_2(doc, "Multimodal sequential encoding and attention fusion")
     add_body_p(doc, (
-        "A 30-day telemetry window X_t = [x_{t−29}, …, x_t] ∈ ℝ^{30×36} passes through a bidirectional LSTM "
-        "with hidden dimension d_h = 64 (128 bidirectional units, Eq 6). Cross-Modal Temporal Attention Fusion "
-        "(CM-TAF) then projects numerical hidden states and retrieved text vectors into query, key, and value "
-        "spaces (Eqs 7–9), computes scaled dot-product attention weights over the 30-day lookback window "
-        "(Eqs 10–11), and applies residual layer normalization (Eq 12)."
+        "A 30-day telemetry window X_t = [x_{t−29}, …, x_t] ∈ ℝ^{30×36} passes through a uni-directional "
+        "forward LSTM sequence encoder with hidden dimension d_h = 64 (Eqs 4–9), yielding the temporal hidden "
+        "state matrix Z_TS = [h_1, …, h_30] ∈ ℝ^{B×30×64}. After layer normalization (Eq 10), Cross-Modal "
+        "Temporal Attention Fusion (CM-TAF) projects retrieved text into queries Q = Z_RAG W_Q ∈ ℝ^{B×32} and "
+        "temporal hidden states into keys K = Z_TS W_K ∈ ℝ^{B×30×32} and values V = Z_TS W_V ∈ ℝ^{B×30×64} "
+        "(Eq 11), computes scaled dot-product attention weights over the 30-day lookback window (Eq 12), and "
+        "applies gated residual layer normalization around the final LSTM state h_T (Eq 13)."
     ))
+    add_equation_p(doc, "Eq (4)", "")
+    add_equation_p(doc, "Eq (5)", "")
     add_equation_p(doc, "Eq (6)", "")
     add_equation_p(doc, "Eq (7)", "")
     add_equation_p(doc, "Eq (8)", "")
@@ -579,24 +583,26 @@ def build_revised_docx():
     add_equation_p(doc, "Eq (10)", "")
     add_equation_p(doc, "Eq (11)", "")
     add_equation_p(doc, "Eq (12)", "")
+    add_equation_p(doc, "Eq (13)", "")
 
     add_heading_2(doc, "Multi-objective regularized loss formulation")
     add_body_p(doc, (
-        "Parameters are trained using a composite loss that pairs Huber regression error (Eq 13) with a "
-        "directional heavy-rainfall underprediction term (Eq 14), high-stage crest emphasis (Eq 15), and L2 "
-        "weight decay (Eq 16), alongside an evaluated continuity damping filter (Eq 17)."
+        "Parameters are trained using a composite objective (Eq 17) that pairs robust Huber regression error "
+        "(Eq 14; δ = 0.25σ_y) with a directional heavy-rainfall underprediction term (Eq 15; λ_precip = 0.20) "
+        "and upper-15th-percentile flood crest emphasis (Eq 16; λ_peak = 0.15), alongside an evaluated post-hoc "
+        "hydraulic continuity damper (Eq 18)."
     ))
-    add_equation_p(doc, "Eq (13)", "")
     add_equation_p(doc, "Eq (14)", "")
     add_equation_p(doc, "Eq (15)", "")
     add_equation_p(doc, "Eq (16)", "")
     add_equation_p(doc, "Eq (17)", "")
+    add_equation_p(doc, "Eq (18)", "")
     add_body_p(doc, (
-        "Notably, Eq 14 activates only when daily precipitation exceeds 25 mm/d and the network underpredicts "
+        "Notably, Eq 15 activates only when daily precipitation exceeds 25 mm/d and the network underpredicts "
         "stage (ŷ < y); it does not force stages to rise monotonically whenever rain falls. Furthermore, "
-        "post-hoc continuity damping (Eq 17) triggered zero times on the test set because tributary routing "
-        "delays cause downstream water levels to recede on 26.7% of heavy storm days. Model dimensions and loss "
-        "weights are listed in Table 3."
+        "post-hoc continuity damping (Eq 18) triggered in zero test runs across four of five basins (activating "
+        "only in Paraná; overall ΔNSE = +0.00317) because tributary routing delays cause downstream water "
+        "levels to recede on 26.7% of heavy storm days. Model dimensions and loss weights are listed in Table 3."
     ))
 
     t3_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_3_Hyperparameters_and_Loss_Weights.csv"))
@@ -622,27 +628,78 @@ def build_revised_docx():
         footnote="All hyperparameters were tuned on Partition 2 and held fixed prior to holdout evaluation."
     )
 
-    add_heading_2(doc, "Hydrological evaluation metrics and chronological partition protocol")
+    add_heading_2(doc, "Convex multi-model blending and conformal uncertainty quantification")
     add_body_p(doc, (
-        "Forecast accuracy is measured with Nash–Sutcliffe Efficiency (NSE; Eq 18) [47], the Kling–Gupta "
-        "decomposition [48] in its scale-invariant modified KGE'-2012 form (Eq 19) [49], and Root Mean "
-        "Squared Error and Mean Absolute Error (Eq 20). Following warnings against interpreting high stage "
-        "NSE in isolation [50], all models are benchmarked against persistence baselines and tested via "
-        "Harvey–Leybourne–Newbold corrected Diebold–Mariano tests [51], Holm–Bonferroni correction [52], and "
-        "moving-block bootstrap resampling [53]."
+        "HydroRAG blends four base learners through fixed convex weights (Eq 19). Finite-sample split conformal "
+        "bounds rely on fixed calibration residual quantiles (Eq 20; n_cal = 163), whereas online Adaptive "
+        "Conformal Inference (ACI; Eq 21) updates α_{t+1} after day t's observation arrives (err_t = 𝕀(y_t ∉ C_t)), "
+        "preserving strict causality prior to issuing day t+1 intervals."
     ))
-    add_equation_p(doc, "Eq (18)", "")
     add_equation_p(doc, "Eq (19)", "")
     add_equation_p(doc, "Eq (20)", "")
+    add_equation_p(doc, "Eq (21)", "")
+
+    add_heading_2(doc, "Hydrological evaluation metrics, hypothesis testing, and partition protocol")
     add_body_p(doc, (
-        "To prevent data and calibration leakage, the 2,191-day record is divided into four chronological blocks: "
-        "Partition 1 for training (2018-01-15 to 2021-08-31; parameter estimation, feature scaling, and flood "
-        "thresholds), Partition 2 for tuning (2021-09-01 to 2022-06-30; hyperparameter and ensemble weight "
-        "selection), Partition 3 for calibration (2022-07-01 to 2023-03-31; split-conformal residuals), and "
-        "Partition 4 for holdout testing (2023-04-01 to 2023-12-28; 327 common test days per catchment). "
-        "Unlike an earlier legacy three-way split that reused validation days for both blending and conformal "
-        "quantiles, this four-way protocol isolates every stage cleanly. Table 4 inventories Equations (1)–(29)."
+        "Forecast accuracy is measured with Nash–Sutcliffe Efficiency (NSE; Eq 22) [47], the Kling–Gupta "
+        "decomposition [48] in its scale-invariant modified KGE'-2012 form (Eq 23) [49], Root Mean Squared "
+        "Error and Normalized RMSE (Eq 24), Mean Absolute Error (Eq 25), and peak crest percentage error "
+        "(|PE|%; Eq 26). Following warnings against interpreting high stage NSE in isolation [50], all models "
+        "are benchmarked against persistence baselines and tested via Harvey–Leybourne–Newbold corrected "
+        "Diebold–Mariano tests (Eq 27) [51], Holm–Bonferroni FWER control (Eq 29) [52], and continuity- and "
+        "tie-corrected Wilcoxon signed-rank tests with moving-block bootstrap resampling (Eq 28) [53]."
     ))
+    add_equation_p(doc, "Eq (22)", "")
+    add_equation_p(doc, "Eq (23)", "")
+    add_equation_p(doc, "Eq (24)", "")
+    add_equation_p(doc, "Eq (25)", "")
+    add_equation_p(doc, "Eq (26)", "")
+    add_equation_p(doc, "Eq (27)", "")
+    add_equation_p(doc, "Eq (28)", "")
+    add_equation_p(doc, "Eq (29)", "")
+    add_body_p(doc, (
+        "To prevent data and calibration leakage, each 2,174-row modeled time series (2018-01-15 to 2023-12-28; "
+        "aligned after computing initial 14-day stage lags and 30-day cumulative precipitation warm-up features) "
+        "is split strictly chronologically into 70.0% training (2018-01-15 to 2022-03-15; 1,521 days for model "
+        "fitting, scalers, and the y_85% flood threshold—verified in code to use training targets only), 15.0% "
+        "intermediate validation (2022-03-16 to 2023-02-04; 326 days, subdivided equally in conformal experiments "
+        "into 163 tuning days [7.5%] for ACI γ selection and 163 disjoint calibration days [7.5%] for "
+        "nonconformity residuals), and 15.0% untouched holdout testing (2023-02-05 to 2023-12-28; 327 common test "
+        "days per catchment; 8,175 pooled international prediction records = 327 days × 5 basins × 5 seeds, "
+        "corresponding to 1,635 unique basin–date pairs). For early training origins (first 30 days from "
+        "2018-01-15), the 30-day LSTM tensor is left-padded with the initial day's feature vector, whereas "
+        "validation and test sequences prepend the preceding 30 causal days from the prior split; for example, "
+        "at forecast origin t = 2023-02-05, only causal features through 2023-02-05 and bulletins published "
+        "strictly prior (t_pub < 2023-02-05) are used to predict day t+1 (2023-02-06). Models for the two "
+        "authentic USGS gauges (03049500 and 09114500) are trained and scaled independently on each station's "
+        "own 70% discharge (m³/s) training split rather than transferred zero-shot. Moving-block bootstrap "
+        "resampling (b = 7 days) preserves chronological order within each basin before pooling. An alternative "
+        "fixed-date calendar four-way split manifest (272 test days from 2023-04-01) is archived "
+        "in the public GitHub repository (https://github.com/rifatmiah92/HydroRAG) for boundary sensitivity "
+        "verification. Table 4 inventories Equations (1)–(29)."
+    ))
+
+    def _clean_latex_bounds(s):
+        s = str(s)
+        reps = [
+            (r"\lambda_{\text{precip}}", "λ_precip"), (r"\lambda_{\text{peak}}", "λ_peak"),
+            (r"\lambda_r", "λ_r"), (r"\gamma_{\text{ACI}}", "γ_ACI"),
+            (r"\mathbb{R}", "ℝ"), (r"\mathcal{D}_t", "D_t"), (r"\mathcal{L}", "L"),
+            (r"\mathbf{e}", "e"), (r"\mathbf{W}", "W"), (r"\mathbf{U}", "U"),
+            (r"\mathbf{b}", "b"), (r"\mathbf{f}", "f"), (r"\mathbf{i}", "i"),
+            (r"\mathbf{c}", "c"), (r"\mathbf{o}", "o"), (r"\mathbf{h}", "h"),
+            (r"\mathbf{u}", "u"), (r"\mathbf{g}", "g"), (r"\tilde{c}", "c̃"),
+            (r"\sigma_y", "σ_y"), (r"\alpha_{\text{FWER}}", "α_FWER"),
+            (r"\alpha", "α"), (r"\beta", "β"), (r"\gamma", "γ"), (r"\delta", "δ"),
+            (r"\epsilon", "ε"), (r"\tau", "τ"), (r"\sum_{\tau=1}^{30}", "∑(τ=1..30)"), (r"\sum", "∑"),
+            (r"\infty", "∞"), (r"\sim", "~"), (r"\in", "∈"), (r"\ge", "≥"), (r"\le", "≤"), (r"\times", "×"),
+            (r"\hat{q}", "q̂"), (r"\text{", ""), (r"\%", "%"), (r"\{", "__LB__"), (r"\}", "__RB__"), (r"\;", " "), (r"\,", " "),
+        ]
+        for a, b in reps:
+            s = s.replace(a, b)
+        s = re.sub(r"\\[a-zA-Z]+", "", s)
+        s = s.replace("{", "").replace("}", "").replace("__LB__", "{").replace("__RB__", "}").replace("  ", " ").strip()
+        return s
 
     t4_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_4_Equations_Summary.csv"))
     insert_styled_table(
@@ -650,42 +707,21 @@ def build_revised_docx():
         table_num=4,
         title="Systematic mathematical inventory of Equations (1)–(29).",
         headers=["Equation", "Component", "Domain / Units", "Verification"],
-        rows_data=t4_df[["Eq_Number", "Component_Name", "Parameter_Bounds_Units", "Status"]].values.tolist(),
-        col_widths=[0.85, 2.25, 2.30, 1.10],
+        rows_data=[
+            [str(r["Eq_Number"]), r["Component_Name"], _clean_latex_bounds(r["Parameter_Bounds_Units"]), r["Status"]]
+            for _, r in t4_df.iterrows()],
+        col_widths=[0.75, 2.25, 2.50, 1.00],
         footnote="Each equation maps directly to implemented pipeline modules audited across five random seeds."
     )
 
     add_heading_2(doc, "Baseline benchmark model suite")
     add_body_p(doc, (
-        "We evaluated 14 baseline architectures spanning naive persistence [54, 55] and autoregressive hydrometry, "
+        "We evaluated 13 baseline architectures spanning naive persistence [54, 55] and autoregressive hydrometry, "
         "linear and regularized models including OLS [56], Ridge [57], and ElasticNet [58], kernel and neighbor "
         "methods including SVR-RBF [59] and KNN [60, 61], as well as Deep MLP [62, 63], Extra Trees [64], "
         "Random Forest [65, 66], Histogram Gradient Boosting [67], a numerical Kratzert-style LSTM [16], and "
         "convex ensemble combinations [68, 69]. Every model was scored on identical holdout dates."
     ))
-
-    add_heading_2(doc, "Distribution-free conformal uncertainty quantification")
-    add_body_p(doc, (
-        "Finite-sample split conformal bounds (Eqs 21–22) rely on fixed calibration residual quantiles, whereas "
-        "online Adaptive Conformal Inference (ACI; Eqs 23–26) updates α_{t+1} after day t's observation arrives "
-        "(err_t = I(y_t ∉ C_t)), preserving strict causality prior to issuing day t+1 intervals."
-    ))
-    add_equation_p(doc, "Eq (21)", "")
-    add_equation_p(doc, "Eq (22)", "")
-    add_equation_p(doc, "Eq (23)", "")
-    add_equation_p(doc, "Eq (24)", "")
-    add_equation_p(doc, "Eq (25)", "")
-    add_equation_p(doc, "Eq (26)", "")
-
-    add_heading_2(doc, "Convex multi-model blending and statistical hypothesis testing")
-    add_body_p(doc, (
-        "HydroRAG blends four base learners through fixed convex weights (Eq 27). Pairwise error differentials "
-        "are assessed with continuity-corrected Wilcoxon signed-rank tests (Eq 28) and HLN-corrected "
-        "Diebold–Mariano tests (Eq 29)."
-    ))
-    add_equation_p(doc, "Eq (27)", "")
-    add_equation_p(doc, "Eq (28)", "")
-    add_equation_p(doc, "Eq (29)", "")
 
     # ═══════════════════════════════════════════════════════════════════════════
     # RESULTS (Humanized v9 flow + exact audited numbers)
@@ -708,24 +744,27 @@ def build_revised_docx():
         "Interpretation of the linear baseline advantage and blending weights: Simple linear and Ridge models "
         "excel on stationary daily stage metrics because yesterday's stage explains most next-day variance "
         "during baseflow. In a separate controlled blending study across the 4-simplex (N_test = 327 days), "
-        "substituting the numerical Kratzert LSTM directly in place of HydroRAGNet within the fixed "
+        "substituting the numerical Kratzert LSTM directly in place of the HydroRAG neural core within the fixed "
         "[0.40, 0.30, 0.20, 0.10] blend produced virtually indistinguishable point skill (matched numerical "
-        "LSTM ensemble NSE = 0.9436 vs. historical HydroRAG ensemble NSE = 0.9408), while SLSQP validation "
+        "LSTM ensemble NSE = 0.9436 vs. historical HydroRAG ensemble NSE = 0.9408; note that Table 5 reports "
+        "the full end-to-end HydroRAG pipeline at NSE = 0.9571, whereas these blending figures reflect the "
+        "standalone 4-model convex ensemble), while SLSQP validation "
         "optimization assigned 59.4% to 74.6% of ensemble weight to decision tree models across four of five "
         "basins."
     ))
 
     add_figure_caption_p(
         doc,
-        "Fig 3. Multi-model empirical benchmark performance comparison across models.",
+        "Fig 3. Multi-model empirical benchmark performance comparison across all 14 models.",
         "Mean ± SD across five international semi-synthetic stage basins and five random seeds (N = 25 runs per "
         "model) comparing Nash–Sutcliffe Efficiency (NSE), Kling–Gupta Efficiency (KGE'-2012), Root Mean Squared "
-        "Error (RMSE, m), and absolute Peak Percentage Error (|PE|%)."
+        "Error (RMSE, m), and absolute Peak Percentage Error (|PE|%). Seasonal-Naive RMSE (0.536 m) and |PE| (20.9%) "
+        "extend above cropped y-axis limits for visual clarity across top-performing architectures."
     )
     add_figure_caption_p(
         doc,
         "Fig 4. Observed river stage target versus HydroRAG and baseline forecasts.",
-        "Out-of-sample 327-day test hydrographs comparing semi-synthetic observed stage targets, Full HydroRAG "
+        "Out-of-sample 327-day holdout test hydrographs (2023-02-05 to 2023-12-28) comparing semi-synthetic observed stage targets, Full HydroRAG "
         "Ensemble predictions, Ridge regression, and Kratzert numerical LSTM across (A) Ohio River and (B) "
         "Brahmaputra River. Dashed horizontal line marks the 85th-percentile flood watch threshold (y_85)."
     )
@@ -803,24 +842,30 @@ def build_revised_docx():
 
     add_heading_2(doc, "Conformal uncertainty calibration across flow regimes")
     add_body_p(doc, (
-        "Comparing fixed split conformal intervals against online Adaptive Conformal Inference (ACI, γ = 0.005) "
-        "across flow regimes (Table 7; Fig 6) exposes how static quantiles break down during flood peaks. Across "
-        "the five international basins at 90% nominal confidence, fixed conformal coverage on extreme peak flows "
-        "(>90th percentile) fell to 85.35% for HydroRAG (and 71.43% in Paraná) and dropped to 67.98% for pure "
-        "LSTM; on non-stationary authentic USGS gauges, fixed HydroRAG crest coverage fell even lower, to "
-        "33.33% at Station 03049500 and 8.64% at Station 09114500. Online ACI adapts interval widths in real "
-        "time, restoring overall nominal coverage to 90.09% ± 0.10% (89.19% on peak flows) at 90% and "
-        "95.05% ± 0.15% (92.66% on peak flows) at 95%, while cutting mean interval widths by 38.0% at 90% "
-        "(0.2145 m vs. 0.3459 m) and 33.9% at 95% (0.2831 m vs. 0.4282 m)."
+        "Comparing fixed split conformal intervals against online Adaptive Conformal Inference (ACI) across flow "
+        "regimes (Table 7; Fig 6) exposes how static quantiles behave during flood peaks. Across the five "
+        "international stage basins at 90% nominal confidence, fixed conformal coverage on extreme peak flows "
+        "(>90th percentile) fell to 85.35% for HydroRAG (and 71.43% in Paraná) and 67.98% for pure LSTM. Online "
+        "ACI adapts interval widths in real time, yielding 90.09% ± 0.31% overall coverage (89.19% on peak days) "
+        "at 90% and 95.05% ± 0.30% overall coverage (92.66% on peak days) at 95%, while cutting mean interval "
+        "widths by 38.0% at 90% (0.2145 m vs. 0.3459 m) and 33.9% at 95% (0.2831 m vs. 0.4282 m). Notably, "
+        "Ridge + ACI achieved an even narrower 90% width (0.1803 m) and higher peak coverage (92.31%) than "
+        "HydroRAG + ACI (0.2145 m, 89.19%), demonstrating that ACI's calibration gains are distinct from "
+        "HydroRAG's neural architecture. On the authentic USGS discharge gauges, fixed vs. adaptive HydroRAG "
+        "coverage differed sharply by station: at Allegheny (03049500; N_Peak = 3 peak days), 90% coverage "
+        "shifted from 93.88% overall / 33.33% peak (1/3; width 220.62 m³/s) under Fixed to 90.21% overall / "
+        "66.67% peak (2/3; width 169.26 m³/s) under ACI (95%: Fixed 99.08% / 66.67% vs. ACI 95.11% / 66.67%); "
+        "at snowmelt-driven Gunnison (09114500; N_Peak = 81 peak days), 90% coverage improved from 61.77% "
+        "overall / 8.64% peak under Fixed to 71.56% overall / 18.52% peak under ACI (95%: Fixed 71.56% / 14.81% "
+        "vs. ACI 73.39% / 18.52%), remaining below nominal targets under severe spring-melt distribution shift."
     ))
 
     add_figure_caption_p(
         doc,
-        "Fig 6. Conformal uncertainty interval coverage, width efficiency, and temporal trajectory.",
-        "(A) Empirical coverage at nominal 90% and 95% confidence comparing Fixed Split Conformal against "
-        "Adaptive Conformal Inference (ACI). (B) Mean interval widths across hydrological regimes. "
-        "(C) Out-of-sample hydrograph showing dynamic interval expansion and contraction across rising, peak, "
-        "and receding stages."
+        "Fig 6. Conformal uncertainty interval coverage and width efficiency.",
+        "(A) Empirical 90% coverage across five benchmark models comparing Fixed Split Conformal against Adaptive "
+        "Conformal Inference (ACI). (B) Empirical 95% coverage relative to nominal target. (C) Mean 90% prediction "
+        "interval width (m), illustrating the 38.0% width reduction achieved by HydroRAG under ACI."
     )
 
     t7_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_7_Conformal_Prediction_Coverage.csv"))
@@ -857,7 +902,7 @@ def build_revised_docx():
         "boundary position (t−29), concentrating A_0 = 89.20% ± 22.90% of total weight across catchments "
         "(72.03% ± 33.34% in single-seed aggregated profiles; Fig 7). Mean Shannon entropy drops to H = 0.69 nats "
         "against a uniform capacity of ln(30) = 3.40 nats. This boundary sink forms when layer-normalized "
-        "BiLSTM backward boundary states interact with low-variance static text embeddings (σ² = 0.0026)."
+        "LSTM boundary states interact with low-variance static text embeddings (σ² = 0.0026)."
     ))
 
     add_figure_caption_p(
@@ -871,25 +916,31 @@ def build_revised_docx():
 
     add_heading_2(doc, "Extreme flood crest accuracy and observational validation")
     add_body_p(doc, (
-        "During extreme flood exceedances (Table 8), Ridge regression yielded the smallest peak magnitude error "
-        "(2.01%) and timing lag (−0.12 days), whereas HydroRAG achieved the strongest event detection score "
-        "(Critical Success Index [CSI] = 0.934, F1 = 96.3%, lag +0.81 days, magnitude error 5.13%), "
-        "outperforming the standalone Kratzert LSTM (+2.40 days lag, 7.54% magnitude error, CSI = 0.913). "
-        "On authentic USGS continuous discharge records (Fig 8A), HydroRAG generalized strongly on both the "
-        "rain-driven Allegheny River (USGS 03049500: NSE = 0.9673 vs. Ridge 0.9404 and LSTM 0.8920) and the "
-        "snowmelt-dominated Gunnison River (USGS 09114500: NSE = 0.9783 vs. Ridge 0.9941 and LSTM 0.9108). "
-        "Under simulated meteorological NWP dropout (Fig 8B), tree ensembles preserved high stability (Extra "
-        "Trees ΔNSE = −0.0037; HGB ΔNSE = −0.0062), whereas the pure LSTM suffered far steeper degradation "
-        "(ΔNSE = −0.0665) and HydroRAG saw moderate loss (ΔNSE = −0.0116)."
+        "During extreme flood exceedances (Table 8), Persistence yielded the smallest peak magnitude error (0.71%, "
+        "though lagging crests by +1.71 days), whereas Ridge regression achieved the smallest magnitude error "
+        "among learned models (2.01%) and the timing lag closest to zero (−0.12 days); HydroRAG achieved the "
+        "strongest event detection score (Critical Success Index [CSI] = 0.934, F1 = 96.3% across combined "
+        "international and authentic USGS gauges, versus 99.16% in Table 5 which covers only the five "
+        "international basins; lag +0.81 days, magnitude error 5.13%), outperforming the standalone Kratzert LSTM "
+        "(+2.40 days lag, 7.54% magnitude error, CSI = 0.913). On authentic USGS continuous discharge records "
+        "trained independently per station (Fig 8A), performance diverged across hydrological regimes: on the "
+        "rain-driven Allegheny River (USGS 03049500), HydroRAG (NSE = 0.9673) outperformed both Ridge (0.9404) "
+        "and the Numerical-Only Ensemble (0.9592; LSTM 0.8920), whereas on the snowmelt-dominated Gunnison River "
+        "(USGS 09114500), Ridge (0.9941) outperformed HydroRAG (0.9783) and the Numerical-Only Ensemble (0.9684; "
+        "LSTM 0.9108). Because HydroRAG's neural core differs from Kratzert LSTM in both text retrieval and "
+        "composite loss/layer normalization, isolating text-only impact on USGS gauges requires a dedicated "
+        "station-level text ablation. Under simulated meteorological NWP dropout (Fig 8B), tree ensembles "
+        "preserved high stability (Extra Trees ΔNSE = −0.0037; HGB ΔNSE = −0.0062), whereas the pure LSTM "
+        "suffered far steeper degradation (ΔNSE = −0.0665) and HydroRAG saw moderate loss (ΔNSE = −0.0116)."
     ))
 
     add_figure_caption_p(
         doc,
         "Fig 8. Authentic USGS streamflow validation and operational outage stress degradation.",
-        "(A) Continuous daily streamflow hydrographs (m³/s) for authentic USGS stations 09114500 (Gunnison "
-        "River, CO) and 03049500 (Allegheny River, PA) comparing observed discharge, Ridge regression, and "
-        "HydroRAG predictions. (B) Degradation curves (ΔNSE) across six simulated telemetry gap, NWP dropout, "
-        "and text loss stress tests."
+        "(A) Mean Nash–Sutcliffe Efficiency (NSE ± 1 SD across five random seeds) on authentic USGS daily "
+        "streamflow (m³/s) at stations 09114500 (Gunnison River, CO) and 03049500 (Allegheny River, PA). "
+        "(B) Stress degradation curves (ΔNSE vs. clean baseline) across six simulated telemetry gap, NWP "
+        "dropout, text advisory loss, and compound failure scenarios."
     )
 
     t8_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_8_Extreme_and_Robustness_Results.csv"))
@@ -929,12 +980,12 @@ def build_revised_docx():
     ))
     add_body_p(doc, (
         "Reconciling earlier draft notes against raw daily forecasts resolves a prior +0.0278 m Deep MLP "
-        "discrepancy: across all 8,175 paired test records (327 days × 5 catchments × 5 seeds), equal-basin "
-        "MAEs in Table 5 yield 0.0663 m for Deep MLP versus 0.0501 m for HydroRAG (+0.0162 m difference; "
-        "+0.0172 m pooled paired reduction). On seed-averaged daily stage series (N = 1,635; Table 9), the "
-        "paired difference is +0.0020 m (p_Holm = 0.647, overlapping ROPE), and on authentic USGS streamflow "
-        "(N = 654) the difference is +0.0107 m³/s (19.7135 vs. 19.7027 m³/s, p_Holm = 0.668, practically "
-        "equivalent)."
+        "discrepancy: across all 8,175 paired test records (327 days × 5 catchments × 5 seeds), both equal-basin "
+        "and pooled MAEs yield 0.06632 m for Deep MLP versus 0.05006 m for HydroRAG (+0.01626 m difference; "
+        "+0.0162 m from rounded Table 5 means). On seed-averaged daily stage series (N = 1,635 unique "
+        "basin–date pairs; Table 9), the paired MAE difference is +0.0020 m (p_Holm = 0.647, overlapping ROPE), "
+        "and on authentic USGS streamflow (N = 654) the difference is +0.0107 m³/s (19.7135 vs. 19.7027 m³/s, "
+        "p_Holm = 0.668, practically equivalent)."
     ))
 
     t9_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_9_Statistical_Significance_Matrix.csv"))
@@ -963,11 +1014,14 @@ def build_revised_docx():
     add_heading_2(doc, "Operational computational latency and automated multilingual dissemination")
     add_body_p(doc, (
         "Evaluated over 1,000 warm runs on an AMD Ryzen 7 PRO 5850U central processing unit (Table 10), the "
-        "PyTorch HydroRAG core averages 0.842 ± 0.225 ms and the full in-memory warning pass completes in "
-        "0.959 ms (warm cache) or 0.994 ms (cold cache). Localized bulletins across five languages (English, "
-        "Spanish, German, Bengali, and Portuguese) are synthesized in 0.033 ms (full multilingual pass 0.992 ms). "
-        "In field operations, external sensor polling and telemetry transmission (250–1,500 ms) remain the "
-        "dominant end-to-end delay."
+        "PyTorch HydroRAG neural core averages 0.842 ± 0.225 ms, and the neural-core warning pass (assuming "
+        "pre-computed or parallelized tree/MLP member forecasts) completes in 0.959 ms (warm cache) or 0.994 ms "
+        "(cold cache). When all four ensemble members execute sequentially on CPU from fresh input (adding "
+        "HistGradientBoosting 2.101 ms, Extra Trees 10.475 ms, and Deep MLP 0.331 ms), full end-to-end "
+        "operational runtime totals 13.87 ms (warm cache) or 13.90 ms (cold cache). Localized bulletins across "
+        "five languages (English, Spanish, German, Bengali, and Portuguese) are synthesized in 0.033 ms. In "
+        "field operations, external sensor polling and telemetry transmission (250–1,500 ms) remain the dominant "
+        "end-to-end delay."
     ))
 
     t10_df = pd.read_csv(os.path.join(TABLES_DIR, "Table_10_Operational_Latency.csv"))
@@ -993,12 +1047,13 @@ def build_revised_docx():
     )
 
     add_body_p(doc, (
-        "Representative multilingual warning advisories compiled from conformal alert tiers:\n"
-        "• English (NOAA NWS): FLOOD WATCH: River stage forecast at −0.78 m in next 24 h. Low-lying areas prepare precautions.\n"
-        "• Spanish (CENAPRED): ALERTA DE INUNDACIÓN: Pronóstico de nivel del río en −0.78 m en próximas 24 h. Tome precauciones.\n"
-        "• German (DWD / FOEN): HOCHWASSERWARNUNG: Pegelstandsvorhersage bei −0.78 m in nächsten 24 h. Schutzmaßnahmen treffen.\n"
-        "• Bengali (BWDB FFWC): বন্যা সতর্কতা: পরবর্তী 24 ঘণ্টায় নদীর পানির স্তর −0.78 মিটারে পৌঁছানোর পূর্বাভাস। সতর্ক থাকুন।\n"
-        "• Portuguese (CEMADEN): ALERTA DE INUNDAÇÃO: Previsão do nível do río em −0.78 m nas próximas 24 h. Adote precauções."
+        "Representative multilingual warning advisories (Allegheny River at Natrona, PA;"
+        " stage forecast +1.42 m above flood-watch datum; discharge ~1,385 m³/s; alert tier: FLOOD WATCH):\n"
+        "• English (NOAA NWS): FLOOD WATCH — River stage forecast at +1.42 m in next 24 h. Low-lying areas prepare precautions.\n"
+        "• Spanish (CENAPRED): ALERTA DE INUNDACIÓN — Pronóstico de nivel del río en +1.42 m en próximas 24 h. Tome precauciones.\n"
+        "• German (DWD / FOEN): HOCHWASSERWARNUNG — Pegelstandsvorhersage bei +1.42 m in nächsten 24 h. Schutzmaßnahmen treffen.\n"
+        "• Bengali (BWDB FFWC): বন্যা সতর্কতা: পরবর্তী 24 ঘণ্টায় নদীর পানির স্তর +১.৪২ মিটারে পৌঁছানোর পূর্বাভাস। সতর্ক থাকুন।\n"
+        "• Portuguese (CEMADEN): ALERTA DE INUNDAÇÃO — Previsão do nível do rio em +1.42 m nas próximas 24 h. Adote precauções."
     ), double_space=False)
 
     # ═══════════════════════════════════════════════════════════════════════════
@@ -1023,32 +1078,41 @@ def build_revised_docx():
     add_body_p(doc, (
         "Inspecting the CM-TAF attention weights shows that cross-modal attention does not dynamically shift "
         "across antecedent storm lags as originally intended. Instead, 89.20% ± 22.90% of attention weight "
-        "settles on the earliest sequence slot t−29 (H = 0.69 nats vs. 3.40 nats uniform capacity). Because "
-        "curated disaster bulletins vary slowly relative to daily telemetry and BiLSTM backward boundary states "
-        "undergo layer normalization, the earliest time-step acts operationally as a static gating anchor. "
-        "Consistent with this diagnosis, removing text retrieval alters paired point accuracy by only "
-        "ΔNSE = −0.000115. Future work exploring dynamic dual queries or entropy regularization will be needed "
-        "before qualitative bulletins can meaningfully guide temporal lag weighting."
+        "concentrates on the earliest sequence slot t−29 (H = 0.69 nats vs. 3.40 nats uniform capacity). One "
+        "plausible explanation—though not directly isolated by causal intervention—is that because curated "
+        "disaster bulletins vary slowly relative to daily telemetry, the layer-normalized forward LSTM boundary "
+        "state interacts with low-variance text embeddings (σ² = 0.0026) so that t−29 acts operationally as a "
+        "static gating anchor. Consistent with this observation, removing text retrieval alters paired point "
+        "accuracy on the five international benchmarks by only ΔNSE = −0.000115 (p = 0.411). Future work "
+        "exploring dynamic dual queries or entropy regularization will be needed before qualitative bulletins can "
+        "meaningfully guide temporal lag weighting."
     ))
 
-    add_heading_2(doc, "Physical regularization and tributary routing delays")
+    add_heading_2(doc, "Physical regularization and storm-day stage behavior")
     add_body_p(doc, (
         "Our ablations also clarify why naive monotonicity heuristics break down in real watersheds. Across "
-        "test days with heavy rainfall (>25 mm/d), downstream stages actually receded on 26.7% of occasions "
-        "because tributary inflows take 24–48 hours to route downstream while upstream crests are already "
-        "subsiding. As a result, post-hoc continuity damping never fired (0 test activations) and auxiliary "
-        "rainfall penalties left test accuracy unchanged. Soft physical regularizers must therefore reflect "
-        "basin-specific travel times rather than assuming instant same-day stage rises."
+        "test days with heavy rainfall (>25 mm/d), downstream stages were observed to recede on 26.7% of "
+        "occasions—a pattern consistent with tributary routing delays (24–48 h) when upstream crests subside "
+        "before local storm runoff arrives, though confirming the exact physical mechanism would require explicit "
+        "upstream timing or routing analysis. Consequently, post-hoc continuity damping triggered in zero test "
+        "runs across four of five basins (activating solely in Paraná; ΔNSE = +0.00317, p = 0.0431) and "
+        "auxiliary rainfall penalties left standalone neural accuracy unchanged (ΔNSE = −0.00005). Soft physical "
+        "regularizers must therefore be calibrated to basin-specific travel times rather than assuming instant "
+        "same-day stage rises."
     ))
 
     add_heading_2(doc, "Conformal uncertainty estimation for civil protection")
     add_body_p(doc, (
         "Replacing fixed calibration quantiles with online Adaptive Conformal Inference proved the clearest "
-        "operational improvement in this pipeline. Because extreme flood surges violate residual "
-        "exchangeability, static split conformal bounds systematically undercover high-water crests (71.43% in "
-        "Paraná; 67.98% for pure LSTM; 8.64%–33.33% on authentic USGS gauges). Online ACI continuously adapts "
-        "to recent errors, recovering overall nominal coverage (90.09% at 90%; 95.05% at 95%) while trimming "
-        "unnecessary interval width by 38.0% during calm periods."
+        "operational improvement in this pipeline, while also highlighting the need to separate ACI's calibration "
+        "benefit from HydroRAG's base architecture. Across the five stage benchmarks, static split conformal "
+        "bounds undercovered high-water crests (85.35% for HydroRAG; 71.43% in Paraná; 67.98% for pure LSTM), "
+        "and online ACI yielded 90.09% overall coverage (89.19% on peak days) at 90% with 38.0% narrower "
+        "intervals (0.2145 m vs. 0.3459 m). However, Ridge + ACI achieved a narrower 90% interval (0.1803 m) and "
+        "higher peak coverage (92.31%) than HydroRAG + ACI, indicating that ACI improves any base forecaster's "
+        "efficiency rather than being unique to HydroRAG. On authentic USGS discharge, ACI improved peak coverage "
+        "at Allegheny (33.33% to 66.67%, N_Peak = 3) and Gunnison (8.64% to 18.52%, N_Peak = 81), though "
+        "snowmelt regime shifts at Gunnison kept overall adaptive coverage (71.56%) below the 90% target."
     ))
 
     add_heading_2(doc, "Study limitations")
@@ -1070,14 +1134,14 @@ def build_revised_docx():
     # ═══════════════════════════════════════════════════════════════════════════
     add_heading_1(doc, "Conclusions")
     add_body_p(doc, (
-        "This study evaluated HydroRAG across five semi-synthetic international stage benchmarks and two "
-        "authentic USGS continuous streamflow stations under a zero-leakage chronological protocol. Careful "
-        "ablation and statistical testing show that simple Ridge regression remains formidable during stationary "
-        "baseflow, decision tree ensembles dominate convex blending accuracy and outage robustness, and "
-        "monotonicity constraints fail where tributary routing delays cause storm-day recessions. HydroRAG's "
-        "core practical contribution lies in coupling fast multi-model forecasting and multilingual advisory "
-        "generation with online Adaptive Conformal Inference, restoring certified 90% and 95% empirical coverage "
-        "during non-stationary flood peaks."
+        "Across five semi-synthetic river-stage benchmarks, Ridge and ordinary least squares regression achieved "
+        "the lowest mean point errors. Adding retrieved disaster bulletins to the numerical ensemble produced "
+        "little change in point forecast accuracy under the conditions tested. For HydroRAG, adaptive conformal "
+        "inference reduced the mean width of the 90% prediction interval by 38.0%, with 90.09% overall coverage "
+        "and 89.19% coverage on peak days. On observed USGS discharge, HydroRAG achieved a higher NSE than Ridge "
+        "at the Allegheny station, while Ridge achieved a higher NSE at the Gunnison station. These findings "
+        "support evaluating forecast accuracy, interval coverage, and the contribution of text separately for "
+        "each station and flow regime."
     ))
 
     # ═══════════════════════════════════════════════════════════════════════════
@@ -1091,6 +1155,28 @@ def build_revised_docx():
         "Basic Sanitation Agency (ANA), and the United Nations Office for the Coordination of Humanitarian "
         "Affairs (UN OCHA) ReliefWeb for making the hydrological reanalyses, gauge records, and disaster "
         "bulletins publicly available."
+    ))
+
+    # ═══════════════════════════════════════════════════════════════════════════
+    # AUTHOR CONTRIBUTIONS & DATA AVAILABILITY
+    # ═══════════════════════════════════════════════════════════════════════════
+    add_heading_1(doc, "Author contributions")
+    add_body_p(doc, (
+        "Rifat Miah and Shaharia Jahan jointly identified the research topic. Rifat Miah developed the study "
+        "concept and methodology, managed the project, and conducted the investigation. He collected and processed "
+        "the data, used software to run the model, analyzed and validated the results, and prepared the figures. "
+        "He also wrote, reviewed, and edited the manuscript. Shaharia Jahan checked the processed data against "
+        "the original records. Dr. ASM Shihavuddin supervised the research, reviewed the manuscript, identified issues "
+        "requiring revision, and provided guidance on following the manuscript template."
+    ))
+
+    add_heading_1(doc, "Data availability")
+    add_body_p(doc, (
+        "All source code, benchmark scripts, curated flood disaster bulletins, semi-synthetic international stage "
+        "series, authentic USGS observational evaluation datasets, split date manifests, prediction outputs, and "
+        "table-generation scripts are publicly available in the GitHub repository at "
+        "https://github.com/rifatmiah92/HydroRAG. A permanent frozen release archive is planned for Zenodo "
+        "deposit upon manuscript acceptance (DOI: pending deposit)."
     ))
 
     # ═══════════════════════════════════════════════════════════════════════════
@@ -1148,12 +1234,12 @@ def build_revised_docx():
          "Detailed topographical, climatological, and soil/land cover descriptors for all five international study basins and two authentic USGS gauging stations (contained in S1_Supporting_Information.docx)."),
         ("S2 Table. Okapi BM25 disaster corpus vocabulary, token frequencies, and point-in-time IDF statistics.",
          "Complete keyword vocabulary and causal publication timestamp inventory across the 25 curated flood disaster bulletins (contained in S1_Supporting_Information.docx)."),
-        ("S3 Table. Extended conformal prediction empirical coverage stratified across five hydrological flow regimes.",
-         "Empirical coverage rates, interval widths, and Winkler scores partitioned across low flow (<10th percentile), ordinary baseflow (10–75th), transition flow (75–90th), flood crest (>90th), and recession regimes (contained in S1_Supporting_Information.docx)."),
+        ("S3 Table. Extended conformal prediction empirical coverage stratified across hydrological flow regimes.",
+         "Empirical coverage rates, interval widths, and Winkler scores partitioned across baseflow, rising limb, peak flow (>90th percentile), and recession limb regimes on both the five international basins and two authentic USGS gauges (contained in S1_Supporting_Information.docx)."),
         ("S4 Table. Complete pairwise Diebold–Mariano statistical hypothesis tests with Holm–Bonferroni FWER control.",
          "Full pairwise matrix of HLN-adjusted Diebold–Mariano statistics, loss differentials, adjusted p-values, effect sizes, and ROPE classifications (contained in S1_Supporting_Information.docx)."),
-        ("S5 Table. Multilingual emergency flood bulletin translation accuracy and naturalness evaluation.",
-         "Translation consistency, BLEU, and ROUGE-L evaluation metrics across English, Spanish, German, Bengali, and Portuguese bulletin templates (contained in S1_Supporting_Information.docx)."),
+        ("S5 Table. Multilingual emergency flood bulletin template inventory and synthesis latency.",
+         "Localization completeness, quantitative field fidelity, and measured CPU synthesis latency across English, Spanish, German, Bengali, and Portuguese warning templates (contained in S1_Supporting_Information.docx)."),
         ("S1 Text. Algorithmic pseudocode for online Adaptive Conformal Inference (ACI) under distribution shift.",
          "Step-by-step causal quantile calibration and adaptive non-coverage tracking routine (contained in S1_Supporting_Information.docx)."),
         ("S2 Text. Analytical and empirical proof of tributary routing delay refutation of stage monotonicity.",
@@ -1172,86 +1258,19 @@ def build_revised_docx():
         rs_d.font.name = "Times New Roman"
         rs_d.font.size = Pt(12.0)
 
-    # ═══════════════════════════════════════════════════════════════════════════
-    # PLOS ONE EDITORIAL MANAGER SUBMISSION CHECKLIST (Separate trailing page)
-    # ═══════════════════════════════════════════════════════════════════════════
-    doc.add_page_break()
-    add_heading_1(doc, "PLOS ONE Editorial Manager submission checklist")
-
-    add_heading_2(doc, "Drafted Data Availability Statement")
-    add_body_p(doc, (
-        "All primary hydrometeorological reanalysis datasets (NASA POWER: https://power.larc.nasa.gov), "
-        "observational streamflow gauge series (USGS NWIS Stations 03049500 and 09114500: "
-        "https://waterdata.usgs.gov/nwis), and disaster situation bulletins (UN OCHA ReliefWeb: "
-        "https://reliefweb.int) are publicly accessible without restriction. Source code, processed feature "
-        "CSVs, summary tables, and publication figures are hosted at https://github.com/rifatmiah92/HydroRAG "
-        "and will be permanently archived at [INSERT PUBLIC ZENODO DOI UPON DEPOSIT]."
-    ), double_space=False)
-
-    add_heading_2(doc, "Drafted Funding Statement")
-    add_body_p(doc, (
-        "The authors received no specific funding for this work. No external grants or commercial sponsors "
-        "had any role in study design, data collection and analysis, decision to publish, or preparation of the "
-        "manuscript."
-    ), double_space=False)
-
-    add_heading_2(doc, "Drafted Competing Interests Statement")
-    add_body_p(doc, "The authors have declared that no competing interests exist.", double_space=False)
-
-    add_heading_2(doc, "Drafted Author Contributions (CRediT Taxonomy)")
-    add_body_p(doc, (
-        "• Rifat Miah: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Project "
-        "administration, Software, Validation, Visualization, Writing – original draft, Writing – review & editing.\n"
-        "• Shaharia Jahan: Conceptualization (initial research topic identification).\n"
-        "• ASM Shihavuddin: Supervision, Methodology, Writing – review & editing."
-    ), double_space=False)
-
-    add_heading_2(doc, "Word (.docx) and PLOS ONE portal formatting checklist")
-    for b_pre, b_txt in [
-        ("Monochrome academic layout: ", "Zero navy-blue fills or headings; black/charcoal text and light-grey booktabs tables."),
-        ("Double-spacing & typography: ", "Enabled across the entire manuscript body (Times New Roman 12 pt, line spacing 2.0; Arial sentence-case headings)."),
-        ("Continuous line numbers: ", "Enabled natively in Word section XML (w:lnNumType continuous, increment 1)."),
-        ("Native OMML equations & inline math: ", "All 29 displayed equations use Microsoft Word OMML (<m:oMath>) and inline symbols use native subscripts/superscripts."),
-        ("Separate high-resolution figures: ", "No images embedded; upload Figure_1 through Figure_8 separately converted to 300–600 DPI .tif or .eps."),
-        ("Remove checklist page before portal upload: ", "Delete this trailing checklist page before uploading the manuscript Word file to Editorial Manager."),
-    ]:
-        p_ck = doc.add_paragraph(style="List Bullet")
-        p_ck.paragraph_format.space_after = Pt(3)
-        p_ck.paragraph_format.line_spacing = 1.3
-        r1 = p_ck.add_run(b_pre)
-        r1.font.name = "Times New Roman"
-        r1.font.size = Pt(11.0)
-        r1.font.bold = True
-        r2 = p_ck.add_run(b_txt)
-        r2.font.name = "Times New Roman"
-        r2.font.size = Pt(11.0)
-
-    add_heading_2(doc, "Summary of missing items / placeholders requiring author action")
-    for m_pre, m_txt in [
-        ("Author ORCID iDs: ", "[INSERT ORCID iD FOR RIFAT MIAH], [INSERT ORCID iD FOR SHAHARIA JAHAN], and [INSERT ORCID iD FOR ASM SHIHAVUDDIN] in PLOS Editorial Manager."),
-        ("Zenodo Persistent Archive DOI: ", "[INSERT PUBLIC ZENODO DOI UPON DEPOSIT] after connecting https://github.com/rifatmiah92/HydroRAG to Zenodo."),
-        ("Figure File Format Conversion: ", "Convert HydroRAG_v9/figures/Figure_1_*.png through Figure_8_*.png to 300–600 DPI TIFF (.tif) or EPS (.eps) using PACE (https://pacev2.apexcovantage.com/)."),
-    ]:
-        p_ms = doc.add_paragraph(style="List Bullet")
-        p_ms.paragraph_format.space_after = Pt(3)
-        p_ms.paragraph_format.line_spacing = 1.3
-        r1 = p_ms.add_run(m_pre)
-        r1.font.name = "Times New Roman"
-        r1.font.size = Pt(11.0)
-        r1.font.bold = True
-        r2 = p_ms.add_run(m_txt)
-        r2.font.name = "Times New Roman"
-        r2.font.size = Pt(11.0)
-
-    # Save Deliverable A directly to Final_Paper_For_Professor (fallback name if Word locks the target file)
-    revised_docx_path = os.path.join(PROF_DIR, "HydroRAG_PLOS_ONE_Second_Revision.docx")
-    try:
-        doc.save(revised_docx_path)
-        print(f"  [SAVED] Humanized Monochrome DOCX saved to {revised_docx_path}")
-    except PermissionError:
-        fallback_path = os.path.join(PROF_DIR, "HydroRAG_PLOS_ONE_Second_Revision_Updated.docx")
-        doc.save(fallback_path)
-        print(f"  [LOCKED TARGET] '{revised_docx_path}' is open in Word; saved updated DOCX to {fallback_path}")
+    # Save clean submission manuscript — no checklist page inside
+    revised_docx_path = os.path.join(PROF_DIR, "HydroRAG_PLOS_ONE_Submission_Ready.docx")
+    doc.save(revised_docx_path)
+    print(f"  [SAVED] Submission-ready DOCX (no checklist page): {revised_docx_path}")
+    # Remove stale old filenames
+    for _old in ["HydroRAG_PLOS_ONE_Second_Revision.docx", "HydroRAG_PLOS_ONE_Second_Revision_Updated.docx"]:
+        _op = os.path.join(PROF_DIR, _old)
+        if os.path.exists(_op):
+            try:
+                os.remove(_op)
+                print(f"  [REMOVED] Old file: {_old}")
+            except Exception as _e:
+                print(f"  [WARN] Could not remove {_old}: {_e}")
 
     # Self-verify strict Vancouver citation first-appearance order [1]-[69]
     ref_heading_idx = next(i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "References")

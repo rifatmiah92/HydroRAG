@@ -81,7 +81,7 @@ class TestPublicationFiguresAndData(unittest.TestCase):
         f3_path = os.path.join(self.data_dir, "Figure_3_benchmark_performance_data.csv")
         self.assertTrue(os.path.exists(f3_path), "Figure 3 data missing")
         df3 = pd.read_csv(f3_path)
-        self.assertEqual(len(df3), 10, "Expected 10 models in benchmark plot")
+        self.assertEqual(len(df3), 14, "Expected 14 models in benchmark plot")
         self.assertIn("NSE_mean", df3.columns)
         self.assertIn("RMSE_mean", df3.columns)
 

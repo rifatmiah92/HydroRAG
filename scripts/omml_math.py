@@ -1,13 +1,18 @@
 """
 omml_math.py — Native Microsoft Word OMML (<m:oMath>) Equation & Rich Inline Math Builder
 =========================================================================================
-Generates genuine Word native mathematical typography:
-  - Display Equations (1)-(29) built as native OMML (<m:oMath>) XML trees with stacked
-    summation limits (limLoc="undOvr"), true fractions, square roots, hats, overbars,
-    auto-sizing delimiters, and Cambria Math typography.
-  - Rich inline math run formatter converting inline subscripts/superscripts (e.g. λ_r,
-    A_0, t_pub, α_{t+1}, ℝ^{30×36}, p_Holm, d_z, y_85) into native Word subscript and
-    superscript runs while safely ignoring URLs, DOIs, and filenames.
+Generates genuine Word native mathematical typography strictly synchronized 1-to-1 with
+Table 4 (Table_4_Equations_Summary.csv) and the implemented PyTorch/NumPy codebase
+(src/hydrorag_torch.py, src/hydrorag_net.py, src/train_models.py):
+  - Eqs (1)-(3):  Hybrid Dense-Sparse Retrieval & Causal Point-in-Time BM25 IDF
+  - Eqs (4)-(9):  Forward Uni-Directional LSTM Sequence Encoder (d_h = 64)
+  - Eq (10):      Layer Normalization (d = 64)
+  - Eqs (11)-(13): Cross-Modal Temporal Attention Fusion (CM-TAF; Q from Z_RAG, K/V from Z_TS)
+  - Eqs (14)-(18): Multi-Objective Huber + Hydrological Losses & Rate Damper
+  - Eq (19):      Convex Multi-Model Blending Ensemble
+  - Eqs (20)-(21): Split Conformal Order Statistic & Adaptive Conformal Inference (ACI)
+  - Eqs (22)-(26): Hydrological Evaluation Metrics (NSE, KGE'-2012, RMSE/NRMSE, MAE, |PE|%)
+  - Eqs (27)-(29): Statistical Tests (HLN Diebold-Mariano, Wilcoxon + MBB, Holm-Bonferroni)
 """
 
 import re
@@ -161,6 +166,15 @@ def mhat(base):
     return el
 
 
+def mtilde(base):
+    el = etree.Element(_m("acc"))
+    apr = etree.SubElement(el, _m("accPr"))
+    ch = etree.SubElement(apr, _m("chr"))
+    ch.set(_m("val"), "\u0303")
+    el.append(_wrap_e(base))
+    return el
+
+
 def mbar(base):
     el = etree.Element(_m("acc"))
     apr = etree.SubElement(el, _m("accPr"))
@@ -197,158 +211,204 @@ def omath(nodes):
 
 
 def build_equation_omml(eq_num):
-    """Return an <m:oMath> XML node for display Equation (1)-(29)."""
+    """Return an <m:oMath> XML node for display Equation (1)-(29) matching Table 4 & code."""
     if eq_num == 1:
-        num = [mr("f"), mdelim([mr("q"), mop(", "), mr("D")]), mop(" · "), mdelim([msub(mr("k"), mop("1")), mop(" + 1")])]
-        den = [
-            mr("f"), mdelim([mr("q"), mop(", "), mr("D")]), mop(" + "),
-            msub(mr("k"), mop("1")), mop(" · "),
-            mdelim([mop("1 − "), mr("b"), mop(" + "), mr("b"), mop(" · "), mfrac(mabs(mr("D")), mfunc("avgdl"))]),
-        ]
+        cos_frac = mfrac(
+            [msub(mr("e"), mr("q")), mop(" · "), msub(mr("e"), mr("d"))],
+            [mnorm(msub(mr("e"), mr("q"))), mop(" · "), mnorm(msub(mr("e"), mr("d")))],
+        )
         return omath([
-            msub(mfunc("score"), mfunc("BM25")), mdelim([mr("D"), mop(", "), mr("Q")]), mop(" = "),
-            mnary("∑", [mr("q"), mop(" ∈ "), mr("Q")], None, [
-                mfunc("IDF"), mdelim(mr("q")), mop(" · "), mfrac(num, den),
-            ]),
+            msub(mfunc("Score"), mfunc("hybrid")), mdelim([mr("q"), mop(", "), mr("d")]), mop(" = "),
+            msub(mr("λ"), mr("r")), mop(" · "), msub(mfunc("Score"), mfunc("BM25")), mdelim([mr("q"), mop(", "), mr("d")]),
+            mop(" + "), mdelim([mop("1 − "), msub(mr("λ"), mr("r"))]), mop(" · "), cos_frac,
+            mop(",   "), msub(mr("λ"), mr("r")), mop(" = 0.40"),
         ])
 
     if eq_num == 2:
         inner = mfrac(
-            [mr("N"), mdelim(mr("t")), mop(" − "), mr("n"), mdelim([mr("q"), mop(", "), mr("t")]), mop(" + 0.5")],
-            [mr("n"), mdelim([mr("q"), mop(", "), mr("t")]), mop(" + 0.5")],
+            [msub(mr("N"), mr("t")), mop(" − "), msub(mr("n"), mr("t")), mdelim(mr("w")), mop(" + 0.5")],
+            [msub(mr("n"), mr("t")), mdelim(mr("w")), mop(" + 0.5")],
         )
         return omath([
-            mfunc("IDF"), mdelim(mr("q")), mop(" = "), mfunc("ln"),
-            mdelim([inner, mop(" + 1")], beg="[", end="]"),
+            msub(mfunc("IDF"), mr("t")), mdelim(mr("w")), mop(" = "), mfunc("ln"),
+            mdelim([inner, mop(" + 1")]),
             mop(",   "),
             msub(mr("D"), mr("t")), mop(" = "),
-            mdelim([msub(mr("D"), mr("j")), mop(" ∈ "), mr("D"), mop(" | "), msub(mr("t"), mfunc("pub")), mdelim(msub(mr("D"), mr("j"))), mop(" < "), mr("t")], beg="{", end="}"),
+            mdelim([msub(mr("d"), mr("j")), mop(" ∈ "), mr("D"), mop(" | "), msub(mr("t"), mfunc("pub")), mdelim(msub(mr("d"), mr("j"))), mop(" < "), mr("t")], beg="{", end="}"),
         ])
 
     if eq_num == 3:
-        num = [mr("ϕ"), mdelim(mr("D")), mop(" · "), mr("ϕ"), mdelim(mr("Q"))]
-        den = [msub(mnorm([mr("ϕ"), mdelim(mr("D"))]), mop("2")), mop(" · "), msub(mnorm([mr("ϕ"), mdelim(mr("Q"))]), mop("2"))]
+        avg_emb = [mfrac(mop("1"), mr("k")), mnary("∑", [mr("i"), mop("=1")], mr("k"), [msub(mr("e"), [mr("d"), mop("("), mr("i"), mop(")")])])]
         return omath([
-            msub(mr("S"), mfunc("dense")), mdelim([mr("D"), mop(", "), mr("Q")]), mop(" = "), mfrac(num, den),
+            msub(mr("Z"), mfunc("RAG")), mop(" = "), mfunc("ReLU"),
+            mdelim([msub(mr("W"), mfunc("txt")), mop(" · "), mdelim(avg_emb, beg="[", end="]"), mop(" + "), msub(mr("b"), mfunc("txt"))]),
+            mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), msub(mr("d"), mr("h"))]),
         ])
 
     if eq_num == 4:
         return omath([
-            msub(mr("S"), mfunc("hybrid")), mop(" = "), msub(mr("λ"), mr("r")), mop(" · "),
-            msub(mr("S"), mfunc("dense")), mop(" + "), mdelim([mop("1 − "), msub(mr("λ"), mr("r"))]),
-            mop(" · "), msub(mr("S"), mfunc("BM25,norm")), mop(",   "), msub(mr("λ"), mr("r")), mop(" = 0.40"),
+            msub(mr("f"), mr("τ")), mop(" = "), mr("σ"),
+            mdelim([msub(mr("W"), mr("f")), msub(mr("x"), mr("τ")), mop(" + "), msub(mr("U"), mr("f")), msub(mr("h"), [mr("τ"), mop("−1")]), mop(" + "), msub(mr("b"), mr("f"))]),
         ])
 
     if eq_num == 5:
         return omath([
-            msub(mr("x"), mfunc("text")), mdelim(mr("t")), mop(" = "),
-            mnary("∑", [mr("i"), mop("=1")], mr("K"), [
-                msub(mr("w"), mr("i")), mop(" · "), mr("ϕ"), mdelim(msub(mr("D"), mr("i"))),
-            ]),
-            mop(",   "), msub(mr("w"), mr("i")), mop(" = "), mfunc("softmax"),
-            mdelim(mfrac(msub(mr("S"), [mfunc("hybrid,"), mr("i")]), msub(mr("τ"), mr("r")))),
+            msub(mr("i"), mr("τ")), mop(" = "), mr("σ"),
+            mdelim([msub(mr("W"), mr("i")), msub(mr("x"), mr("τ")), mop(" + "), msub(mr("U"), mr("i")), msub(mr("h"), [mr("τ"), mop("−1")]), mop(" + "), msub(mr("b"), mr("i"))]),
         ])
 
     if eq_num == 6:
         return omath([
-            msub(mr("h"), mr("t")), mop(" = "),
-            mdelim([msub(mr("h"), [mfunc("fwd,"), mr("t")]), mop(" ; "), msub(mr("h"), [mfunc("rev,"), mr("t")])], beg="[", end="]"),
-            mop(" ∈ "), msup(mfunc("ℝ"), [mop("2"), msub(mr("d"), mr("h"))]),
-            mop(",   "), msub(mr("d"), mr("h")), mop(" = 64"),
+            msub(mtilde(mr("c")), mr("τ")), mop(" = "), mfunc("tanh"),
+            mdelim([msub(mr("W"), mr("c")), msub(mr("x"), mr("τ")), mop(" + "), msub(mr("U"), mr("c")), msub(mr("h"), [mr("τ"), mop("−1")]), mop(" + "), msub(mr("b"), mr("c"))]),
         ])
 
     if eq_num == 7:
         return omath([
-            mr("Q"), mop(" = "), msub(mr("W"), mr("Q")), mop(" · "), msub(mr("h"), mr("t")), mop(" + "), msub(mr("b"), mr("Q")),
-            mop(",   "), msub(mr("W"), mr("Q")), mop(" ∈ "),
-            msup(mfunc("ℝ"), [msub(mr("d"), mr("k")), mop(" × 2"), msub(mr("d"), mr("h"))]),
-            mop(" = "), msup(mfunc("ℝ"), mop("32 × 128")),
+            msub(mr("c"), mr("τ")), mop(" = "),
+            msub(mr("f"), mr("τ")), mop(" ⊙ "), msub(mr("c"), [mr("τ"), mop("−1")]),
+            mop(" + "),
+            msub(mr("i"), mr("τ")), mop(" ⊙ "), msub(mtilde(mr("c")), mr("τ")),
         ])
 
     if eq_num == 8:
         return omath([
-            mr("K"), mop(" = "), msub(mr("W"), mr("K")), mop(" · "), msub(mr("x"), mfunc("text")), mop(" + "), msub(mr("b"), mr("K")),
-            mop(",   "), msub(mr("W"), mr("K")), mop(" ∈ "),
-            msup(mfunc("ℝ"), [msub(mr("d"), mr("k")), mop(" × "), msub(mr("d"), mr("e"))]),
-            mop(" = "), msup(mfunc("ℝ"), mop("32 × 384")),
+            msub(mr("o"), mr("τ")), mop(" = "), mr("σ"),
+            mdelim([msub(mr("W"), mr("o")), msub(mr("x"), mr("τ")), mop(" + "), msub(mr("U"), mr("o")), msub(mr("h"), [mr("τ"), mop("−1")]), mop(" + "), msub(mr("b"), mr("o"))]),
         ])
 
     if eq_num == 9:
         return omath([
-            mr("V"), mop(" = "), msub(mr("W"), mr("V")), mop(" · "), msub(mr("x"), mfunc("text")), mop(" + "), msub(mr("b"), mr("V")),
-            mop(",   "), msub(mr("W"), mr("V")), mop(" ∈ "),
-            msup(mfunc("ℝ"), [msub(mr("d"), mr("k")), mop(" × "), msub(mr("d"), mr("e"))]),
-            mop(" = "), msup(mfunc("ℝ"), mop("32 × 384")),
+            msub(mr("h"), mr("τ")), mop(" = "),
+            msub(mr("o"), mr("τ")), mop(" ⊙ "), mfunc("tanh"), mdelim(msub(mr("c"), mr("τ"))),
+            mop(" ∈ "), msup(mfunc("ℝ"), mop("64")),
+            mop(",   "), mr("τ"), mop(" = 1, …, "), mr("T"), mop(" ("), mr("T"), mop(" = 30)"),
         ])
 
     if eq_num == 10:
+        mean_sum = [mfrac(mop("1"), mr("d")), mnary("∑", [mr("j"), mop("=1")], mr("d"), [msub(mr("u"), mr("j"))])]
+        var_sum = [mfrac(mop("1"), mr("d")), mnary("∑", [mr("j"), mop("=1")], mr("d"), [msup(mdelim([msub(mr("u"), mr("j")), mop(" − "), mr("μ")]), mop("2"))])]
         return omath([
-            mr("A"), mop(" = "), mfunc("softmax"),
-            mdelim(mfrac([mr("Q"), msup(mr("K"), mr("T"))], mrad(msub(mr("d"), mr("k"))))),
-            mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), mr("T")]),
+            mfunc("LayerNorm"), mdelim(mr("u")), mop(" = "),
+            mfrac([mr("u"), mop(" − "), mr("μ")], mrad([msup(mr("σ"), mop("2")), mop(" + "), mr("ε")])),
+            mop(",   "), mr("μ"), mop(" = "), *mean_sum,
+            mop(",   "), msup(mr("σ"), mop("2")), mop(" = "), *var_sum,
         ])
 
     if eq_num == 11:
         return omath([
-            mr("C"), mop(" = "), mr("A"), mop(" · "), mr("V"), mop(" ∈ "),
-            msup(mfunc("ℝ"), [mr("B"), mop(" × "), msub(mr("d"), mr("k"))]),
+            mr("Q"), mop(" = "), msub(mr("Z"), mfunc("RAG")), msub(mr("W"), mr("Q")), mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), msub(mr("d"), mr("k"))]),
+            mop(",   "),
+            mr("K"), mop(" = "), msub(mr("Z"), mfunc("TS")), msub(mr("W"), mr("K")), mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), mr("T"), mop(" × "), msub(mr("d"), mr("k"))]),
+            mop(",   "),
+            mr("V"), mop(" = "), msub(mr("Z"), mfunc("TS")), msub(mr("W"), mr("V")), mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), mr("T"), mop(" × "), msub(mr("d"), mr("v"))]),
         ])
 
     if eq_num == 12:
         return omath([
-            msub(mr("z"), mr("t")), mop(" = "), mfunc("LayerNorm"),
-            mdelim([msub(mr("W"), mr("c")), mop(" · "), mdelim([msub(mr("h"), mr("t")), mop(" ; "), mr("C")], beg="[", end="]"), mop(" + "), msub(mr("b"), mr("c"))]),
-            mop(",   "), msub(mr("W"), mr("c")), mop(" ∈ "),
-            msup(mfunc("ℝ"), [msub(mr("d"), mr("h")), mop(" × (2"), msub(mr("d"), mr("h")), mop(" + "), msub(mr("d"), mr("k")), mop(")")]),
+            mr("A"), mop(" = "), mfunc("softmax"),
+            mdelim(mfrac([mr("Q"), msup(mr("K"), mr("T"))], mrad(msub(mr("d"), mr("k"))))),
+            mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), mr("T")]),
+            mop(",   "), msub(mr("d"), mr("k")), mop(" = 32"),
         ])
 
     if eq_num == 13:
-        diff = mdelim([mr("y"), mop(" − "), mhat(mr("y"))])
-        abs_diff = mabs([mr("y"), mop(" − "), mhat(mr("y"))])
         return omath([
-            msub(mr("L"), mfunc("Huber")), mdelim([mr("y"), mop(", "), mhat(mr("y"))]), mop(" = "),
-            mop("0.5"), msup(diff, mop("2")), mop("  ("), abs_diff, mop(" ≤ "), mr("δ"), mop(");   "),
-            mr("δ"), mdelim([mabs([mr("y"), mop(" − "), mhat(mr("y"))]), mop(" − 0.5"), mr("δ")]), mop("  ("), abs_diff, mop(" > "), mr("δ"), mop(")"),
+            mr("C"), mop(" = "),
+            mnary("∑", [mr("τ"), mop("=1")], mr("T"), [msub(mr("A"), mr("τ")), msub(mr("V"), mr("τ"))]),
+            mop(" ∈ "), msup(mfunc("ℝ"), [mr("B"), mop(" × "), mop("64")]),
+            mop(",   "),
+            msub(mr("Z"), mfunc("fused")), mop(" = "), mfunc("LayerNorm"),
+            mdelim([msub(mr("h"), mr("T")), mop(" + "), mr("γ"), mr("C")]),
         ])
 
     if eq_num == 14:
-        ind = mdelim([msub(mr("P"), mr("b")), mop(" > 25 ∧ "), mhat(mr("y")), mop(" < "), mr("y")])
+        diff = mdelim([msub(mr("y"), [mr("t"), mop("+1")]), mop(" − "), msub(mhat(mr("y")), [mr("t"), mop("+1")])])
+        abs_e = mabs(mr("e"))
+        return omath([
+            msub(mr("L"), mfunc("Huber")), mdelim(mr("e")), mop(" = "),
+            mop("0.5"), msup(mr("e"), mop("2")), mop("  ("), abs_e, mop(" ≤ "), mr("δ"), mop(");   "),
+            mr("δ"), mdelim([mabs(mr("e")), mop(" − 0.5"), mr("δ")]), mop("  ("), abs_e, mop(" > "), mr("δ"), mop("),   "),
+            mr("e"), mop(" = "), diff,
+        ])
+
+    if eq_num == 15:
+        ind = mdelim([msub(mr("P"), mr("b")), mop(" > 25 ∧ "), msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop(" < "), msub(mr("y"), [mr("t"), mop("+1")])])
         return omath([
             msub(mr("L"), mfunc("precip")), mop(" = "),
             mfrac(mop("1"), mr("B")),
             mnary("∑", [mr("b"), mop("=1")], mr("B"), [
-                mfunc("𝕀"), ind, mop(" · "), msup(mdelim([mr("y"), mop(" − "), mhat(mr("y"))]), mop("2")),
+                mfunc("𝕀"), ind, mop(" · "), msup(mdelim([msub(mr("y"), [mr("t"), mop("+1")]), mop(" − "), msub(mhat(mr("y")), [mr("t"), mop("+1")])]), mop("2")),
                 mop(" · "), mdelim(mfrac(msub(mr("P"), mr("b")), mop("50"))),
             ]),
         ])
 
-    if eq_num == 15:
-        return omath([
-            msub(mr("L"), mfunc("peak")), mop(" = "),
-            msub(mr("w"), mfunc("peak")), mop(" · "),
-            msup(mdelim([msub(mr("y"), mr("t")), mop(" − "), msub(mhat(mr("y")), mr("t"))]), mop("2")),
-            mop(" · "), mfunc("𝕀"), mdelim([msub(mr("y"), mr("t")), mop(" ≥ "), msub(mr("y"), mop("95"))]),
-        ])
-
     if eq_num == 16:
         return omath([
-            msub(mr("L"), mfunc("total")), mop(" = "),
-            msub(mr("L"), mfunc("Huber")), mop(" + "),
-            msub(mr("λ"), mr("P")), msub(mr("L"), mfunc("precip")), mop(" + "),
-            msub(mr("λ"), mfunc("peak")), msub(mr("L"), mfunc("peak")), mop(" + "),
-            msub(mr("λ"), mr("w")), msubsup(mnorm(mr("W")), mop("2"), mop("2")),
+            msub(mr("L"), mfunc("peak")), mop(" = "),
+            mfrac(mop("1"), mr("B")),
+            mnary("∑", [mr("b"), mop("=1")], mr("B"), [
+                mfunc("𝕀"), mdelim([msub(mr("y"), [mr("t"), mop("+1")]), mop(" > "), msub(mr("y"), mop("85%"))]),
+                mop(" · "), msup(mdelim([msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop(" − "), msub(mr("y"), [mr("t"), mop("+1")])]), mop("2")),
+            ]),
         ])
 
     if eq_num == 17:
         return omath([
-            msub(mr("L"), mfunc("cont")), mop(" = "),
-            msub(mr("L"), mfunc("Huber,c")),
-            mdelim([mfunc("max"), mdelim([mop("0, −Δ"), msub(mr("y"), [mr("t"), mop("+1")])])]),
-            mop(",   Δ"), msub(mr("y"), [mr("t"), mop("+1")]), mop(" = "),
-            msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop(" − "), msub(mr("y"), mr("t")),
+            msub(mr("L"), mfunc("total")), mop(" = "),
+            msub(mr("L"), mfunc("Huber")), mop(" + "),
+            msub(mr("λ"), mfunc("precip")), msub(mr("L"), mfunc("precip")), mop(" + "),
+            msub(mr("λ"), mfunc("peak")), msub(mr("L"), mfunc("peak")),
+            mop(",   "), msub(mr("λ"), mfunc("precip")), mop(" = 0.20,  "), msub(mr("λ"), mfunc("peak")), mop(" = 0.15"),
         ])
 
     if eq_num == 18:
+        return omath([
+            msubsup(mhat(mr("y")), [mr("t"), mop("+1")], mfunc("filt")), mop(" = "),
+            mop("0.98 "), msub(mhat(mr("y")), mr("t")), mop("  ("),
+            msub(mr("P"), mfunc("eff")), mop(" > 25 ∧ "), msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop(" < 0.95 "), msub(mhat(mr("y")), mr("t")),
+            mop(");   "), msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop("  (else)"),
+        ])
+
+    if eq_num == 19:
+        return omath([
+            msubsup(mhat(mr("y")), [mr("t"), mop("+1")], mfunc("ens")), mop(" = "),
+            mnary("∑", [mr("m"), mop("=1")], mop("4"), [
+                msub(mr("w"), mr("m")), msup(mhat(mr("y")), mdelim(mr("m"))),
+            ]),
+            mop(" = 0.40 "), msup(mhat(mr("y")), mfunc("HGB")),
+            mop(" + 0.30 "), msup(mhat(mr("y")), mfunc("ET")),
+            mop(" + 0.20 "), msup(mhat(mr("y")), mfunc("HydroRAG")),
+            mop(" + 0.10 "), msup(mhat(mr("y")), mfunc("MLP")),
+        ])
+
+    if eq_num == 20:
+        ceil_exp = mdelim([mdelim([msub(mr("n"), mfunc("cal")), mop(" + 1")]), mdelim([mop("1 − "), mr("α")])], beg="⌈", end="⌉")
+        return omath([
+            mr("k"), mop(" = "), ceil_exp,
+            mop(",   "), msub(mhat(mr("q")), [mop("1−"), mr("α")]), mop(" = "), msub(mr("s"), mdelim(mr("k"))),
+            mop(",   "), msub(mr("C"), [mop("1−"), mr("α")]), mdelim(mr("x")), mop(" = "),
+            mdelim([
+                msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop(" − "), msub(mhat(mr("q")), [mop("1−"), mr("α")]),
+                mop(", "),
+                msub(mhat(mr("y")), [mr("t"), mop("+1")]), mop(" + "), msub(mhat(mr("q")), [mop("1−"), mr("α")]),
+            ], beg="[", end="]"),
+        ])
+
+    if eq_num == 21:
+        lo_clip = mfrac(mop("1"), [msub(mr("n"), mfunc("cal")), mop(" + 1")])
+        hi_clip = mfrac(msub(mr("n"), mfunc("cal")), [msub(mr("n"), mfunc("cal")), mop(" + 1")])
+        return omath([
+            msub(mr("α"), [mr("t"), mop("+1")]), mop(" = "), mfunc("clip"),
+            mdelim([
+                msub(mr("α"), mr("t")), mop(" + "), msub(mr("γ"), mfunc("ACI")), mdelim([mr("α"), mop(" − "), msub(mfunc("err"), mr("t"))]),
+                mop(", "), lo_clip, mop(", "), hi_clip,
+            ]),
+            mop(",   "), msub(mfunc("err"), mr("t")), mop(" = "),
+            mfunc("𝕀"), mdelim([msub(mr("y"), mr("t")), mop(" ∉ "), msub(mr("C"), msub(mr("α"), mr("t"))), mdelim(msub(mr("x"), mr("t")))]),
+        ])
+
+    if eq_num == 22:
         num = mnary("∑", [mr("t"), mop("=1")], mr("N"), [
             msup(mdelim([msub(mr("y"), mr("t")), mop(" − "), msub(mhat(mr("y")), mr("t"))]), mop("2")),
         ])
@@ -359,7 +419,7 @@ def build_equation_omml(eq_num):
             mfunc("NSE"), mop(" = 1 − "), mfrac(num, den),
         ])
 
-    if eq_num == 19:
+    if eq_num == 23:
         rad_body = [
             msup(mdelim([mr("r"), mop(" − 1")]), mop("2")), mop(" + "),
             msup(mdelim([mr("β"), mop(" − 1")]), mop("2")), mop(" + "),
@@ -368,97 +428,67 @@ def build_equation_omml(eq_num):
         return omath([
             mfunc("KGE'-2012"), mop(" = 1 − "), mrad(rad_body),
             mop(",   "), mr("γ"), mop(" = "),
-            mfrac(mfrac(mhat(mr("σ")), mhat(mr("μ"))), mfrac(mr("σ"), mr("μ"))),
+            mfrac(mfrac(msub(mr("σ"), mhat(mr("y"))), msub(mr("μ"), mhat(mr("y")))), mfrac(msub(mr("σ"), mr("y")), msub(mr("μ"), mr("y")))),
         ])
 
-    if eq_num == 20:
+    if eq_num == 24:
         rmse_inner = [
             mfrac(mop("1"), mr("N")),
             mnary("∑", [mr("t"), mop("=1")], mr("N"), [
                 msup(mdelim([msub(mr("y"), mr("t")), mop(" − "), msub(mhat(mr("y")), mr("t"))]), mop("2")),
             ]),
         ]
-        mae_inner = [
-            mfrac(mop("1"), mr("N")),
-            mnary("∑", [mr("t"), mop("=1")], mr("N"), [
-                mabs([msub(mr("y"), mr("t")), mop(" − "), msub(mhat(mr("y")), mr("t"))]),
-            ]),
-        ]
         return omath([
             mfunc("RMSE"), mop(" = "), mrad(rmse_inner),
-            mop(",   "), mfunc("MAE"), mop(" = "), *mae_inner,
-        ])
-
-    if eq_num == 21:
-        return omath([
-            msub(mr("s"), mr("i")), mop(" = "), mabs([msub(mr("y"), mr("i")), mop(" − "), msub(mhat(mr("y")), mr("i"))]),
-            mop(" ∈ "), msub(mfunc("ℝ"), mop("+")),
-        ])
-
-    if eq_num == 22:
-        ceil_exp = mdelim([mdelim([mr("n"), mop(" + 1")]), mdelim([mop("1 − "), mr("α")])], beg="⌈", end="⌉")
-        return omath([
-            msub(mr("q"), [mop("1−"), mr("α")]), mop(" = "), mfunc("Quantile"),
-            mdelim([msub(mr("s"), mop("1:n")), mop(", "), mfrac(ceil_exp, mr("n"))]),
-        ])
-
-    if eq_num == 23:
-        return omath([
-            msub(mr("α"), [mr("t"), mop("+1")]), mop(" = "), msub(mr("α"), mr("t")), mop(" + "),
-            mr("γ"), mdelim([mr("α"), mop(" − "), msub(mfunc("err"), mr("t"))]),
-            mop(",   "), msub(mfunc("err"), mr("t")), mop(" = "),
-            mfunc("𝕀"), mdelim([msub(mr("y"), mr("t")), mop(" ∉ "), msub(mr("C"), mr("t"))]),
-            mop(",   "), mr("γ"), mop(" = 0.005"),
-        ])
-
-    if eq_num == 24:
-        return omath([
-            msub(mr("C"), mr("t")), mop(" = "),
-            mdelim([
-                msub(mhat(mr("y")), mr("t")), mop(" − "), msub(mr("q"), [mop("1−"), msub(mr("α"), mr("t"))]),
-                mop(",  "),
-                msub(mhat(mr("y")), mr("t")), mop(" + "), msub(mr("q"), [mop("1−"), msub(mr("α"), mr("t"))]),
-            ], beg="[", end="]"),
+            mop(",   "), mfunc("NRMSE"), mop(" = "), mfrac(mfunc("RMSE"), msub(mr("σ"), mr("y"))), mop(" = "), mrad([mop("1 − "), mfunc("NSE")]),
         ])
 
     if eq_num == 25:
         return omath([
-            msub(mr("W"), mr("t")), mop(" = 2 · "), msub(mr("q"), [mop("1−"), msub(mr("α"), mr("t"))]),
+            mfunc("MAE"), mop(" = "), mfrac(mop("1"), mr("N")),
+            mnary("∑", [mr("t"), mop("=1")], mr("N"), [
+                mabs([msub(mr("y"), mr("t")), mop(" − "), msub(mhat(mr("y")), mr("t"))]),
+            ]),
         ])
 
     if eq_num == 26:
         return omath([
-            msub(mfunc("IS"), mr("α")), mdelim([mr("l"), mop(", "), mr("u"), mop(", "), mr("y")]), mop(" = "),
-            mdelim([mr("u"), mop(" − "), mr("l")]), mop(" + "),
-            mfrac(mop("2"), mr("α")), mdelim([mr("l"), mop(" − "), mr("y")]), mfunc("𝕀"), mdelim([mr("y"), mop(" < "), mr("l")]),
-            mop(" + "),
-            mfrac(mop("2"), mr("α")), mdelim([mr("y"), mop(" − "), mr("u")]), mfunc("𝕀"), mdelim([mr("y"), mop(" > "), mr("u")]),
+            mabs(mfunc("PE")), mop(" = "),
+            mabs(mfrac([msub(mhat(mr("y")), mfunc("peak")), mop(" − "), msub(mr("y"), mfunc("peak"))], msub(mr("y"), mfunc("peak")))),
+            mop(" × 100%"),
         ])
 
     if eq_num == 27:
-        return omath([
-            msub(mhat(mr("y")), mfunc("blend")), mop(" = "),
-            mnary("∑", [mr("m"), mop("=1")], mr("M"), [
-                msub(mr("w"), mr("m")), mop(" · "), msub(mhat(mr("y")), mr("m")),
+        hln_rad = mrad(mfrac([mr("N"), mop(" + 1 − 2"), mr("h"), mop(" + "), mfrac([mr("h"), mdelim([mr("h"), mop(" − 1")])], mr("N"))], mr("N")))
+        stat_frac = mfrac(mbar(mr("d")), mrad(mfrac([mhat(mr("V")), mdelim(mbar(mr("d")))], mr("N"))))
+        v_hac = [
+            msub(mhat(mr("γ")), mop("0")), mop(" + 2"),
+            mnary("∑", [mr("k"), mop("=1")], mr("K"), [
+                mdelim([mop("1 − "), mfrac(mr("k"), [mr("K"), mop(" + 1")])]), msub(mhat(mr("γ")), mr("k")),
             ]),
-            mop(",   "), mr("w"), mop(" = [0.40 HGB, 0.30 ET, 0.20 HydroRAG, 0.10 MLP]"),
+        ]
+        return omath([
+            msup(mfunc("DM"), mop("*")), mop(" = "), hln_rad, mop(" · "), stat_frac,
+            mop(",   "), mhat(mr("V")), mdelim(mbar(mr("d"))), mop(" = "), *v_hac,
         ])
 
     if eq_num == 28:
+        w_plus = mnary("∑", [mr("t"), mop("=1")], msub(mr("N"), mr("r")), [
+            mfunc("𝕀"), mdelim([msub(mr("d"), mr("t")), mop(" > 0")]), mop(" · "), msub(mr("R"), mr("t")),
+        ])
+        def _mu_w():
+            return mfrac([msub(mr("N"), mr("r")), mdelim([msub(mr("N"), mr("r")), mop(" + 1")])], mop("4"))
         return omath([
-            mr("W"), mop(" = "),
-            mnary("∑", [mr("i"), mop("=1")], msub(mr("N"), mr("r")), [
-                mfunc("sgn"), mdelim(msub(mr("d"), mr("i"))), mop(" · "), msub(mr("R"), mr("i")),
-            ]),
+            msup(mr("W"), mop("+")), mop(" = "), w_plus,
             mop(",   "), mr("z"), mop(" = "),
-            mfrac([mr("W"), mop(" − 0.5")], msub(mr("σ"), mr("W"))),
+            mfrac([msup(mr("W"), mop("+")), mop(" − "), _mu_w(), mop(" − 0.5 "), mfunc("sgn"), mdelim([msup(mr("W"), mop("+")), mop(" − "), _mu_w()])], msub(mr("σ"), mr("W"))),
         ])
 
     if eq_num == 29:
-        hln_rad = mrad(mfrac([mr("N"), mop(" + 1 − 2"), mr("h"), mop(" + "), mfrac([mr("h"), mdelim([mr("h"), mop(" − 1")])], mr("N"))], mr("N")))
-        stat_frac = mfrac(mbar(mr("d")), mrad(mfrac([mhat(mr("V")), mdelim(mbar(mr("d")))], mr("N"))))
         return omath([
-            msup(mfunc("DM"), mop("*")), mop(" = "), hln_rad, mop(" · "), stat_frac,
+            msubsup(mr("p"), mdelim(mr("i")), mfunc("adj")), mop(" = "),
+            mfunc("min"), mdelim([mop("1, "), mfunc("max"), msub(mop(""), [mr("j"), mop(" ≤ "), mr("i")]), mdelim([mdelim([mr("M"), mop(" − "), mr("j"), mop(" + 1")]), msub(mr("p"), mdelim(mr("j")))])]),
+            mop(",   "), mr("M"), mop(" = 13"),
         ])
 
     raise ValueError(f"Unsupported equation number: {eq_num}")
@@ -468,8 +498,6 @@ def build_equation_omml(eq_num):
 # Inline Math Rich-Run Formatter (eliminates raw '_' and '^' in prose/tables)
 # ---------------------------------------------------------------------------
 
-# Match math tokens containing _{...}, _x, ^{...}, ^x, or Unicode superscripts
-# while skipping URLs, DOIs, or snake_case file/identifier names.
 _INLINE_TOKEN_RE = re.compile(
     r"(?<!\w)(?:"
     r"ℝ\^\{[^}]+\}|ℝ³⁶|10⁻⁴|m³/s|σ²|ȳ|d̄|"
@@ -480,7 +508,7 @@ _INLINE_TOKEN_RE = re.compile(
 
 _SKIP_PREFIXES = (
     "http", "doi", "HydroRAG_", "Figure_", "Table_", "S1_", "PLOS_",
-    "daily_", "Applied_", "EMDAT_", "Neural_", "p_value",
+    "daily_", "Applied_", "EMDAT_", "Neural_", "p_value", "SCEN_",
 )
 
 
@@ -507,7 +535,6 @@ def _emit_run(p, text, font_name, font_size, bold=False, italic=False, color_rgb
 
 def _render_math_token(p, token, font_name, font_size, bold, italic, color_rgb):
     """Render an inline math token with true Word subscript/superscript runs."""
-    # Pre-mapped compact Unicode shortcuts -> native Word superscripts
     if token == "ℝ³⁶":
         _emit_run(p, "ℝ", font_name, font_size, bold=bold, italic=False, color_rgb=color_rgb)
         _emit_run(p, "36", font_name, font_size, bold=bold, italic=False, color_rgb=color_rgb, sup=True)
@@ -526,14 +553,13 @@ def _render_math_token(p, token, font_name, font_size, bold, italic, color_rgb):
         _emit_run(p, "2", font_name, font_size, bold=bold, italic=False, color_rgb=color_rgb, sup=True)
         return
 
-    # Parse base followed by _sub and/or ^sup segments
     m = re.match(r"^([^_^]+)((?:_\{[^}]+\}|_[A-Za-z0-9,−+-]+|\^\{[^}]+\}|\^[A-Za-z0-9*]+)+)$", token)
     if not m:
         _emit_run(p, _normalize_hat_char(token), font_name, font_size, bold=bold, italic=italic, color_rgb=color_rgb)
         return
 
     base, mods = m.group(1), m.group(2)
-    base_is_upright = base.isdigit() or base in {"ℝ", "NSE", "RMSE", "MAE", "KGE", "DM", "S"} or (base.startswith("Δ") and len(base) > 2)
+    base_is_upright = base.isdigit() or base in {"ℝ", "NSE", "RMSE", "MAE", "KGE", "DM", "S", "L"} or (base.startswith("Δ") and len(base) > 2)
     _emit_run(
         p,
         _normalize_hat_char(base),
@@ -550,7 +576,6 @@ def _render_math_token(p, token, font_name, font_size, bold, italic, color_rgb):
         val = val.replace("_", ", ")
         is_sub = kind == "_"
         is_sup = kind == "^"
-        # Nested sub inside sup (e.g. ℝ^{d_h}) -> keep readable without raw '_'
         if is_sup and "_" in val:
             val = re.sub(r"_([A-Za-z0-9]+)", r"\1", val)
         _emit_run(
@@ -559,7 +584,7 @@ def _render_math_token(p, token, font_name, font_size, bold, italic, color_rgb):
             font_name,
             font_size,
             bold=bold,
-            italic=False if (val.isdigit() or val in {"Holm", "test", "Full", "Variant", "pub", "T", "*"}) else True,
+            italic=False if (val.isdigit() or val in {"Holm", "test", "Full", "Variant", "pub", "T", "*", "precip", "peak", "total", "Huber", "eff", "ACI", "cal"}) else True,
             color_rgb=color_rgb,
             sub=is_sub,
             sup=is_sup,
@@ -568,7 +593,6 @@ def _render_math_token(p, token, font_name, font_size, bold, italic, color_rgb):
 
 def add_rich_math_runs(p, text, font_name="Times New Roman", font_size=12.0, bold=False, italic=False, color_rgb=None):
     """Append runs to paragraph `p`, formatting inline math terms with true subscripts/superscripts."""
-    # Split around URLs/DOIs first so URLs are never altered
     url_split = re.split(r"(https?://\S+)", text)
     for chunk in url_split:
         if not chunk:

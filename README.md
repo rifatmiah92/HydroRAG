@@ -10,7 +10,7 @@
 Official reproducible research codebase for the *PLOS ONE* manuscript:  
 **"HydroRAG: Evaluating retrieval-augmented multimodal deep learning, physics-inspired regularization, and conformal uncertainty for river stage forecasting across heterogeneous catchments"**
 
-* **Authors:** Rifat Miah$^{1,*}$, Shaharia Jahan$^{1}$, ASM Shihavuddin$^{2}$
+* **Authors:** Rifat Miah$^{1,*}$, Shaharia Jahan$^{1}$, Dr. ASM Shihavuddin$^{2}$
 * **Affiliations:**
   * $^{1}$ Department of Computer Science and Engineering, Presidency University, Dhaka, Bangladesh
   * $^{2}$ Department of Electrical and Electronic Engineering, University of Liberal Arts Bangladesh, Dhaka, Bangladesh
@@ -24,11 +24,11 @@ Official reproducible research codebase for the *PLOS ONE* manuscript:
 
 Key empirically audited findings reported transparently in the manuscript:
 * **Stationary Baseflow Autoregressive Dominance:** L2-regularized Ridge regression achieves superior master-benchmark point skill ($\text{NSE} = 0.967 \pm 0.031$, $\text{RMSE} = 0.054 \pm 0.011\text{ m}$) over HydroRAG ($\text{NSE} = 0.957 \pm 0.027$, $\text{RMSE} = 0.080 \pm 0.056\text{ m}$) and lag-1 persistence ($\text{NSE} = 0.918 \pm 0.058$).
-* **Tree-Model Blending Dominance:** Decision tree ensembles command 70% of blending weights (HistGradientBoosting 40% + Extra Trees 30% + HydroRAGNet 20% + Deep MLP 10%), while a matched numerical LSTM ensemble achieves equivalent skill ($\text{NSE} = 0.9436$ vs. $0.9408$).
-* **Auxiliary Physics Regularization & Routing Delays:** Auxiliary precipitation loss and continuity damping yield negligible test accuracy change (unrounded $\Delta\text{NSE} = -0.000115$), with **0** test damper activations because downstream stages naturally recede on **26.7%** of heavy storm days due to tributary routing delays.
-* **Cross-Modal Attention Collapse:** CM-TAF attention collapses onto the earliest sequence slot $t-29$ ($A_0 = 89.20\% \pm 22.90\%$, Shannon entropy $H = 0.69\text{ nats}$ vs. $3.40\text{ nats}$ uniform capacity).
-* **Conformal Peak Coverage & ACI Recovery:** Fixed split conformal prediction undercovers flood crests (71.43% in Paraná; 67.98% for LSTM; 33.33% and 8.64% on non-stationary USGS stations). Online ACI ($\gamma = 0.005$) restores nominal coverage ($90.09\% \pm 0.10\%$ at 90%; $95.05\% \pm 0.15\%$ at 95%) while narrowing mean intervals by 38.0%.
-* **Sub-Millisecond Execution:** On an AMD Ryzen 7 PRO 5850U CPU, the computational warning cycle executes in `0.959 ms` (excluding 250–1,500 ms telemetry network latency) and generates five-language alerts in `0.084 ms`.
+* **Tree-Model Blending Dominance:** Decision tree ensembles command 70% of blending weights (HistGradientBoosting 40% + Extra Trees 30% + HydroRAG neural core 20% + Deep MLP 10%), while a matched numerical LSTM ensemble achieves equivalent skill ($\text{NSE} = 0.9436$ vs. $0.9408$).
+* **Auxiliary Physics Regularization & Storm-Day Behavior:** Auxiliary precipitation loss and continuity damping yield negligible test accuracy change (unrounded $\Delta\text{NSE} = -0.000115$, $p = 0.411$), with **0** test damper activations in four of five basins (active solely in Paraná; $\Delta\text{NSE} = +0.00317$, $p = 0.0431$) as downstream stages recede on **26.7%** of heavy storm days.
+* **Cross-Modal Attention Collapse:** CM-TAF attention concentrates on the earliest sequence slot $t-29$ ($A_0 = 89.20\% \pm 22.90\%$, Shannon entropy $H = 0.69\text{ nats}$ vs. $3.40\text{ nats}$ uniform capacity).
+* **Conformal Peak Coverage & ACI Recovery:** Fixed split conformal prediction undercovers flood crests (85.35% overall; 71.43% in Paraná; 67.98% for LSTM; 33.33% and 8.64% on non-stationary USGS stations). Online ACI ($\gamma = 0.005$) yields $90.09\% \pm 0.31\%$ overall coverage ($89.19\%$ peak) at 90% and $95.05\% \pm 0.30\%$ overall ($92.66\%$ peak) at 95% while narrowing mean intervals by 38.0%.
+* **Operational Latency:** On an AMD Ryzen 7 PRO 5850U CPU, the neural-core/conformal/bulletin cycle executes in `0.959 ms` (`13.87 ms` including sequential CPU tree/MLP ensemble inference, excluding 250–1,500 ms telemetry network latency) and generates five-language alerts in `0.033 ms`.
 
 ---
 
@@ -46,7 +46,8 @@ HydroRAG_v9/
 ├── FINAL_TABLES/               # Publication Tables 1–10 (CSV, Markdown, LaTeX)
 ├── FIGURE_DATA/                # Numerical series backing Figures 1–8
 ├── figures/                    # High-resolution 300 DPI publication PNGs (Figures 1–8)
-├── manuscript/                 # BibTeX references (references.bib) & PLOS BibTeX style (plos2025.bst)
+├── figures_tiff/               # PLOS ONE 300 DPI LZW TIFF figures (Figures 1–8)
+├── manuscript/                 # Submission-ready DOCX, S1 Supporting Info, BibTeX & PLOS style
 ├── .gitignore                  # Excludes .venv, GIS cache, .npy tensors, checkpoints & bulk dumps
 ├── CITATION.cff                # Machine-readable citation metadata
 ├── LICENSE                     # MIT (code) + CC-BY 4.0 (data/figures)

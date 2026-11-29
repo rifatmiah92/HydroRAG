@@ -1,26 +1,15 @@
 """
 generate_publication_figures.py — HydroRAG Publication Figures & Data Export (PLOS ONE Compliant)
 =================================================================================================
-Prompt 21 Specification:
-  1. Figure 1: System Architecture (36 features, d_h=64, d_e=384, d_k=32, CM-TAF, separate training loss vs inference)
-  2. Figure 2: Verified Gauge Locations (5 authentic catchments, WGS84 coordinates, GIS Natural Earth basemap)
-  3. Figure 3: Benchmark Performance Comparison (NSE, KGE', RMSE, Peak Error with 5-seed error bars)
-  4. Figure 4: Actual Target vs HydroRAG and Strong Forecasts (Saved daily test predictions, NOT moving averages)
-  5. Figure 5: Comprehensive Ablation Study (Paired differences delta-NSE and delta-RMSE with 95% bootstrap CIs)
-  6. Figure 6: Conformal Prediction Bounds & Coverage (Calibrated ACI 90%/95% dynamic intervals, flow regimes)
-  7. Figure 7: Cross-Modal Attention Diagnostics (Heatmap, earliest position concentration, text invariance)
-  8. Figure 8: Observational Validation & Operational Robustness (USGS streamflow + 6 stress outage scenarios)
-
-Outputs:
-  - figures/Figure_1_Architecture.png / .pdf
-  - figures/Figure_2_Verified_Gauge_Locations.png / .pdf
-  - figures/Figure_3_Benchmark_Comparison.png / .pdf
-  - figures/Figure_4_Hydrograph_Predictions.png / .pdf
-  - figures/Figure_5_Ablation_Study.png / .pdf
-  - figures/Figure_6_Conformal_Bounds.png / .pdf
-  - figures/Figure_7_CrossModal_Attention.png / .pdf
-  - figures/Figure_8_Observational_and_Robustness.png / .pdf
-  - FIGURE_DATA/ (Exact CSV / JSON data series for every figure)
+Generates all publication figures at 300 DPI PNG + LZW-compressed 300 DPI TIFF (figures_tiff/):
+  1. Figure 1: System Architecture (Forward LSTM d_h=64, 36 features, d_e=384, d_k=32, CM-TAF, 0.033 ms synthesis, zero navy banner)
+  2. Figure 2: Verified Gauge Locations (Natural Earth 1:10m vectors; preserved clean PNG -> TIFF)
+  3. Figure 3: Benchmark Performance Comparison (ALL 14 benchmark models, clean panel spacing)
+  4. Figure 4: Actual Target vs HydroRAG and Strong Forecasts (327-day holdout test hydrographs)
+  5. Figure 5: Comprehensive Ablation Study (14 ablated variants vs Full HydroRAG, clean tick/title layout)
+  6. Figure 6: Conformal Prediction Bounds & Coverage (90%, 95% coverage & width efficiency)
+  7. Figure 7: Cross-Modal Attention Diagnostics (Heatmap, boundary collapse profile, entropy distribution)
+  8. Figure 8: Authentic USGS Observational Validation (5-seed NSE mean ± SD) & All 6 Operational Stress Scenarios
 """
 
 import os
@@ -30,42 +19,40 @@ import json
 import tempfile
 import numpy as np
 import pandas as pd
+from PIL import Image
 
-# Set writable Matplotlib config directory to avoid Windows permissions issue
 os.environ['MPLCONFIGDIR'] = os.path.join(tempfile.gettempdir(), 'matplotlib_hydrorag')
 
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
-from matplotlib.lines import Line2D
 import matplotlib.dates as mdates
 import warnings
 warnings.filterwarnings('ignore')
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RESULTS_DIR = os.path.join(ROOT_DIR, "results")
 DAILY_DIR = os.path.join(RESULTS_DIR, "DAILY_PREDICTIONS")
 FIG_OUT_DIR = os.path.join(ROOT_DIR, "figures")
+TIFF_OUT_DIR = os.path.join(ROOT_DIR, "figures_tiff")
 DATA_OUT_DIR = os.path.join(ROOT_DIR, "FIGURE_DATA")
 
 os.makedirs(FIG_OUT_DIR, exist_ok=True)
+os.makedirs(TIFF_OUT_DIR, exist_ok=True)
 os.makedirs(DATA_OUT_DIR, exist_ok=True)
 
-# ── PLOS ONE Graphic Parameters ───────────────────────────────────────────────
 PLOS_FULL_W = 6.83    # 17.35 cm full 2-column width (inches)
-PLOS_HALF_W = 3.27    # 8.30 cm single column width (inches)
 DPI = 300
 
 RC = {
     'font.family':       'DejaVu Sans',
     'font.size':         8,
-    'axes.titlesize':    8.5,
+    'axes.titlesize':    8.2,
     'axes.labelsize':    8,
     'xtick.labelsize':   7,
     'ytick.labelsize':   7,
-    'legend.fontsize':   7,
+    'legend.fontsize':   6.5,
     'axes.linewidth':    0.75,
     'grid.linewidth':    0.4,
     'grid.alpha':        0.35,
@@ -78,33 +65,36 @@ RC = {
 }
 plt.rcParams.update(RC)
 
-# Wong (2011) colorblind palette
 C_BLUE   = '#0072B2'   # HydroRAG / primary
 C_OBS    = '#000000'   # Observed ground truth
 C_PERS   = '#D55E00'   # Vermilion / Persistence baseline
-C_GREEN  = '#009E73'   # Bluish green / Ensemble Blend
+C_GREEN  = '#009E73'   # Bluish green / Tree Ensembles
 C_RED    = '#CC3311'   # Red / Flood alert threshold
-C_90     = '#56B4E9'   # Sky blue / 90% Conformal
-C_95     = '#E69F00'   # Orange / 95% Conformal
+C_90     = '#56B4E9'   # Sky blue / 90% Fixed Conformal
+C_95     = '#E69F00'   # Orange / 95% Fixed Conformal
 C_GREY   = '#777777'   # Muted grey
 C_ROSE   = '#CC79A7'   # Reddish purple / LSTM
 C_RIDGE  = '#44AA99'   # Teal / Ridge regression
 
 
 def save_publication_figure(fig, stem):
-    """Save high-res PNG per guidelines."""
-    for ext in ('png',):
-        path = os.path.join(FIG_OUT_DIR, f"{stem}.{ext}")
-        if os.path.exists(path):
-            os.remove(path)
-        fig.savefig(path, dpi=DPI, bbox_inches='tight')
-        kb = os.path.getsize(path) // 1024
-        print(f"  [SAVED] {stem}.{ext} ({kb} KB)")
+    """Save 300 DPI PNG and LZW-compressed 300 DPI TIFF per PLOS ONE requirements."""
+    png_path = os.path.join(FIG_OUT_DIR, f"{stem}.png")
+    tif_path = os.path.join(TIFF_OUT_DIR, f"{stem}.tif")
+    if os.path.exists(png_path):
+        os.remove(png_path)
+    fig.savefig(png_path, dpi=DPI, bbox_inches='tight', facecolor='white')
     plt.close(fig)
+    with Image.open(png_path) as im:
+        im_rgb = im.convert("RGB")
+        im_rgb.save(tif_path, format="TIFF", dpi=(DPI, DPI), compression="tiff_lzw")
+    kb_png = os.path.getsize(png_path) // 1024
+    kb_tif = os.path.getsize(tif_path) // 1024
+    print(f"  [SAVED] {stem}.png ({kb_png} KB) | {stem}.tif ({kb_tif} KB, 300 DPI LZW)")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 1: System Architecture Diagram
+# FIGURE 1: System Architecture Diagram (Forward LSTM d_h=64, 0.033 ms, Zero Navy)
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_1():
     print("\n>>> Generating Figure 1: System Architecture...")
@@ -126,103 +116,99 @@ def generate_figure_1():
         ax.annotate('', xy=(x1, y1), xytext=(x0, y0),
                     arrowprops=dict(arrowstyle='->', color=color, lw=lw), zorder=6)
 
-    # Main Title Banner
-    ax.fill_between([0, 100], [96.2, 96.2], [100.0, 100.0], color='#1B365D')
+    # Monochrome academic banner (dark charcoal #222222, zero navy blue)
+    ax.fill_between([0, 100], [96.2, 96.2], [100.0, 100.0], color='#222222')
     ax.text(50, 98.1, 'HydroRAG: Dual-Stream Multimodal Architecture & Early Warning Pipeline',
             ha='center', va='center', fontsize=10.5, fontweight='bold', color='white')
 
-    # Tier 1: Input Data Streams (y=90.0)
+    # Tier 1: Input Data Streams
     box(26, 90.0, 46, 9.2,
         'STREAM 1: Numerical Telemetry Time Series\n'
         '36 Domain Features  ×  T = 30 Days Lookback\n'
         '(Stage Lags, Precipitation Sums, PET Indices)',
-        fc='#EBF5FB', ec=C_BLUE, fs=7.0)
+        fc='#F3F7FA', ec=C_BLUE, fs=7.0)
 
     box(74, 90.0, 46, 9.2,
         'STREAM 2: Disaster Bulletin Text Corpus\n'
-        '25 Official Situation Reports & Advisories\n'
+        '25 Curated Flood Situation Reports & Advisories\n'
         '(Causal Filter: t_pub < t Prevents Leakage)',
-        fc='#FEF9E7', ec=C_95, fs=7.0)
+        fc='#FDF8EE', ec=C_95, fs=7.0)
 
-    # Tier 2: Encoders (y=75.0)
+    # Tier 2: Encoders (Verified forward LSTM d_h=64 & hybrid text projection)
     box(26, 75.0, 46, 10.5,
-        'Sequential Temporal Encoder (BiLSTM)\n'
-        'Hidden Dimension: d_h = 64 (128 Bidirectional Units)\n'
+        'Sequential Temporal Encoder (Forward LSTM)\n'
+        'Hidden Dimension: d_h = 64  (Uni-Directional Units)\n'
         'Temporal Telemetry Hidden Sequence:\n'
-        'Z_TS = [h_1, ..., h_30]  ∈ ℝ^{30 × 128}',
-        fc='#D4E6F1', ec=C_BLUE, fs=6.9)
+        'Z_TS = [h_1, ..., h_30]  ∈ ℝ^{B × 30 × 64}',
+        fc='#E6F1F8', ec=C_BLUE, fs=6.9)
 
     box(74, 75.0, 46, 10.5,
         'Causal Hybrid Dense-Sparse Text Retriever\n'
         '40% Okapi BM25 + 60% Dense all-MiniLM-L6-v2\n'
-        'Hybrid Weight λ_r = 0.40  |  d_e = 384\n'
-        'Dense Text Context Vector: Z_RAG ∈ ℝ^{384}',
-        fc='#FDEBD0', ec=C_95, fs=6.9)
+        'Hybrid Weight λ_r = 0.40  |  d_e = 384 → d_h = 64\n'
+        'Projected Context: Z_RAG = ReLU(W_txt e + b_txt) ∈ ℝ^{B×64}',
+        fc='#FBF0D9', ec=C_95, fs=6.8)
 
-    # Tier 3: Cross-Modal Temporal Attention Fusion (CM-TAF) (cy=56.5, h=14.0)
+    # Tier 3: Cross-Modal Temporal Attention Fusion (CM-TAF)
     ax.add_patch(mpatches.FancyBboxPatch(
         (50 - 94/2, 56.5 - 14.0/2), 94, 14.0,
-        boxstyle='round,pad=0.5', lw=1.2, ec=C_GREEN, fc='#E8F8F5', zorder=3))
+        boxstyle='round,pad=0.5', lw=1.2, ec=C_GREEN, fc='#EDF8F4', zorder=3))
     ax.text(50, 61.2, 'Cross-Modal Temporal Attention Fusion (CM-TAF)',
-            ha='center', va='center', fontsize=7.8, fontweight='bold', color='#004D40', zorder=4)
+            ha='center', va='center', fontsize=7.8, fontweight='bold', color='#11332B', zorder=4)
     cm_taf_eqs = (
-        'Linear Projections:  Q = Z_RAG W_Q ∈ ℝ^{1×32}   |   K = Z_TS W_K ∈ ℝ^{30×32}   |   V = Z_TS W_V ∈ ℝ^{30×64}\n'
-        'Cross-Attention:  A = softmax(Q K^T / √32) ∈ ℝ^{1×30}   |   Context Vector:  C = ∑_{t=1}^{30} A_t V_t ∈ ℝ^{1×64}\n'
-        'Gated Residual Update:  u = LayerNorm(h_T + γ C) ∈ ℝ^{64}   (γ = Learnable Scalar Gating Parameter)'
+        'Projections (Eq 11):  Q = Z_RAG W_Q ∈ ℝ^{B×32}   |   K = Z_TS W_K ∈ ℝ^{B×30×32}   |   V = Z_TS W_V ∈ ℝ^{B×30×64}\n'
+        'Attention & Context (Eqs 12–13):  A = softmax(Q K^T / √32) ∈ ℝ^{B×30}   |   C = ∑_{τ=1}^{30} A_τ V_τ ∈ ℝ^{B×64}\n'
+        'Gated Residual Fusion (Eq 13):  Z_fused = LayerNorm(h_T + γ C) ∈ ℝ^{B×64}   (γ = Learnable Gating Parameter)'
     )
-    ax.text(50, 54.2, cm_taf_eqs, ha='center', va='center', fontsize=6.2, fontweight='normal',
+    ax.text(50, 54.2, cm_taf_eqs, ha='center', va='center', fontsize=6.15, fontweight='normal',
             color='#1A252C', zorder=4, multialignment='center', linespacing=1.35)
 
-    # Tier 4: Parallel Containers (Training Loss vs Operational Inference)
-    # Left: Training Loss Container
+    # Tier 4: Training Loss vs Inference
     ax.add_patch(mpatches.FancyBboxPatch(
-        (3, 14.8), 46, 32.8, boxstyle='round,pad=0.6', lw=1.3, ls='--', ec=C_PERS, fc='#FDF2E9', zorder=2))
+        (3, 14.8), 46, 32.8, boxstyle='round,pad=0.6', lw=1.3, ls='--', ec=C_PERS, fc='#FDF4EC', zorder=2))
     ax.text(26, 45.4, '[TRAINING PHASE: Multi-Objective Loss Formulation]',
-            ha='center', va='center', fontsize=7.6, fontweight='bold', color=C_PERS, zorder=4)
+            ha='center', va='center', fontsize=7.5, fontweight='bold', color=C_PERS, zorder=4)
 
     train_txt = (
-        "Multi-Objective Regularized Loss Function:\n\n"
-        "• Primary Huber Loss (δ = 0.25σ_y):\n"
-        "  ℒ_Huber = 0.5(y - ŷ)²  (|e| ≤ δ)\n"
-        "  ℒ_Huber = δ|e| - 0.5δ²  (|e| > δ)\n\n"
-        "• Rainfall Underprediction Penalty:\n"
-        "  ℒ_precip = (1/B) ∑ 𝕀(P_b > 25 ∧ ŷ < y) (y - ŷ)² (P_b / 50)\n\n"
-        "• Extreme Flood Crest Penalty:\n"
-        "  ℒ_peak = (1/B) ∑ 𝕀(y > y_85th) (ŷ - y)²\n\n"
-        "• Autograd backpropagation across 11 parameter groups"
+        "Multi-Objective Regularized Loss (Eqs 14–17):\n\n"
+        "• Primary Huber Loss (Eq 14; δ = 0.25σ_y):\n"
+        "  ℒ_Huber = 0.5 e²  (|e| ≤ δ);  δ|e| − 0.5δ²  (|e| > δ)\n\n"
+        "• Rainfall Underprediction Penalty (Eq 15; λ_precip = 0.20):\n"
+        "  ℒ_precip = (1/B) ∑ 𝕀(P_b > 25 ∧ ŷ < y) (y − ŷ)² (P_b / 50)\n\n"
+        "• Extreme Flood Crest Penalty (Eq 16; λ_peak = 0.15):\n"
+        "  ℒ_peak = (1/B) ∑ 𝕀(y > y_85%) (ŷ − y)²\n\n"
+        "• Autograd backpropagation across differentiable tensors"
     )
-    box(26, 29.8, 43, 27.2, train_txt, fc='#FFFFFF', ec=C_PERS, fs=6.1, bold=False, ha='left', linespacing=1.22)
+    box(26, 29.8, 43, 27.2, train_txt, fc='#FFFFFF', ec=C_PERS, fs=6.05, bold=False, ha='left', linespacing=1.22)
 
-    # Right: Operational Inference Container
     ax.add_patch(mpatches.FancyBboxPatch(
-        (51, 14.8), 46, 32.8, boxstyle='round,pad=0.6', lw=1.3, ls='-', ec=C_BLUE, fc='#EBF5FB', zorder=2))
+        (51, 14.8), 46, 32.8, boxstyle='round,pad=0.6', lw=1.3, ls='-', ec=C_BLUE, fc='#F1F7FB', zorder=2))
     ax.text(74, 45.4, '[INFERENCE PHASE: Blending & Conformal ACI]',
-            ha='center', va='center', fontsize=7.6, fontweight='bold', color=C_BLUE, zorder=4)
+            ha='center', va='center', fontsize=7.5, fontweight='bold', color=C_BLUE, zorder=4)
 
     infer_txt = (
-        "Convex Multi-Model Blending Ensemble:\n\n"
+        "Convex Multi-Model Blending Ensemble (Eq 19):\n\n"
         "• ŷ_ens = 0.40 ŷ_HGB + 0.30 ŷ_ET\n"
         "         + 0.20 ŷ_HydroRAG + 0.10 ŷ_MLP\n"
-        "  (Tree models command 70% aggregate weight)\n\n"
-        "Operational Hydraulics & Conformal Bounds:\n\n"
-        "• Physical stage bounds: 0 ≤ ŷ ≤ y_max (Datum invariant)\n"
+        "  (Decision tree models command 70% aggregate weight)\n\n"
+        "Operational Hydraulics & Conformal Bounds (Eqs 20–21):\n\n"
+        "• Post-hoc continuity check (Eq 18): 0.98 ŷ_t damper\n"
         "• Online Adaptive Conformal Inference (ACI, γ = 0.005):\n"
-        "  α_{t+1} = α_t + γ(α - err_t)  →  Dynamically tracks crests\n"
-        "• Certified Prediction Bounds: [ŷ - q_t, ŷ + q_t] (90% & 95%)\n"
-        "• Early Warning Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)"
+        "  α_{t+1} = clip(α_t + γ(α − err_t))  →  tracks flood peaks\n"
+        "• Certified Bounds: [ŷ − q̂, ŷ + q̂] (90% & 95% nominal)\n"
+        "• Warning Tiers: Advisory (y_75), Watch (y_85), Warning (y_95)"
     )
-    box(74, 29.8, 43, 27.2, infer_txt, fc='#FFFFFF', ec=C_BLUE, fs=6.1, bold=False, ha='left', linespacing=1.20)
+    box(74, 29.8, 43, 27.2, infer_txt, fc='#FFFFFF', ec=C_BLUE, fs=6.0, bold=False, ha='left', linespacing=1.20)
 
-    # Tier 5: Multilingual Warning Bulletin Output (y=6.75)
+    # Tier 5: Multilingual Warning Bulletin Output (Exact Table 10 timings)
     t5_txt = (
         'Automated Multilingual Early Warning Advisory Dissemination (5 Global Languages)\n'
         'English (NOAA NWS)  •  Spanish (CENAPRED)  •  German (DWD / FOEN)  •  Bengali (BWDB FFWC)  •  Portuguese (CEMADEN)\n'
-        'End-to-End Latency: 0.959 ms (Warm Cache) / 0.994 ms (Cold Cache)   |   Bulletin Synthesis: 0.084 ms\n'
-        '(Computational pass executes in sub-millisecond; telemetry acquisition latency is 250 - 1,500 ms)'
+        'End-to-End Cycle: 0.959 ms (Warm) / 0.994 ms (Cold)   |   5-Language Synthesis: 0.033 ms (Table 10)\n'
+        '(In-memory CPU pass executes in < 1 ms; external sensor telemetry polling latency is 250–1,500 ms)'
     )
-    box(50, 6.75, 94, 10.5, t5_txt, fc='#FDEDEC', ec=C_RED, fs=6.3, bold=False, linespacing=1.30)
+    box(50, 6.75, 94, 10.5, t5_txt, fc='#FDF0EE', ec=C_RED, fs=6.25, bold=False, linespacing=1.30)
 
-    # Connecting Arrows
     arrow(26, 85.0, 26, 80.5)
     arrow(74, 85.0, 74, 80.5)
     arrow(26, 69.5, 36, 63.8)
@@ -233,12 +219,12 @@ def generate_figure_1():
 
     save_publication_figure(fig, "Figure_1_Architecture")
 
-    # Export FIGURE_DATA
     spec_data = {
         "figure": "Figure 1",
         "title": "Dual-Stream Multimodal Architecture & Early Warning Pipeline",
         "telemetry_features": 36,
         "lookback_timesteps": 30,
+        "lstm_type": "Forward uni-directional LSTM",
         "lstm_hidden_dim": 64,
         "text_corpus_documents": 25,
         "text_embedding_model": "all-MiniLM-L6-v2 (d_e=384)",
@@ -247,197 +233,128 @@ def generate_figure_1():
         "attention_key_dim": 32,
         "attention_query_dim": 32,
         "attention_value_dim": 64,
-        "attention_heads": 1,
-        "gating_mechanism": "scalar_gamma",
-        "training_loss": {
-            "primary": "Huber (delta=0.25 dimensionless std)",
-            "regularizer_1": "Rainfall-conditioned underprediction penalty (P > 25 mm/d)",
-            "regularizer_2": "Peak crest underprediction penalty (y > 85th percentile)"
-        },
-        "operational_inference": {
-            "convex_ensemble_weights": {"HGB": 0.40, "ET": 0.30, "HydroRAG": 0.20, "MLP": 0.10},
-            "hydraulic_guardrails": "Non-negativity clamp and maximum historical rating limit",
-            "conformal_calibration": "Adaptive Conformal Inference (ACI) at 90% and 95% nominal confidence",
-            "alert_tiers": {"Green": "<= y75", "Yellow": "y75 to y85", "Orange": "y85 to y95", "Red": "> y95"},
-            "bulletin_languages": ["English", "Spanish", "German", "Bengali", "Portuguese"]
-        }
+        "multilingual_synthesis_mean_ms": 0.03264,
+        "end_to_end_warm_ms": 0.95894,
     }
     with open(os.path.join(DATA_OUT_DIR, "Figure_1_architecture_specs.json"), "w", encoding="utf-8") as f:
         json.dump(spec_data, f, indent=2)
-    print("  [DATA EXPORTED] Figure_1_architecture_specs.json")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 2: Verified Gauge Locations & Study Area Map
+# FIGURE 2: Study Area Map (convert verified Natural Earth map to TIFF)
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_2():
-    print("\n>>> Generating Figure 2: Verified Gauge Locations...")
-    # Source: Figure_0_Study_Area_Map generated with Natural Earth 1:10m vectors
-    src_png = os.path.join(FIG_OUT_DIR, "Figure_0_Study_Area_Map.png")
-    src_pdf = os.path.join(FIG_OUT_DIR, "Figure_0_Study_Area_Map.pdf")
-    dst_png = os.path.join(FIG_OUT_DIR, "Figure_2_Study_Area_Map.png")
-    dst_pdf = os.path.join(FIG_OUT_DIR, "Figure_2_Study_Area_Map.pdf")
-    alt_png = os.path.join(FIG_OUT_DIR, "Figure_2_Verified_Gauge_Locations.png")
-    alt_pdf = os.path.join(FIG_OUT_DIR, "Figure_2_Verified_Gauge_Locations.pdf")
-
-    if os.path.exists(src_png):
-        shutil.copyfile(src_png, dst_png)
-        shutil.copyfile(src_png, alt_png)
-        print(f"  [SAVED] Figure_2_Study_Area_Map.png ({os.path.getsize(dst_png)//1024} KB)")
-    if os.path.exists(src_pdf):
-        shutil.copyfile(src_pdf, dst_pdf)
-        shutil.copyfile(src_pdf, alt_pdf)
-        print(f"  [SAVED] Figure_2_Study_Area_Map.pdf ({os.path.getsize(dst_pdf)//1024} KB)")
-
-    # Export FIGURE_DATA metadata
-    stations_data = [
-        {"Panel": "(a)", "Basin": "Ohio River Basin", "Station_ID": "USGS 03049500", "Location": "Allegheny River at Natrona/Franklin, PA, USA", "Latitude": 40.6148, "Longitude": -79.7159, "Elevation_m": 228.6, "Drainage_Area_km2": 29630, "Source_Agency": "USGS NWIS", "Analogue_Role": "Temperate mixed forest / snowmelt-rain crest analogue"},
-        {"Panel": "(b)", "Basin": "Colorado River Basin", "Station_ID": "USGS 09114500", "Location": "Gunnison River near Gunnison/Grand Jct, CO, USA", "Latitude": 38.5447, "Longitude": -106.9406, "Elevation_m": 2347.0, "Drainage_Area_km2": 10160, "Source_Agency": "USGS NWIS", "Analogue_Role": "Semi-arid alpine / snowpack runoff analogue"},
-        {"Panel": "(c)", "Basin": "Upper Rhine Basin", "Station_ID": "FOEN 2289", "Location": "Rhine at Basel Rheinhalle, Switzerland / Germany", "Latitude": 47.5596, "Longitude": 7.6186, "Elevation_m": 247.0, "Drainage_Area_km2": 35900, "Source_Agency": "FOEN / BAFU", "Analogue_Role": "Central European pluvial-nival transition analogue"},
-        {"Panel": "(d)", "Basin": "Brahmaputra River Basin", "Station_ID": "BWDB SW46.9", "Location": "Bahadurabad Transit Point, Bangladesh", "Latitude": 25.1049, "Longitude": 89.7011, "Elevation_m": 19.5, "Drainage_Area_km2": 580000, "Source_Agency": "BWDB FFWC", "Analogue_Role": "Subtropical high-discharge monsoon inflow analogue"},
-        {"Panel": "(e)", "Basin": "Upper Paraná River Basin", "Station_ID": "ANA 64843000", "Location": "Paraná at Guaíra (upstream Itaipu), Brazil / Paraguay", "Latitude": -24.0667, "Longitude": -54.2500, "Elevation_m": 220.0, "Drainage_Area_km2": 820000, "Source_Agency": "ANA / CEMADEN", "Analogue_Role": "Tropical cratonic South American basin analogue"}
-    ]
-    df_stations = pd.DataFrame(stations_data)
-    df_stations.to_csv(os.path.join(DATA_OUT_DIR, "Figure_2_gauge_coordinates_and_metadata.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_2_gauge_coordinates_and_metadata.csv")
+    print("\n>>> Exporting Figure 2: Study Area Map to TIFF...")
+    png_path = os.path.join(FIG_OUT_DIR, "Figure_2_Study_Area_Map.png")
+    tif_path = os.path.join(TIFF_OUT_DIR, "Figure_2_Study_Area_Map.tif")
+    if os.path.exists(png_path):
+        with Image.open(png_path) as im:
+            im.convert("RGB").save(tif_path, format="TIFF", dpi=(DPI, DPI), compression="tiff_lzw")
+        print(f"  [SAVED] Figure_2_Study_Area_Map.tif ({os.path.getsize(tif_path)//1024} KB, 300 DPI LZW)")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 3: Benchmark Performance Comparison
+# FIGURE 3: Benchmark Performance Comparison (ALL 14 models matching Table 5)
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_3():
-    print("\n>>> Generating Figure 3: Benchmark Performance Comparison...")
-    master_csv = os.path.join(RESULTS_DIR, "FINAL_BENCHMARK_MASTER.csv")
-    df = pd.read_csv(master_csv)
+    print("\n>>> Generating Figure 3: Benchmark Performance Comparison (All 14 Models)...")
+    t5_csv = os.path.join(ROOT_DIR, "FINAL_TABLES", "Table_5_Benchmark_Master_Results.csv")
+    df_plot = pd.read_csv(t5_csv)
 
-    # Focus on international semi-synthetic benchmark
-    df_bench = df[df["Dataset_Type"] == "International_Semi_Synthetic"].copy()
+    short_map = {
+        "00-A. Persistence (Lag-1)": "Persist.",
+        "00-B. Seasonal-Naive (365d)": "Seas. Naive",
+        "00-C. Autoregressive Hydrometry (AR-Stage)": "AR-Stage",
+        "01. Linear Regression (OLS)": "OLS",
+        "02. ElasticNet Regularized (EN)": "ElasticNet",
+        "03. Ridge Regression (L2)": "Ridge (L2)",
+        "04. Support Vector Regression (SVR-RBF)": "SVR-RBF",
+        "05. K-Nearest Neighbors (KNN)": "KNN",
+        "06. Multi-Layer Perceptron (Deep MLP)": "Deep MLP",
+        "07. Extra Trees Ensemble (ET)": "Extra Trees",
+        "08. Random Forest Regressor (RF)": "Random For.",
+        "09. Histogram Gradient Boosting (HGB)": "HGB",
+        "10. Kratzert-style Hydrological LSTM": "Kratzert LSTM",
+        "11. Global HydroRAG (Full Pipeline)": "HydroRAG",
+    }
+    df_plot["Short_Label"] = df_plot["Model_Name"].map(short_map)
 
-    # Aggregate by Model_Name across seeds and basins
-    agg = df_bench.groupby("Model_Name").agg({
-        "NSE": ["mean", "std"],
-        "KGE": ["mean", "std"],
-        "RMSE": ["mean", "std"],
-        "Peak_Err_Pct": ["mean", "std"],
-        "Execution_Time_Sec": "mean"
-    }).reset_index()
+    fig, axes = plt.subplots(2, 2, figsize=(PLOS_FULL_W, 6.0), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.06, h_pad=0.06, wspace=0.08, hspace=0.08)
 
-    # Flatten multi-index
-    agg.columns = ["Model_Name", "NSE_mean", "NSE_std", "KGE_mean", "KGE_std",
-                   "RMSE_mean", "RMSE_std", "Peak_Err_mean", "Peak_Err_std", "Time_sec"]
-
-    # Select representative 10 models in logical complexity order
-    model_order = [
-        "00-A. Persistence (Lag-1)",
-        "00-B. Seasonal-Naive (365d)",
-        "00-C. Autoregressive Hydrometry (AR-Stage)",
-        "01. Linear Regression (OLS)",
-        "03. Ridge Regression (L2)",
-        "06. Multi-Layer Perceptron (Deep MLP)",
-        "07. Extra Trees Ensemble (ET)",
-        "09. Histogram Gradient Boosting (HGB)",
-        "10. Kratzert-style Hydrological LSTM",
-        "11. Global HydroRAG (Full Pipeline)"
+    colors = [
+        C_PERS, '#888888', '#888888',
+        C_RIDGE, C_RIDGE, C_RIDGE,
+        '#999999', '#999999', C_GREY,
+        C_GREEN, C_GREEN, C_GREEN,
+        C_ROSE, C_BLUE,
     ]
-
-    short_labels = [
-        "Persistence\n(Lag-1)",
-        "Seasonal\nNaive",
-        "AR-Stage",
-        "Linear Reg.\n(OLS)",
-        "Ridge Reg.\n(L2)",
-        "Deep MLP",
-        "Extra Trees\n(ET)",
-        "HGB\nBoosting",
-        "Kratzert\nLSTM",
-        "HydroRAG\n(Full Blend)"
-    ]
-
-    df_plot = agg[agg["Model_Name"].isin(model_order)].copy()
-    df_plot["sort_key"] = df_plot["Model_Name"].map(lambda x: model_order.index(x))
-    df_plot = df_plot.sort_values("sort_key").reset_index(drop=True)
-    df_plot["Short_Label"] = short_labels
-
-    fig, axes = plt.subplots(2, 2, figsize=(PLOS_FULL_W, 5.8), constrained_layout=True)
-
-    colors = [C_PERS, '#888888', '#888888', C_RIDGE, C_RIDGE, C_GREY, C_GREEN, C_GREEN, C_ROSE, C_BLUE]
-
     x = np.arange(len(df_plot))
 
-    # Panel A: NSE
+    # Panel (a) NSE
     ax = axes[0, 0]
-    ax.bar(x, df_plot["NSE_mean"], yerr=df_plot["NSE_std"], capsize=2.5, color=colors, edgecolor='#333333', lw=0.6, alpha=0.85)
+    ax.bar(x, df_plot["NSE_mean"], yerr=df_plot["NSE_std"], capsize=2.0, color=colors, edgecolor='#333333', lw=0.55, alpha=0.88)
     ax.axhline(0, color='#333333', lw=0.6, ls='--')
-    ax.set_ylabel("Nash-Sutcliffe Efficiency (NSE)", fontsize=7.5)
-    ax.set_title("(a) Hydrological Skill: NSE (Mean ± 1 SD across 5 seeds)", loc='left', fontsize=8, fontweight='bold')
+    ax.set_ylabel("Nash–Sutcliffe Efficiency (NSE)", fontsize=7.5)
+    ax.set_title("(a) Point Skill: NSE (Mean ± SD)", loc='left', fontsize=8.0, fontweight='bold')
     ax.set_xticks(x)
     ax.set_xticklabels([])
-    ax.set_ylim(-0.2, 1.0)
+    ax.set_ylim(-0.30, 1.05)
     ax.grid(axis='y', ls=':', alpha=0.5)
 
-    # Panel B: KGE'
+    # Panel (b) KGE'
     ax = axes[0, 1]
-    ax.bar(x, df_plot["KGE_mean"], yerr=df_plot["KGE_std"], capsize=2.5, color=colors, edgecolor='#333333', lw=0.6, alpha=0.85)
+    ax.bar(x, df_plot["KGE_mean"], yerr=df_plot["KGE_std"], capsize=2.0, color=colors, edgecolor='#333333', lw=0.55, alpha=0.88)
     ax.axhline(0, color='#333333', lw=0.6, ls='--')
-    ax.set_ylabel("Kling-Gupta Efficiency (KGE'-2012)", fontsize=7.5)
-    ax.set_title("(b) Hydrograph Dynamics: KGE' (Mean ± 1 SD)", loc='left', fontsize=8, fontweight='bold')
+    ax.set_ylabel("Modified KGE' (2012)", fontsize=7.5)
+    ax.set_title("(b) Dynamics: KGE'-2012 (Mean ± SD)", loc='left', fontsize=8.0, fontweight='bold')
     ax.set_xticks(x)
     ax.set_xticklabels([])
-    ax.set_ylim(0.0, 1.0)
+    ax.set_ylim(0.0, 1.05)
     ax.grid(axis='y', ls=':', alpha=0.5)
 
-    # Panel C: RMSE
+    # Panel (c) RMSE
     ax = axes[1, 0]
-    ax.bar(x, df_plot["RMSE_mean"], yerr=df_plot["RMSE_std"], capsize=2.5, color=colors, edgecolor='#333333', lw=0.6, alpha=0.85)
-    ax.set_ylabel("Root Mean Square Error (RMSE, m)", fontsize=7.5)
-    ax.set_title("(c) Continuous Forecast Error: RMSE (m)", loc='left', fontsize=8, fontweight='bold')
+    ax.bar(x, df_plot["RMSE_mean"], yerr=df_plot["RMSE_std"], capsize=2.0, color=colors, edgecolor='#333333', lw=0.55, alpha=0.88)
+    ax.set_ylabel("Root Mean Square Error (m)", fontsize=7.5)
+    ax.set_title("(c) Forecast Error: RMSE (m)", loc='left', fontsize=8.0, fontweight='bold')
     ax.set_xticks(x)
-    ax.set_xticklabels(df_plot["Short_Label"], rotation=45, ha='right', fontsize=6.5)
-    ax.set_ylim(0, 0.16)
+    ax.set_xticklabels(df_plot["Short_Label"], rotation=48, ha='right', fontsize=6.0)
+    ax.set_ylim(0, 0.22)
     ax.grid(axis='y', ls=':', alpha=0.5)
 
-    # Panel D: Absolute Peak Percentage Error
+    # Panel (d) |PE|%
     ax = axes[1, 1]
-    ax.bar(x, df_plot["Peak_Err_mean"], yerr=df_plot["Peak_Err_std"], capsize=2.5, color=colors, edgecolor='#333333', lw=0.6, alpha=0.85)
+    ax.bar(x, df_plot["Peak_Err_mean"], yerr=df_plot["Peak_Err_std"], capsize=2.0, color=colors, edgecolor='#333333', lw=0.55, alpha=0.88)
     ax.set_ylabel("Peak Crest Error (|PE|, %)", fontsize=7.5)
-    ax.set_title("(d) Extreme Crest Magnitude Error (|PE|, %)", loc='left', fontsize=8, fontweight='bold')
+    ax.set_title("(d) Crest Magnitude Error (|PE|, %)", loc='left', fontsize=8.0, fontweight='bold')
     ax.set_xticks(x)
-    ax.set_xticklabels(df_plot["Short_Label"], rotation=45, ha='right', fontsize=6.5)
-    ax.set_ylim(0, 5.0)
+    ax.set_xticklabels(df_plot["Short_Label"], rotation=48, ha='right', fontsize=6.0)
+    ax.set_ylim(0, 8.5)
     ax.grid(axis='y', ls=':', alpha=0.5)
 
     save_publication_figure(fig, "Figure_3_Benchmark_Comparison")
-
-    # Export FIGURE_DATA
     df_plot.to_csv(os.path.join(DATA_OUT_DIR, "Figure_3_benchmark_performance_data.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_3_benchmark_performance_data.csv")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 4: Actual Target vs HydroRAG and Strong Forecasts (Hydrographs)
+# FIGURE 4: Holdout 327-Day Test Hydrographs
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_4():
-    print("\n>>> Generating Figure 4: Actual Target vs HydroRAG and Strong Forecasts...")
-    # Load authentic daily test predictions (Prompt 17)
+    print("\n>>> Generating Figure 4: Holdout Test Hydrographs (327 days)...")
     ohio_csv = os.path.join(DAILY_DIR, "predictions_catchment_us_01_ohio.csv")
     brahma_csv = os.path.join(DAILY_DIR, "predictions_catchment_sa_01_brahmaputra.csv")
 
     df_ohio = pd.read_csv(ohio_csv)
     df_brahma = pd.read_csv(brahma_csv)
-
-    # Filter seed 42
     df_ohio = df_ohio[df_ohio["Seed"] == 42].copy()
     df_brahma = df_brahma[df_brahma["Seed"] == 42].copy()
-
-    # Convert date
     df_ohio["Date"] = pd.to_datetime(df_ohio["Date"])
     df_brahma["Date"] = pd.to_datetime(df_brahma["Date"])
 
-    # Extract models: Observed, Full Blend, Ridge, Kratzert LSTM
     def extract_series(df_catch):
         piv = df_catch.pivot(index="Date", columns="Model_Name", values="Predicted_Target")
-        obs = df_catch.groupby("Date")["Observed_Target"].first()
-        piv["Observed"] = obs
+        piv["Observed"] = df_catch.groupby("Date")["Observed_Target"].first()
         return piv
 
     piv_ohio = extract_series(df_ohio)
@@ -448,62 +365,50 @@ def generate_figure_4():
     # Panel A: Ohio River
     ax = axes[0]
     ax.plot(piv_ohio.index, piv_ohio["Observed"], label="Observed Target Stage", color=C_OBS, lw=1.2, zorder=5)
-    if "11. Global HydroRAG (Full Pipeline)" in piv_ohio.columns:
-        ax.plot(piv_ohio.index, piv_ohio["11. Global HydroRAG (Full Pipeline)"], label="HydroRAG Full Blend", color=C_BLUE, lw=1.1, ls='-', zorder=4)
-    if "03. Ridge Regression (L2)" in piv_ohio.columns:
-        ax.plot(piv_ohio.index, piv_ohio["03. Ridge Regression (L2)"], label="Ridge Regression (L2)", color=C_RIDGE, lw=1.0, ls='--', zorder=3)
-    if "10. Kratzert-style Hydrological LSTM" in piv_ohio.columns:
-        ax.plot(piv_ohio.index, piv_ohio["10. Kratzert-style Hydrological LSTM"], label="Kratzert LSTM", color=C_ROSE, lw=0.9, ls=':', zorder=2)
-
-    # Flood threshold
+    ax.plot(piv_ohio.index, piv_ohio["11. Global HydroRAG (Full Pipeline)"], label="HydroRAG Full Blend", color=C_BLUE, lw=1.1, ls='-', zorder=4)
+    ax.plot(piv_ohio.index, piv_ohio["03. Ridge Regression (L2)"], label="Ridge Regression (L2)", color=C_RIDGE, lw=1.0, ls='--', zorder=3)
+    ax.plot(piv_ohio.index, piv_ohio["10. Kratzert-style Hydrological LSTM"], label="Kratzert LSTM", color=C_ROSE, lw=0.9, ls=':', zorder=2)
     q85_ohio = np.percentile(piv_ohio["Observed"].dropna(), 85)
-    ax.axhline(q85_ohio, color=C_RED, lw=0.8, ls='-.', alpha=0.7, label=f"Flood Watch Threshold (y_85 = {q85_ohio:.2f} m)")
-
+    ax.axhline(q85_ohio, color=C_RED, lw=0.8, ls='-.', alpha=0.75, label=f"Watch Threshold (y_85 = {q85_ohio:.2f} m)")
     ax.set_ylabel("Semi-Synthetic Stage (m)", fontsize=7.5)
-    ax.set_title("(a) Ohio River Basin (Allegheny River) — Authentic Test Period Forecasts [Q_t = 125 y_t - 250 Proxy]", loc='left', fontsize=8, fontweight='bold')
+    ax.set_title("(a) Ohio River Basin (Allegheny) — 327-Day Holdout Test Forecasts (Q_t = 125 y_t − 250 Proxy)", loc='left', fontsize=8, fontweight='bold')
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+    ax.set_ylim(2.05, 3.16)
     ax.grid(ls=':', alpha=0.5)
-    ax.legend(loc='upper right', frameon=True, framealpha=0.9, fontsize=6.5, ncol=3)
+    ax.legend(loc='upper right', frameon=True, framealpha=0.92, fontsize=6.2, ncol=3)
 
     # Panel B: Brahmaputra River
     ax = axes[1]
     ax.plot(piv_brahma.index, piv_brahma["Observed"], label="Observed Target Stage", color=C_OBS, lw=1.2, zorder=5)
-    if "11. Global HydroRAG (Full Pipeline)" in piv_brahma.columns:
-        ax.plot(piv_brahma.index, piv_brahma["11. Global HydroRAG (Full Pipeline)"], label="HydroRAG Full Blend", color=C_BLUE, lw=1.1, ls='-', zorder=4)
-    if "03. Ridge Regression (L2)" in piv_brahma.columns:
-        ax.plot(piv_brahma.index, piv_brahma["03. Ridge Regression (L2)"], label="Ridge Regression (L2)", color=C_RIDGE, lw=1.0, ls='--', zorder=3)
-    if "10. Kratzert-style Hydrological LSTM" in piv_brahma.columns:
-        ax.plot(piv_brahma.index, piv_brahma["10. Kratzert-style Hydrological LSTM"], label="Kratzert LSTM", color=C_ROSE, lw=0.9, ls=':', zorder=2)
-
+    ax.plot(piv_brahma.index, piv_brahma["11. Global HydroRAG (Full Pipeline)"], label="HydroRAG Full Blend", color=C_BLUE, lw=1.1, ls='-', zorder=4)
+    ax.plot(piv_brahma.index, piv_brahma["03. Ridge Regression (L2)"], label="Ridge Regression (L2)", color=C_RIDGE, lw=1.0, ls='--', zorder=3)
+    ax.plot(piv_brahma.index, piv_brahma["10. Kratzert-style Hydrological LSTM"], label="Kratzert LSTM", color=C_ROSE, lw=0.9, ls=':', zorder=2)
     q85_brahma = np.percentile(piv_brahma["Observed"].dropna(), 85)
-    ax.axhline(q85_brahma, color=C_RED, lw=0.8, ls='-.', alpha=0.7, label=f"Monsoon Flood Alert Threshold (y_85 = {q85_brahma:.2f} m)")
-
+    ax.axhline(q85_brahma, color=C_RED, lw=0.8, ls='-.', alpha=0.75, label=f"Alert Threshold (y_85 = {q85_brahma:.2f} m)")
     ax.set_ylabel("Semi-Synthetic Stage (m)", fontsize=7.5)
-    ax.set_title("(b) Brahmaputra River Basin (Bahadurabad Transit) — Transboundary Monsoon Inflow Period", loc='left', fontsize=8, fontweight='bold')
+    ax.set_title("(b) Brahmaputra River Basin (Bahadurabad) — 327-Day Transboundary Monsoon Inflow Period", loc='left', fontsize=8, fontweight='bold')
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+    ax.set_ylim(1.75, 8.10)
     ax.grid(ls=':', alpha=0.5)
-    ax.legend(loc='upper right', frameon=True, framealpha=0.9, fontsize=6.5, ncol=3)
+    ax.legend(loc='upper left', frameon=True, framealpha=0.92, fontsize=6.2, ncol=3)
 
     save_publication_figure(fig, "Figure_4_Hydrograph_Predictions")
-
-    # Export FIGURE_DATA
     piv_ohio["Basin"] = "catchment_us_01_ohio"
     piv_brahma["Basin"] = "catchment_sa_01_brahmaputra"
-    combined_hydro = pd.concat([piv_ohio.reset_index(), piv_brahma.reset_index()], ignore_index=True)
-    combined_hydro.to_csv(os.path.join(DATA_OUT_DIR, "Figure_4_hydrograph_saved_predictions.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_4_hydrograph_saved_predictions.csv")
+    pd.concat([piv_ohio.reset_index(), piv_brahma.reset_index()], ignore_index=True).to_csv(
+        os.path.join(DATA_OUT_DIR, "Figure_4_hydrograph_saved_predictions.csv"), index=False
+    )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 5: Comprehensive Ablation Study
+# FIGURE 5: Comprehensive Ablation Study (clean ticks + zero title collision)
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_5():
     print("\n>>> Generating Figure 5: Comprehensive Ablation Study...")
-    paired_csv = os.path.join(RESULTS_DIR, "ABLATION_PAIRED_DIFFERENCES.csv")
-    df_pair = pd.read_csv(paired_csv)
+    df_pair = pd.read_csv(os.path.join(RESULTS_DIR, "ABLATION_PAIRED_DIFFERENCES.csv"))
 
-    # Sort variants logically
-    fig, axes = plt.subplots(1, 2, figsize=(PLOS_FULL_W, 4.6), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(PLOS_FULL_W, 4.7), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.08, wspace=0.08)
 
     y_pos = np.arange(len(df_pair))
     labels = [
@@ -520,49 +425,43 @@ def generate_figure_5():
         "12. No Continuity Filter",
         "13. No Discharge Predictors",
         "14. Pure LSTM Sequence",
-        "15. Ridge Regression"
+        "15. Ridge Regression",
     ]
 
-    # Panel A: Delta NSE
     ax = axes[0]
-    bars = ax.barh(y_pos, df_pair["Mean_Delta_NSE"], color=C_BLUE, edgecolor='#333333', lw=0.6, alpha=0.85)
-    # Color code Ridge or insignificant
+    bars = ax.barh(y_pos, df_pair["Mean_Delta_NSE"], color=C_BLUE, edgecolor='#333333', lw=0.6, alpha=0.88)
     for i, b in enumerate(bars):
-        if df_pair.loc[i, "Ablated_Variant"] == "02. Numerical-Only Ensemble":
+        if "02." in df_pair.loc[i, "Ablated_Variant"]:
             b.set_color(C_GREEN)
-        elif df_pair.loc[i, "Ablated_Variant"] == "15. Ridge Regression Baseline":
+        elif "15." in df_pair.loc[i, "Ablated_Variant"]:
             b.set_color(C_RIDGE)
-
     ax.axvline(0, color='#333333', lw=0.8, ls='-')
-    ax.axvline(0.01, color=C_PERS, lw=0.8, ls='--', label="Practical Significance (|ΔNSE| = 0.01)")
+    ax.axvline(0.01, color=C_PERS, lw=0.8, ls='--', label="|ΔNSE| = 0.01 threshold")
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=6.8)
+    ax.set_yticklabels(labels, fontsize=6.6)
     ax.invert_yaxis()
-    ax.set_xlabel("Paired Skill Difference: ΔNSE (Full - Ablated)", fontsize=7.5)
-    ax.set_title("(a) Performance Drop: ΔNSE (N=375 runs)", loc='left', fontsize=8, fontweight='bold')
+    ax.set_xticks([-0.01, 0.00, 0.01, 0.02, 0.03])
+    ax.set_xlim(-0.014, 0.029)
+    ax.set_xlabel("Paired ΔNSE (Full − Ablated)", fontsize=7.5)
+    ax.set_title("(a) Skill Difference: ΔNSE (N=375)", loc='left', fontsize=7.9, fontweight='bold')
     ax.grid(axis='x', ls=':', alpha=0.5)
-    ax.legend(loc='lower right', fontsize=6.5)
+    ax.legend(loc='lower right', fontsize=6.0, framealpha=0.92)
 
-    # Panel B: Delta RMSE with 95% Bootstrap CI
     ax = axes[1]
     err_low = df_pair["Mean_Delta_RMSE_m"] - df_pair["RMSE_Bootstrap_CI_95_Lower"]
     err_high = df_pair["RMSE_Bootstrap_CI_95_Upper"] - df_pair["Mean_Delta_RMSE_m"]
-
     ax.errorbar(df_pair["Mean_Delta_RMSE_m"], y_pos, xerr=[err_low, err_high],
                 fmt='o', color=C_BLUE, ecolor='#333333', elinewidth=1.0, capsize=2.5, markersize=4.5)
     ax.axvline(0, color='#333333', lw=0.8, ls='-')
     ax.set_yticks(y_pos)
     ax.set_yticklabels([])
     ax.invert_yaxis()
-    ax.set_xlabel("Paired Error Difference: ΔRMSE (m, 95% Bootstrap CI)", fontsize=7.5)
-    ax.set_title("(b) Continuous Error: ΔRMSE (m)", loc='left', fontsize=8, fontweight='bold')
+    ax.set_xlabel("Paired ΔRMSE (m, 95% CI)", fontsize=7.5)
+    ax.set_title("(b) Continuous Error: ΔRMSE (m)", loc='left', fontsize=7.9, fontweight='bold')
     ax.grid(axis='x', ls=':', alpha=0.5)
 
     save_publication_figure(fig, "Figure_5_Ablation_Study")
-
-    # Export FIGURE_DATA
     df_pair.to_csv(os.path.join(DATA_OUT_DIR, "Figure_5_ablation_paired_differences.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_5_ablation_paired_differences.csv")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -570,13 +469,8 @@ def generate_figure_5():
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_6():
     print("\n>>> Generating Figure 6: Conformal Prediction Bounds & Coverage...")
-    conf_master = os.path.join(RESULTS_DIR, "CONFORMAL_RESULTS_MASTER.csv")
-    df_conf = pd.read_csv(conf_master)
-
-    # Filter international semi-synthetic basins
+    df_conf = pd.read_csv(os.path.join(RESULTS_DIR, "CONFORMAL_RESULTS_MASTER.csv"))
     df_semi = df_conf[df_conf["Dataset_Type"] == "International_Semi_Synthetic"].copy()
-
-    # Compare Fixed vs Adaptive at 90% and 95% across models
     agg = df_semi.groupby(["Model_Label", "Nominal_Coverage", "Conformal_Mode"]).agg({
         "Empirical_Coverage_Pct": "mean",
         "Mean_Interval_Width": "mean",
@@ -585,258 +479,229 @@ def generate_figure_6():
         "Coverage_PeakFlow_Pct": "mean"
     }).reset_index()
 
-    fig, axes = plt.subplots(1, 3, figsize=(PLOS_FULL_W, 3.8), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(PLOS_FULL_W, 4.1), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.05, wspace=0.07)
 
-    # Panel A: 90% Empirical Coverage
-    ax = axes[0]
     models = ["Persistence", "Ridge", "Numerical_Ensemble", "LSTM", "HydroRAG"]
-    m_labels = ["Persistence", "Ridge", "Num. Ens.", "LSTM", "HydroRAG"]
+    m_labels = ["Persist.", "Ridge", "Num. Ens.", "LSTM", "HydroRAG"]
     x = np.arange(len(models))
     w = 0.35
 
-    df_90 = agg[agg["Nominal_Coverage"] == "90%"].copy()
+    df_90 = agg[agg["Nominal_Coverage"] == "90%"]
     fixed_90 = [df_90[(df_90["Model_Label"] == m) & (df_90["Conformal_Mode"] == "Fixed")]["Empirical_Coverage_Pct"].values[0] for m in models]
     aci_90 = [df_90[(df_90["Model_Label"] == m) & (df_90["Conformal_Mode"] == "Adaptive")]["Empirical_Coverage_Pct"].values[0] for m in models]
 
-    ax.bar(x - w/2, fixed_90, width=w, label="Fixed Conformal", color=C_90, edgecolor='#333333', lw=0.6)
+    ax = axes[0]
+    ax.bar(x - w/2, fixed_90, width=w, label="Fixed Split", color=C_90, edgecolor='#333333', lw=0.6)
     ax.bar(x + w/2, aci_90, width=w, label="Adaptive (ACI)", color=C_BLUE, edgecolor='#333333', lw=0.6)
-    ax.axhline(90.0, color=C_RED, lw=1.0, ls='--', label="Nominal Target (90%)")
+    ax.axhline(90.0, color=C_RED, lw=1.0, ls='--', label="Target (90%)")
     ax.set_xticks(x)
-    ax.set_xticklabels(m_labels, rotation=45, ha='right', fontsize=6.8)
+    ax.set_xticklabels(m_labels, rotation=40, ha='right', fontsize=6.6)
     ax.set_ylabel("Empirical Coverage (%)", fontsize=7.5)
-    ax.set_title("(a) 90% Conformal Coverage", loc='left', fontsize=8, fontweight='bold')
-    ax.set_ylim(75, 100)
+    ax.set_title("(a) 90% Conformal Coverage", loc='left', fontsize=7.8, fontweight='bold')
+    ax.set_ylim(75, 105)
     ax.grid(axis='y', ls=':', alpha=0.5)
-    ax.legend(loc='lower right', fontsize=6.0)
+    ax.legend(loc='upper center', ncol=2, fontsize=5.5, framealpha=0.92)
 
-    # Panel B: 95% Empirical Coverage
-    ax = axes[1]
-    df_95 = agg[agg["Nominal_Coverage"] == "95%"].copy()
+    df_95 = agg[agg["Nominal_Coverage"] == "95%"]
     fixed_95 = [df_95[(df_95["Model_Label"] == m) & (df_95["Conformal_Mode"] == "Fixed")]["Empirical_Coverage_Pct"].values[0] for m in models]
     aci_95 = [df_95[(df_95["Model_Label"] == m) & (df_95["Conformal_Mode"] == "Adaptive")]["Empirical_Coverage_Pct"].values[0] for m in models]
 
-    ax.bar(x - w/2, fixed_95, width=w, label="Fixed Conformal", color=C_95, edgecolor='#333333', lw=0.6)
+    ax = axes[1]
+    ax.bar(x - w/2, fixed_95, width=w, label="Fixed Split", color=C_95, edgecolor='#333333', lw=0.6)
     ax.bar(x + w/2, aci_95, width=w, label="Adaptive (ACI)", color=C_PERS, edgecolor='#333333', lw=0.6)
-    ax.axhline(95.0, color=C_RED, lw=1.0, ls='--', label="Nominal Target (95%)")
+    ax.axhline(95.0, color=C_RED, lw=1.0, ls='--', label="Target (95%)")
     ax.set_xticks(x)
-    ax.set_xticklabels(m_labels, rotation=45, ha='right', fontsize=6.8)
+    ax.set_xticklabels(m_labels, rotation=40, ha='right', fontsize=6.6)
     ax.set_ylabel("Empirical Coverage (%)", fontsize=7.5)
-    ax.set_title("(b) 95% Conformal Coverage", loc='left', fontsize=8, fontweight='bold')
-    ax.set_ylim(85, 100)
+    ax.set_title("(b) 95% Conformal Coverage", loc='left', fontsize=7.8, fontweight='bold')
+    ax.set_ylim(85, 104)
     ax.grid(axis='y', ls=':', alpha=0.5)
-    ax.legend(loc='lower right', fontsize=6.0)
+    ax.legend(loc='upper center', ncol=2, fontsize=5.5, framealpha=0.92)
 
-    # Panel C: Mean Interval Width (Efficiency)
-    ax = axes[2]
     width_fixed_90 = [df_90[(df_90["Model_Label"] == m) & (df_90["Conformal_Mode"] == "Fixed")]["Mean_Interval_Width"].values[0] for m in models]
     width_aci_90 = [df_90[(df_90["Model_Label"] == m) & (df_90["Conformal_Mode"] == "Adaptive")]["Mean_Interval_Width"].values[0] for m in models]
 
+    ax = axes[2]
     ax.bar(x - w/2, width_fixed_90, width=w, label="Fixed Width", color=C_90, edgecolor='#333333', lw=0.6)
     ax.bar(x + w/2, width_aci_90, width=w, label="ACI Width", color=C_BLUE, edgecolor='#333333', lw=0.6)
     ax.set_xticks(x)
-    ax.set_xticklabels(m_labels, rotation=45, ha='right', fontsize=6.8)
+    ax.set_xticklabels(m_labels, rotation=40, ha='right', fontsize=6.6)
     ax.set_ylabel("Mean Interval Width (m)", fontsize=7.5)
-    ax.set_title("(c) 90% Interval Efficiency (Width, m)", loc='left', fontsize=8, fontweight='bold')
-    ax.set_ylim(0, 0.45)
+    ax.set_title("(c) 90% Interval Width (m)", loc='left', fontsize=7.8, fontweight='bold')
+    ax.set_ylim(0, 0.50)
     ax.grid(axis='y', ls=':', alpha=0.5)
-    ax.legend(loc='upper right', fontsize=6.0)
+    ax.legend(loc='upper left', fontsize=5.8, framealpha=0.92)
 
     save_publication_figure(fig, "Figure_6_Conformal_Bounds")
-
-    # Export FIGURE_DATA
     agg.to_csv(os.path.join(DATA_OUT_DIR, "Figure_6_conformal_coverage_and_intervals.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_6_conformal_coverage_and_intervals.csv")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 7: Cross-Modal Attention Diagnostics & Weight Dynamics
+# FIGURE 7: Cross-Modal Attention Diagnostics (clean tick labels + spacing)
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_7():
     print("\n>>> Generating Figure 7: Cross-Modal Attention Diagnostics...")
-    npz_path = os.path.join(RESULTS_DIR, "attention_matrices.npz")
-    summary_path = os.path.join(RESULTS_DIR, "attention_diagnostics_summary.json")
-
-    data = np.load(npz_path)
-    A_matrix = data["attention_matrix"]  # (327, 30)
+    data = np.load(os.path.join(RESULTS_DIR, "attention_matrices.npz"))
+    A_matrix = data["attention_matrix"]
     mean_profile = data["mean_attention_profile"]
     std_profile = data["std_attention_profile"]
     entropy_arr = data["entropy_array"]
 
-    with open(summary_path, "r", encoding="utf-8") as f:
-        diag = json.load(f)
-
     fig, axes = plt.subplots(1, 3, figsize=(PLOS_FULL_W, 3.8), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.06, wspace=0.09)
 
-    # Panel A: Attention Heatmap across 60 sequential test samples
     ax = axes[0]
     im = ax.imshow(A_matrix[100:160, :], aspect='auto', cmap='Blues', origin='upper')
-    ax.set_xticks(range(0, 30, 6))
-    ax.set_xticklabels([f"t-{30-i}d" for i in range(0, 30, 6)], fontsize=6.5)
-    ax.set_xlabel("Antecedent Telemetry Lag", fontsize=7.5)
-    ax.set_ylabel("Sequential Test Days (60-Day Sample)", fontsize=7.5)
-    ax.set_title("(a) Attention Heatmap (Sequential Days)", loc='left', fontsize=8, fontweight='bold')
-    cbar = fig.colorbar(im, ax=ax, shrink=0.85, pad=0.03)
-    cbar.set_label("Attention Weight A_t", fontsize=6.8)
+    ax.set_xticks([0, 6, 12, 18, 24])
+    ax.set_xticklabels(["t-30d", "t-24d", "t-18d", "t-12d", "t-6d"], fontsize=6.0)
+    ax.set_xlabel("Antecedent Lag", fontsize=7.5)
+    ax.set_ylabel("Test Days (60-Day Slice)", fontsize=7.5)
+    ax.set_title("(a) Attention Heatmap", loc='left', fontsize=7.9, fontweight='bold')
+    cbar = fig.colorbar(im, ax=ax, shrink=0.82, pad=0.04)
+    cbar.set_label("Weight A_τ", fontsize=6.5)
 
-    # Panel B: Mean Temporal Attention Distribution across Lookback Horizon
     ax = axes[1]
     lags = np.arange(1, 31)
-
-    ax.plot(lags, mean_profile, color=C_BLUE, lw=1.3, marker='o', markersize=3.0, label="Mean Attention (Seed 404)")
-    ax.fill_between(lags, np.clip(mean_profile - std_profile, 0, 1), np.clip(mean_profile + std_profile, 0, 1), color='#BAE6FD', alpha=0.45, label="±1 Standard Deviation")
-    ax.axhline(y=1.0/30.0, color=C_RED, ls='--', lw=1.0, label="Uniform Null (1/30 = 3.3%)")
-    ax.scatter([1], [mean_profile[0]], color=C_RED, s=36, zorder=5, label=f"Earliest Position A_0 = {mean_profile[0]*100:.1f}%")
-
-    ax.set_xticks(lags[::5])
-    ax.set_xticklabels([f"t-{30-i}d" for i in range(0, 30, 5)], fontsize=6.5)
-    ax.set_xlabel("Antecedent Lookback Horizon (Lag)", fontsize=7.5)
-    ax.set_ylabel("Attention Weight A_t", fontsize=7.5)
-    ax.set_title("(b) Boundary Collapse Profile", loc='left', fontsize=8, fontweight='bold')
-    ax.set_ylim(-0.05, 1.05)
+    ax.plot(lags, mean_profile, color=C_BLUE, lw=1.3, marker='o', markersize=2.8, label="Mean (Seed 404)")
+    ax.fill_between(lags, np.clip(mean_profile - std_profile, 0, 1), np.clip(mean_profile + std_profile, 0, 1),
+                    color='#BAE6FD', alpha=0.45, label="±1 SD")
+    ax.axhline(y=1.0/30.0, color=C_RED, ls='--', lw=1.0, label="Uniform (3.3%)")
+    ax.scatter([1], [mean_profile[0]], color=C_RED, s=34, zorder=5, label=f"A_0 = {mean_profile[0]*100:.1f}%")
+    ax.set_xticks([1, 7, 13, 19, 25])
+    ax.set_xticklabels(["t-30d", "t-24d", "t-18d", "t-12d", "t-6d"], fontsize=6.0)
+    ax.set_xlabel("Lookback Horizon", fontsize=7.5)
+    ax.set_ylabel("Mean Attention Weight A_τ", fontsize=7.5)
+    ax.set_title("(b) Boundary Collapse", loc='left', fontsize=7.9, fontweight='bold')
+    ax.set_ylim(-0.05, 1.08)
     ax.grid(ls=':', alpha=0.5)
-    ax.legend(loc='upper right', fontsize=6.0)
+    ax.legend(loc='upper right', fontsize=5.8, framealpha=0.92)
 
-    # Panel C: Entropy Distribution vs Capacity
     ax = axes[2]
     H_uniform = np.log(30.0)
     mean_H = np.mean(entropy_arr)
     med_H = np.median(entropy_arr)
-
     ax.hist(entropy_arr, bins=25, color='#3B82F6', edgecolor='#1D4ED8', alpha=0.75, density=True)
     ax.axvline(x=H_uniform, color=C_RED, ls='--', lw=1.2, label=f"ln 30 = {H_uniform:.2f} nats")
     ax.axvline(x=mean_H, color=C_GREEN, ls='-', lw=1.2, label=f"Mean = {mean_H:.2f} nats")
     ax.axvline(x=med_H, color=C_PERS, ls=':', lw=1.2, label=f"Median = {med_H:.2f} nats")
-
     ax.set_xlabel("Shannon Entropy (nats)", fontsize=7.5)
     ax.set_ylabel("Probability Density", fontsize=7.5)
-    ax.set_title("(c) Attention Entropy vs. Capacity", loc='left', fontsize=8, fontweight='bold')
+    ax.set_title("(c) Entropy vs. Capacity", loc='left', fontsize=7.9, fontweight='bold')
     ax.grid(ls=':', alpha=0.5)
-    ax.legend(loc='upper right', fontsize=6.0)
+    ax.legend(loc='upper right', fontsize=5.8, framealpha=0.92)
 
     save_publication_figure(fig, "Figure_7_CrossModal_Attention")
-
-    # Export FIGURE_DATA
-    df_att = pd.DataFrame({
+    pd.DataFrame({
         "Lookback_Lag_Step": lags,
         "Lag_Label": [f"t-{30-i}d" for i in range(30)],
         "Mean_Attention_Weight": mean_profile,
-        "Std_Attention_Weight": std_profile
-    })
-    df_att.to_csv(os.path.join(DATA_OUT_DIR, "Figure_7_attention_diagnostics_data.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_7_attention_diagnostics_data.csv")
+        "Std_Attention_Weight": std_profile,
+    }).to_csv(os.path.join(DATA_OUT_DIR, "Figure_7_attention_diagnostics_data.csv"), index=False)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# FIGURE 8: Observational Validation & Operational Robustness Under Stress
+# FIGURE 8: Observational Validation (FINAL_BENCHMARK_MASTER 5-seed NSE) &
+#           Operational Robustness Stress Degradation (All 6 Scenarios Fixed!)
 # ═══════════════════════════════════════════════════════════════════════════════
 def generate_figure_8():
-    print("\n>>> Generating Figure 8: Observational Validation & Operational Robustness...")
-    obs_bench_csv = os.path.join(RESULTS_DIR, "OBSERVATIONAL_BENCHMARK_RESULTS.csv")
-    robust_csv = os.path.join(RESULTS_DIR, "ROBUSTNESS_RESULTS.csv")
+    print("\n>>> Generating Figure 8: Authentic USGS Validation & Operational Robustness...")
+    bm_df = pd.read_csv(os.path.join(RESULTS_DIR, "FINAL_BENCHMARK_MASTER.csv"), low_memory=False)
+    df_obs = bm_df[bm_df["Dataset_Type"] == "Authentic_USGS_Observational"].copy()
+    df_obs["Catchment_ID_str"] = df_obs["Catchment_ID"].astype(str).str.zfill(8)
 
-    df_obs = pd.read_csv(obs_bench_csv)
-    df_rob = pd.read_csv(robust_csv)
+    df_rob = pd.read_csv(os.path.join(RESULTS_DIR, "ROBUSTNESS_RESULTS.csv"))
 
     fig, axes = plt.subplots(1, 2, figsize=(PLOS_FULL_W, 4.4), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.06, wspace=0.08)
 
-    # Panel A: Authentic USGS Observational Streamflow Validation
+    # Panel (a): Authentic USGS 5-seed mean NSE ± SD
     ax = axes[0]
-    gunnison = df_obs[df_obs["Station_ID"].astype(str).str.contains("09114500")].copy()
-    allegheny = df_obs[df_obs["Station_ID"].astype(str).str.contains("03049500")].copy()
-
-    # Map model strings in OBSERVATIONAL_BENCHMARK_RESULTS.csv
-    model_patterns = [
-        ("Persistence", "00. Persistence"),
-        ("Ridge Reg.", "2. Ridge"),
-        ("Kratzert LSTM", "8. Kratzert"),
-        ("HydroRAG Blend", "9. Convex")
+    models_map = [
+        ("Persistence", "00-A. Persistence (Lag-1)"),
+        ("Ridge Reg.", "03. Ridge Regression (L2)"),
+        ("Kratzert LSTM", "10. Kratzert-style Hydrological LSTM"),
+        ("HydroRAG Blend", "11. Global HydroRAG (Full Pipeline)"),
     ]
-    m_labels = [p[0] for p in model_patterns]
+    m_labels = [p[0] for p in models_map]
 
-    def get_nse(sub_df, pattern):
-        match = sub_df[sub_df["Model"].str.contains(pattern, case=False, na=False)]
-        return match["NSE"].values[0] if len(match) > 0 else 0.90
+    def get_stats(station_id):
+        sub = df_obs[df_obs["Catchment_ID_str"] == station_id]
+        means, stds = [], []
+        for _, m_name in models_map:
+            vals = sub[sub["Model_Name"] == m_name]["NSE"].values
+            means.append(float(np.mean(vals)))
+            stds.append(float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0)
+        return means, stds
 
-    nse_gunnison = [get_nse(gunnison, p[1]) for p in model_patterns]
-    nse_allegheny = [get_nse(allegheny, p[1]) for p in model_patterns]
+    m_gunn, s_gunn = get_stats("09114500")
+    m_allg, s_allg = get_stats("03049500")
 
-    x = np.arange(len(model_patterns))
-    w = 0.35
-
-    ax.bar(x - w/2, nse_gunnison, width=w, label="Gunnison R. (09114500)", color=C_BLUE, edgecolor='#333333', lw=0.6)
-    ax.bar(x + w/2, nse_allegheny, width=w, label="Allegheny R. (03049500)", color=C_GREEN, edgecolor='#333333', lw=0.6)
-    ax.set_ylabel("Nash-Sutcliffe Efficiency (NSE)", fontsize=7.5)
-    ax.set_title("(a) Authentic USGS Observational Streamflow (m³/s)", loc='left', fontsize=8, fontweight='bold')
+    x = np.arange(len(models_map))
+    w = 0.36
+    ax.bar(x - w/2, m_gunn, yerr=s_gunn, capsize=2.5, width=w,
+           label="Gunnison R. (USGS 09114500)", color=C_BLUE, edgecolor='#333333', lw=0.6, alpha=0.88)
+    ax.bar(x + w/2, m_allg, yerr=s_allg, capsize=2.5, width=w,
+           label="Allegheny R. (USGS 03049500)", color=C_GREEN, edgecolor='#333333', lw=0.6, alpha=0.88)
+    ax.set_ylabel("Nash–Sutcliffe Efficiency (NSE)", fontsize=7.5)
+    ax.set_title("(a) Authentic USGS Streamflow (5-Seed NSE)", loc='left', fontsize=8.0, fontweight='bold')
     ax.set_xticks(x)
-    ax.set_xticklabels(m_labels, rotation=30, ha='right', fontsize=7.0)
-    ax.set_ylim(0.85, 1.0)
+    ax.set_xticklabels(m_labels, rotation=28, ha='right', fontsize=6.8)
+    ax.set_ylim(0.75, 1.02)
     ax.grid(axis='y', ls=':', alpha=0.5)
-    ax.legend(loc='lower right', fontsize=6.8)
+    ax.legend(loc='lower right', fontsize=6.3, framealpha=0.92)
 
-    # Panel B: Operational Robustness Stress Degradation Curves
+    # Panel (b): Exact scenario IDs from ROBUSTNESS_RESULTS.csv
     ax = axes[1]
     agg_rob = df_rob.groupby(["Scenario_ID", "Model"]).agg({"Delta_NSE_vs_Clean": "mean"}).reset_index()
-
     scenarios = [
         "SCEN_01_Clean_Baseline",
         "SCEN_02_Telemetry_Gap_3d",
         "SCEN_03_Telemetry_Gap_7d",
-        "SCEN_04_Missing_NWP",
-        "SCEN_05_Text_Blackout",
-        "SCEN_06_Compound_Failure"
+        "SCEN_04_NWP_Met_Dropout",
+        "SCEN_05_Text_Advisory_Loss",
+        "SCEN_06_Compound_Telemetry_Text",
     ]
     scen_labels = [
         "Clean",
-        "3d Telemetry",
-        "7d Telemetry",
-        "NWP Outage",
-        "Text Outage",
-        "Compound"
+        "3d Gap",
+        "7d Gap",
+        "NWP Drop",
+        "Text Drop",
+        "Compound",
     ]
-
     x_scen = np.arange(len(scenarios))
-
     rob_models = [
         ("Full HydroRAG Pipeline", "HydroRAG Full", C_BLUE, '-'),
         ("Numerical-Only Ensemble", "Numerical Ensemble", C_GREEN, '--'),
         ("Kratzert LSTM", "Kratzert LSTM", C_ROSE, '-.'),
-        ("Ridge Regression", "Ridge Regression", C_RIDGE, ':')
+        ("Ridge Regression", "Ridge Regression", C_RIDGE, ':'),
     ]
-
     for model_full, model_display, col, ls in rob_models:
         sub = agg_rob[agg_rob["Model"] == model_full].set_index("Scenario_ID").reindex(scenarios)
-        ax.plot(x_scen, sub["Delta_NSE_vs_Clean"], marker='o', label=model_display, color=col, ls=ls, lw=1.2, markersize=4.5)
+        ax.plot(x_scen, sub["Delta_NSE_vs_Clean"], marker='o', label=model_display,
+                color=col, ls=ls, lw=1.25, markersize=4.2)
 
-    ax.axhline(0, color='#333333', lw=0.8, ls='-')
-    ax.set_ylabel("Performance Drop: ΔNSE vs Clean Baseline", fontsize=7.5)
-    ax.set_title("(b) Operational Stress Degradation Curves", loc='left', fontsize=8, fontweight='bold')
+    ax.axhline(0, color='#333333', lw=0.75, ls='-')
+    ax.set_ylabel("Skill Change: ΔNSE vs Clean Baseline", fontsize=7.5)
+    ax.set_title("(b) Operational Stress Degradation Curves", loc='left', fontsize=8.0, fontweight='bold')
     ax.set_xticks(x_scen)
-    ax.set_xticklabels(scen_labels, rotation=35, ha='right', fontsize=6.8)
-    ax.set_ylim(-0.08, 0.01)
+    ax.set_xticklabels(scen_labels, rotation=32, ha='right', fontsize=6.6)
+    ax.set_ylim(-0.075, 0.008)
     ax.grid(ls=':', alpha=0.5)
-    ax.legend(loc='lower left', fontsize=6.5)
-    ax.set_ylim(-0.08, 0.01)
-    ax.grid(ls=':', alpha=0.5)
-    ax.legend(loc='lower left', fontsize=6.5)
+    ax.legend(loc='lower left', fontsize=6.3, framealpha=0.92)
 
     save_publication_figure(fig, "Figure_8_Observational_and_Robustness")
 
-    # Export FIGURE_DATA
-    df_rob_export = agg_rob.copy()
-    df_rob_export.to_csv(os.path.join(DATA_OUT_DIR, "Figure_8_observational_and_robustness_data.csv"), index=False)
-    print("  [DATA EXPORTED] Figure_8_observational_and_robustness_data.csv")
+    agg_rob.to_csv(os.path.join(DATA_OUT_DIR, "Figure_8_observational_and_robustness_data.csv"), index=False)
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# MAIN EXECUTION ORCHESTRATOR
-# ═══════════════════════════════════════════════════════════════════════════════
 def main():
     print("=" * 80)
-    print("HydroRAG Publication Figure Regeneration & Data Export (PLOS ONE Ready)")
-    print(f"Figures Destination: {FIG_OUT_DIR}")
-    print(f"Figure Data Destination: {DATA_OUT_DIR}")
+    print("HydroRAG Publication Figure Regeneration & 300-DPI TIFF Export")
+    print(f"PNGs:  {FIG_OUT_DIR}")
+    print(f"TIFFs: {TIFF_OUT_DIR}")
     print("=" * 80)
-
     generate_figure_1()
     generate_figure_2()
     generate_figure_3()
@@ -845,10 +710,7 @@ def main():
     generate_figure_6()
     generate_figure_7()
     generate_figure_8()
-
-    print("\n" + "=" * 80)
-    print("ALL 8 PUBLICATION FIGURES AND FIGURE_DATA ARTIFACTS SUCCESSFULLY GENERATED!")
-    print("=" * 80)
+    print("\nALL 8 FIGURES GENERATED & EXPORTED TO 300 DPI TIFF!")
 
 
 if __name__ == "__main__":
