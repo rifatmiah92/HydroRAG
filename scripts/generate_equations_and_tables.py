@@ -10,7 +10,7 @@ Audits Equations 1–29 individually:
   - Eq 11-13: CM-TAF cross-attention (Q, K, V, scaled dot-product attention, gated residual fusion)
   - Eq 14: Huber loss (delta=0.25 std)
   - Eq 15: Rainfall-conditioned underprediction penalty (integral of grad_pinn)
-  - Eq 16: Peak crest underprediction loss
+  - Eq 16: Peak crest quadratic emphasis loss
   - Eq 17: Composite multi-objective loss
   - Eq 18: Post-hoc hydraulic rate-of-change damper
   - Eq 19: Convex model blending ensemble (40% HGB + 30% ET + 20% HydroRAG + 10% MLP)
@@ -213,7 +213,7 @@ def build_equation_verification_matrix():
         {
             "Eq_Number": 16,
             "Equation_Label": "EQ-16",
-            "Component_Name": "Peak Crest Underprediction Loss",
+            "Component_Name": "Peak Crest Quadratic Emphasis Loss",
             "Mathematical_LaTeX": r"\mathcal{L}_{\text{peak}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(y_{t+1} > y_{85\%}) (\hat{y}_{t+1} - y_{t+1})^2",
             "Parameter_Bounds_Units": r"y_{85\%} \text{ is 85th percentile of calibration targets}; \; \mathcal{L}_{\text{peak}} \ge 0",
             "Source_Code_File_and_Line": "src/hydrorag_net.py: HydroRAGNet.fit() (L522-L524) & src/hydrorag_torch.py: L150",
