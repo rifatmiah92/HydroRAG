@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Tests: 95 Passing](https://img.shields.io/badge/Unit%20Tests-95%20Passing-brightgreen.svg)](tests/)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.PENDING-blue.svg)](https://zenodo.org/)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24657937-blue.svg)](https://doi.org/10.5281/zenodo.24657937)
 
 Official reproducible research codebase for the *PLOS ONE* manuscript:  
 **"HydroRAG: Evaluating retrieval-augmented multimodal deep learning, physics-inspired regularization, and conformal uncertainty for river stage forecasting across heterogeneous catchments"**
@@ -110,6 +110,6 @@ python scripts/build_second_revision_docx.py
   author={Miah, Rifat and Jahan, Shaharia and Shihavuddin, ASM},
   journal={PLOS ONE (Submitted)},
   year={2026},
-  doi={10.5281/zenodo.PENDING}
+  doi={10.5281/zenodo.24657937}
 }
 ```

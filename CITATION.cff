@@ -21,8 +21,8 @@ authors:
 repository-code: "https://github.com/rifatmiah92/HydroRAG"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.PENDING"
-    description: "Zenodo persistent archival DOI (pending public release upon publication)"
+    value: "10.5281/zenodo.24657937"
+    description: "Zenodo persistent archival DOI (publicly archived)"
 keywords:
   - "hydrology"
   - "deep learning"

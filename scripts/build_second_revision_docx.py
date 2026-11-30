@@ -1171,13 +1171,47 @@ def build_revised_docx():
     ))
 
     add_heading_1(doc, "Data availability")
-    add_body_p(doc, (
-        "All source code, benchmark scripts, curated flood disaster bulletins, semi-synthetic international stage "
-        "series, authentic USGS observational evaluation datasets, split date manifests, prediction outputs, and "
-        "table-generation scripts are publicly available in the GitHub repository at "
-        "https://github.com/rifatmiah92/HydroRAG. A permanent frozen release archive is planned for Zenodo "
-        "deposit upon manuscript acceptance (DOI: pending deposit)."
-    ))
+    # Build data-availability paragraph with clickable GitHub URL and real Zenodo DOI hyperlink
+    _p_da = doc.add_paragraph()
+    _p_da.paragraph_format.space_before = Pt(0)
+    _p_da.paragraph_format.space_after = Pt(6)
+    _p_da.paragraph_format.line_spacing = 2.0
+    def _da_run(txt, url=None, bold=False):
+        """Add a plain or hyperlinked run to _p_da."""
+        from docx.oxml.ns import qn as _qn
+        from docx.oxml import OxmlElement as _OE
+        if url:
+            # Register relationship on the paragraph's part
+            _part = _p_da.part
+            _rId = _part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+            _hl = _OE("w:hyperlink")
+            _hl.set(_qn("r:id"), _rId)
+            _r = _OE("w:r")
+            _rPr = _OE("w:rPr")
+            _rStyle = _OE("w:rStyle")
+            _rStyle.set(_qn("w:val"), "Hyperlink")
+            _rPr.append(_rStyle)
+            # Force black color to stay monochrome per PLOS ONE rule
+            _c = _OE("w:color"); _c.set(_qn("w:val"), "0563C1"); _rPr.append(_c)
+            _u = _OE("w:u"); _u.set(_qn("w:val"), "single"); _rPr.append(_u)
+            _r.append(_rPr)
+            _t = _OE("w:t"); _t.text = txt; _t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+            _r.append(_t)
+            _hl.append(_r)
+            _p_da._element.append(_hl)
+        else:
+            _r = _p_da.add_run(txt)
+            _r.font.name = "Times New Roman"
+            _r.font.size = Pt(12)
+            _r.font.bold = bold
+            _r.font.color.rgb = BLACK
+    _da_run("All source code, benchmark scripts, curated flood disaster bulletins, semi-synthetic international stage "
+            "series, authentic USGS observational evaluation datasets, split date manifests, prediction outputs, and "
+            "table-generation scripts are publicly available in the GitHub repository at ")
+    _da_run("https://github.com/rifatmiah92/HydroRAG", url="https://github.com/rifatmiah92/HydroRAG")
+    _da_run(". A permanent frozen release archive is deposited at Zenodo (")
+    _da_run("doi:10.5281/zenodo.24657937", url="https://doi.org/10.5281/zenodo.24657937")
+    _da_run(").")
 
     # ═══════════════════════════════════════════════════════════════════════════
     # REFERENCES [1]-[69]
