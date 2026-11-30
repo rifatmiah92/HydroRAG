@@ -43,6 +43,11 @@ from sklearn.preprocessing import StandardScaler
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 V9_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..'))
+if V9_DIR not in sys.path:
+    sys.path.insert(0, V9_DIR)
+
+from src.lstm_model import HydrologicalLSTM
+
 RESULTS_DIR = os.path.join(V9_DIR, 'results')
 DAILY_PRED_PATH = os.path.join(RESULTS_DIR, 'DAILY_PREDICTIONS', 'daily_predictions_master.csv')
 
@@ -376,10 +381,15 @@ def main():
         X_cal_s = scaler_X.transform(df_catch[feat_cols].iloc[n_tr + n_tune : n_tr + n_val].values)
         X_te_s = scaler_X.transform(df_catch[feat_cols].iloc[n_tr + n_val:].values)
         
-        # Train Ridge, Extra Trees, and HistGradientBoosting for calibration predictions
+        # Train Ridge, Extra Trees, HistGradientBoosting, and Kratzert LSTM for calibration predictions
         m_ridge = Ridge(alpha=100.0).fit(X_tr_s, y_tr)
         m_et = ExtraTreesRegressor(n_estimators=50, random_state=42, n_jobs=-1).fit(X_tr_s, y_tr)
         m_hgb = HistGradientBoostingRegressor(max_iter=50, random_state=42).fit(X_tr_s, y_tr)
+        
+        scaler_y = StandardScaler().fit(y_tr.reshape(-1, 1))
+        y_tr_s = scaler_y.transform(y_tr.reshape(-1, 1)).flatten()
+        m_lstm = HydrologicalLSTM(input_dim=X_tr_s.shape[1], hidden_dim=64, lr=0.01, epochs=20, random_state=42)
+        m_lstm.fit(X_tr_s, y_tr_s, seq_len=30)
         
         # Generate predictions for calibration partition
         # Lag-1 persistence
@@ -391,6 +401,13 @@ def main():
         
         p_tune_num_ens = 0.5 * m_et.predict(X_tune_s) + 0.5 * m_hgb.predict(X_tune_s)
         p_cal_num_ens = 0.5 * m_et.predict(X_cal_s) + 0.5 * m_hgb.predict(X_cal_s)
+        
+        p_tune_lstm = scaler_y.inverse_transform(
+            m_lstm.predict(X_tune_s, seq_len=30, X_history=X_tr_s).reshape(-1, 1)
+        ).flatten()
+        p_cal_lstm = scaler_y.inverse_transform(
+            m_lstm.predict(X_cal_s, seq_len=30, X_history=np.vstack([X_tr_s, X_tune_s])).reshape(-1, 1)
+        ).flatten()
         
         # HydroRAG proxy on calibration/tuning: 0.40 HGB + 0.30 ET + 0.30 Ridge
         p_tune_hydro = 0.40 * m_hgb.predict(X_tune_s) + 0.30 * m_et.predict(X_tune_s) + 0.30 * m_ridge.predict(X_tune_s)
@@ -418,9 +435,8 @@ def main():
                 p_cal = p_cal_ridge
             elif model_label == "LSTM":
                 p_test = df_c_daily[df_c_daily["Model_ID"] == "10"].groupby("Date")["Predicted_Target"].mean().values
-                # Use Ridge proxy for LSTM calibration
-                p_tune = p_tune_ridge
-                p_cal = p_cal_ridge
+                p_tune = p_tune_lstm
+                p_cal = p_cal_lstm
             elif model_label == "HydroRAG":
                 p_test = df_c_daily[df_c_daily["Model_ID"] == "11"].groupby("Date")["Predicted_Target"].mean().values
                 p_tune = p_tune_hydro
