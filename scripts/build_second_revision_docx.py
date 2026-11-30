@@ -1157,16 +1157,15 @@ def build_revised_docx():
         "bulletins publicly available."
     ))
 
-    add_heading_1(doc, "Use of AI tools")
+    add_heading_1(doc, "AI declaration")
     add_body_p(doc, (
-        "During the preparation of this manuscript, the authors used AI-assisted writing and coding tools "
-        "to support iterative manuscript drafting, Python code development, and equation typesetting. "
-        "Specifically, Google Gemini 2.5 Pro (Google DeepMind, 2025) was used for manuscript writing assistance, "
-        "code generation, and LaTeX/OMML equation formatting. Anthropic Claude (Sonnet series) was used for "
-        "manuscript rewriting and structural editing during early drafting stages. All AI-generated content "
-        "was reviewed, verified, and edited by the authors, who take full responsibility for the accuracy and "
-        "integrity of the submitted work. No AI tool was used for data fabrication, statistical analysis, or "
-        "generation of numerical results."
+        "Google Gemini 3.8 Flash and Anthropic Claude (Sonnet) were used to check grammar "
+        "and language, to detect mismatches between the reported results and the outputs, "
+        "and to verify that mathematical terms and notation were written correctly. "
+        "These tools were used only on the manuscript text. They were not used to "
+        "generate or alter the data or the reported results. The authors reviewed every "
+        "AI-suggested change against the source files and take full responsibility for "
+        "the content of this paper."
     ))
 
     # ═══════════════════════════════════════════════════════════════════════════
